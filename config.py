@@ -40,6 +40,8 @@ WB_INDICATORS = {
 # With a free key (fred.stlouisfed.org -> My Account -> API Keys) saved as FRED_API_KEY in the
 # Streamlit secrets, the app uses the FRED API. Without a key it uses FRED's public download link.
 FRED_BRENT_SERIES = "DCOILBRENTEU"
+# US federal funds rate (monthly, %). Kuwait's interest rates follow US rates closely.
+FRED_US_RATE_SERIES = "FEDFUNDS"
 
 # VADER is a general word list. These finance words are added so headlines such as
 # "CBK warns banks of penalties" are not scored as positive. Scores run from -4 to +4.

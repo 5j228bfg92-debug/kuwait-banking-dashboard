@@ -26,7 +26,7 @@ from plotly.subplots import make_subplots
 
 from slides import LIVE_VIEW, SLIDE_VIEW, render_slides
 from config import (
-    BANKS, BRENT_TICKER, FINANCE_LEXICON, FRED_BRENT_SERIES, NEWS_BANK_WORDS, NEWS_EXCLUDE_WORDS, NEWS_FINANCE_WORDS, NEWS_PLACE_WORDS,
+    BANKS, BRENT_TICKER, FINANCE_LEXICON, FRED_BRENT_SERIES, FRED_US_RATE_SERIES, NEWS_BANK_WORDS, NEWS_EXCLUDE_WORDS, NEWS_FINANCE_WORDS, NEWS_PLACE_WORDS,
     NEWS_QUERIES, WB_INDICATORS, WB_LAST_RELIABLE_YEAR,
 )
 
@@ -158,14 +158,14 @@ def load_prices(period):
     return pd.DataFrame(prices), oil, failed
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Downloading Brent oil prices from FRED...")
-def load_fred_brent(fred_key):
-    """Daily Brent crude price (US$ per barrel) from FRED, the St. Louis Fed's free official data API."""
+@st.cache_data(ttl=6 * 3600, show_spinner="Downloading data from FRED...")
+def load_fred(series_id, fred_key):
+    """One series from FRED, the St. Louis Fed's free official data API (e.g. Brent oil, US interest rate)."""
     try:
         if fred_key:
             reply = requests.get(
                 "https://api.stlouisfed.org/fred/series/observations",
-                params={"series_id": FRED_BRENT_SERIES, "api_key": fred_key, "file_type": "json", "observation_start": "2015-01-01"},
+                params={"series_id": series_id, "api_key": fred_key, "file_type": "json", "observation_start": "2015-01-01"},
                 timeout=20,
             )
             reply.raise_for_status()
@@ -173,7 +173,7 @@ def load_fred_brent(fred_key):
             series = pd.Series({pd.Timestamp(r["date"]): r["value"] for r in rows})
         else:
             reply = requests.get(
-                "https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": FRED_BRENT_SERIES, "cosd": "2015-01-01"}, timeout=20
+                "https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": series_id, "cosd": "2015-01-01"}, timeout=20
             )
             reply.raise_for_status()
             from io import StringIO
@@ -436,7 +436,8 @@ if st.sidebar.button("Refresh all data"):
 # ---- Load everything ----
 prices, oil, failed_banks = load_prices(period)
 macro, macro_problems = load_worldbank()
-fred_oil = load_fred_brent(get_fred_key())
+fred_oil = load_fred(FRED_BRENT_SERIES, get_fred_key())
+us_rate = load_fred(FRED_US_RATE_SERIES, get_fred_key())
 oil_source = "Yahoo Finance"
 if fred_oil is not None and not prices.empty:
     start = prices.index.min()
@@ -527,6 +528,25 @@ for i, (label, series) in enumerate(macro.items()):
         latest_lines.append(f"{label}: {series.iloc[-1]:.2f} ({series.index[-1]})")
 if macro_problems:
     st.caption("Some indicators failed to download: " + "; ".join(macro_problems))
+
+# Kuwait's lending rate next to the US policy rate: the price of credit in Kuwait follows US rates
+kw_lending = macro.get("Lending interest rate (%)", pd.Series(dtype="float64"))
+us_yearly = us_rate.groupby(us_rate.index.year).mean() if us_rate is not None and not us_rate.empty else pd.Series(dtype="float64")
+us_yearly = us_yearly[us_yearly.index >= 2005]
+rate_line = ""
+if not kw_lending.empty and not us_yearly.empty:
+    rate_chart = go.Figure()
+    rate_chart.add_trace(go.Scatter(x=kw_lending.index, y=kw_lending.values, name="Kuwait lending rate (World Bank)", mode="lines+markers"))
+    rate_chart.add_trace(go.Scatter(x=us_yearly.index, y=us_yearly.values, name="US federal funds rate, yearly average (FRED)", mode="lines+markers", line=dict(color="black", dash="dash")))
+    rate_chart.update_layout(title="Price of credit: Kuwait lending rate vs the US policy rate (%)", height=320, margin=dict(t=50, b=20), legend=dict(orientation="h", y=-0.25))
+    st.plotly_chart(rate_chart, theme=None)
+    both = pd.concat([kw_lending, us_yearly], axis=1, join="inner").dropna()
+    if len(both) >= 5:
+        rate_corr = both.iloc[:, 0].corr(both.iloc[:, 1])
+        rate_line = (
+            f"Kuwait's lending rate and the US policy rate have a correlation of {rate_corr:.2f} over {both.index.min()}-{both.index.max()}: "
+            "because the dinar is pegged to a basket dominated by the US dollar, the CBK tends to follow US rate moves, so US rates set the price of credit in Kuwait. "
+        )
 note(
     "Credit to the private sector shows how much the banks lend relative to the economy. "
     "The interest rate spread is the gap between lending and deposit rates, which is roughly the banks' margin. "
@@ -534,6 +554,8 @@ note(
     "On the supply side, bank capital to assets shows how big a safety cushion the banks hold (more capital means they can lend more and absorb losses), "
     "and broad money shows how much money (mostly bank deposits) there is in the economy relative to GDP, which is the banks' main source of funds. "
     "The Central Bank of Kuwait's discount rate is not published through a free API, so its decisions are tracked through the news in sections 3 and 4. "
+    + rate_line
+    + "The bank-credit series stops in 2019, so the dashboard cannot yet show whether recent growth is turning into more lending. "
     "World Bank data is yearly and arrives with a delay, so read it as the background trend. "
     + (
         "The bank-credit series is shown only up to 2019: the published values fall from about 92% of GDP to under 6% in 2020, "

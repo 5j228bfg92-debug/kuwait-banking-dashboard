@@ -92,7 +92,7 @@ def render_slides(ctx):
         _card(
             "The market and our question",
             _bullets([
-                "<b>Market:</b> Kuwait's banking sector, about ten local banks listed on Boursa Kuwait, roughly half conventional (such as NBK) and half Islamic (such as KFH and Boubyan).",
+                "<b>Market:</b> Kuwait's banking sector: nine banks listed on Boursa Kuwait (NBK, KFH, Boubyan, Gulf Bank, CBK, ABK, Burgan, KIB and Warba), both conventional (such as NBK) and Islamic (such as KFH and Boubyan).",
                 "<b>Market structure:</b> a concentrated oligopoly. The two largest banks, NBK and KFH, hold most of the sector's assets, so a few firms set the tone for prices, rates and lending.",
                 "<b>High barriers to entry:</b> a banking licence from the Central Bank of Kuwait (CBK), large capital requirements and limits on foreign banks keep new competitors out.",
                 "<b>Regulation and the state:</b> the CBK sets the discount rate and lending rules, and the government and state-owned companies are major depositors, so oil revenue flows into the banks as deposits.",
@@ -107,7 +107,7 @@ def render_slides(ctx):
             "Where to find the evidence in our dashboard",
             _bullets([
                 "<b>1. Share prices and oil:</b> do banks move with oil?",
-                "<b>2. World Bank indicators:</b> growth, inflation, credit, interest spread, bad loans, bank capital and broad money (supply side).",
+                "<b>2. World Bank and FRED indicators:</b> growth, inflation, credit, interest spread, bad loans, bank capital and broad money (supply side), and Kuwait's lending rate vs the US policy rate.",
                 "<b>3. News sentiment vs price:</b> is the mood of the news turning?",
                 "<b>4. Headlines table:</b> the exact text that was scored, with a link to each article.",
                 "<b>5. Volatility:</b> which bank the market treats as riskier.",
@@ -135,7 +135,7 @@ def render_slides(ctx):
             "Data we obtained through APIs",
             "<table class='slide-table'><tr><th>Source</th><th>What we take</th><th>Example from our dashboard now</th></tr>"
             f"<tr><td>Yahoo Finance (yfinance library)</td><td>Daily bank share prices</td><td>{html.escape(first)} last price: {latest_price:,.1f} fils</td></tr>"
-            f"<tr><td>FRED API (St. Louis Fed)</td><td>Daily Brent crude oil price</td><td>Brent oil source in use now: {html.escape(oil_source)}</td></tr>"
+            f"<tr><td>FRED API (St. Louis Fed)</td><td>Daily Brent crude oil price and the US federal funds rate</td><td>Brent oil source in use now: {html.escape(oil_source)}</td></tr>"
             f"<tr><td>World Bank API</td><td>Yearly indicators for Kuwait, including capital and broad money</td><td>Non-performing loans: {example_npl}</td></tr>"
             f"<tr><td>NewsData.io API</td><td>Recent news headlines (text)</td><td>{n_news} relevant headlines saved</td></tr></table>",
         )
@@ -238,7 +238,7 @@ def render_slides(ctx):
             _bullets([
                 f"<b>Small news sample:</b> the free news plan returns recent articles only ({n_news} relevant headlines now). The history grows each time the app runs.",
                 "<b>Simple sentiment:</b> a word-list tool on headlines. FinBERT would be more accurate for finance.",
-                "<b>Data quality:</b> World Bank bank-credit data breaks after 2019 (a change in measurement), so we show it only up to 2019. World Bank data is yearly and arrives with a delay.",
+                "<b>Data quality:</b> World Bank bank-credit data breaks after 2019 (a change in measurement), so we show it only up to 2019. That means we cannot yet answer one question from our plan: whether recent growth is turning into more lending. World Bank data is yearly and arrives with a delay.",
                 "<b>Unofficial share prices:</b> Yahoo Finance has no official API, so we read it through the free yfinance library. Oil now comes from FRED's official API. The CBK discount rate has no free API, so we follow it through the news.",
                 "<b>Next steps:</b> longer news history, more banks, and testing whether sentiment leads prices.",
             ]),
