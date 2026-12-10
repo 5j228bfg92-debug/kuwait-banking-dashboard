@@ -58,6 +58,7 @@ This uses Streamlit Community Cloud. You can do all of it from a browser, even o
 5. Tap "Create app", choose your repository, branch `main`, main file `app.py`.
 6. Open "Advanced settings", then in "Secrets" paste this one line with your real key:
    `NEWSDATA_API_KEY = "your-key-here"`
+   Optional: add a second line `FRED_API_KEY = "your-fred-key"` (free from fred.stlouisfed.org, My Account, API Keys) so the Brent oil price comes from the official FRED API. Without it the app uses FRED's public download link, and if FRED is down it falls back to Yahoo Finance.
 7. Tap "Deploy". After a few minutes you get a link such as `https://your-app.streamlit.app`. Anyone can open it on any device. Share the link with your partner and the class.
 
 Notes for the online version:

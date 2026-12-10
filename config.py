@@ -31,6 +31,25 @@ WB_INDICATORS = {
     "Lending interest rate (%)": "FR.INR.LEND",
     "Interest rate spread: lending minus deposit (%)": "FR.INR.LNDP",
     "Non-performing loans (% of total loans)": "FB.AST.NPER.ZS",
+    # Supply side: how much money and capital the banking system has to lend
+    "Bank capital to assets (%)": "FB.BNK.CAPA.ZS",
+    "Broad money (% of GDP)": "FM.LBL.BMNY.GD.ZS",
+}
+
+# FRED (Federal Reserve Bank of St. Louis): official free API. Brent crude, daily, US$ per barrel.
+# With a free key (fred.stlouisfed.org -> My Account -> API Keys) saved as FRED_API_KEY in the
+# Streamlit secrets, the app uses the FRED API. Without a key it uses FRED's public download link.
+FRED_BRENT_SERIES = "DCOILBRENTEU"
+
+# VADER is a general word list. These finance words are added so headlines such as
+# "CBK warns banks of penalties" are not scored as positive. Scores run from -4 to +4.
+FINANCE_LEXICON = {
+    "warns": -2.0, "warning": -2.0, "penalty": -2.0, "penalties": -2.0, "fine": -1.0, "fined": -2.0,
+    "default": -3.0, "defaults": -3.0, "losses": -2.0, "loss": -2.0, "downgrade": -2.5, "downgrades": -2.5,
+    "falls": -1.5, "fall": -1.5, "drop": -1.5, "drops": -1.5, "slump": -2.5, "deficit": -1.5,
+    "attack": -2.5, "war": -2.5, "sanctions": -2.0, "hike": -0.8, "hikes": -0.8,
+    "profit": 2.0, "profits": 2.0, "earnings": 1.0, "upgrade": 2.0, "upgrades": 2.0, "growth": 1.5,
+    "surplus": 1.5, "dividend": 1.5, "dividends": 1.5, "record": 1.0, "rises": 1.0, "gains": 1.5,
 }
 
 # Some World Bank series for Kuwait change abruptly (the bank-credit series falls from about

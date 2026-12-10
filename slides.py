@@ -39,6 +39,7 @@ def render_slides(ctx):
     prices, oil, macro = ctx["prices"], ctx["oil"], ctx["macro"]
     selected, news, method = ctx["selected"], ctx["news"], ctx["method"]
     pct_change, oil_correlation = ctx["pct_change"], ctx["oil_correlation"]
+    correlation_sentence, oil_source = ctx["correlation_sentence"], ctx["oil_source"]
     first = selected[0]
 
     # ---------- numbers used on the slides ----------
@@ -55,7 +56,7 @@ def render_slides(ctx):
         counts = news["label"].value_counts()
     latest_price = prices[first].dropna().iloc[-1]
 
-    total = 12
+    total = 13
     if "slide" not in st.session_state:
         st.session_state["slide"] = 1
     n = st.session_state["slide"]
@@ -91,7 +92,10 @@ def render_slides(ctx):
         _card(
             "The market and our question",
             _bullets([
-                "<b>Market:</b> Kuwait's banking sector. A few large banks (such as NBK, KFH and Boubyan) are listed on Boursa Kuwait.",
+                "<b>Market:</b> Kuwait's banking sector, about ten local banks listed on Boursa Kuwait, roughly half conventional (such as NBK) and half Islamic (such as KFH and Boubyan).",
+                "<b>Market structure:</b> a concentrated oligopoly. The two largest banks, NBK and KFH, hold most of the sector's assets, so a few firms set the tone for prices, rates and lending.",
+                "<b>High barriers to entry:</b> a banking licence from the Central Bank of Kuwait (CBK), large capital requirements and limits on foreign banks keep new competitors out.",
+                "<b>Regulation and the state:</b> the CBK sets the discount rate and lending rules, and the government and state-owned companies are major depositors, so oil revenue flows into the banks as deposits.",
                 "Kuwait's economy depends heavily on oil, and banks lend to businesses and households, so their health reflects the whole economy.",
                 "<b>Our question:</b> Is the Kuwaiti banking sector healthy, and what drives bank share prices: oil, interest rates, loan quality or the news?",
             ]),
@@ -103,7 +107,7 @@ def render_slides(ctx):
             "Where to find the evidence in our dashboard",
             _bullets([
                 "<b>1. Share prices and oil:</b> do banks move with oil?",
-                "<b>2. World Bank indicators:</b> growth, inflation, credit, interest spread, bad loans.",
+                "<b>2. World Bank indicators:</b> growth, inflation, credit, interest spread, bad loans, bank capital and broad money (supply side).",
                 "<b>3. News sentiment vs price:</b> is the mood of the news turning?",
                 "<b>4. Headlines table:</b> the exact text that was scored, with a link to each article.",
                 "<b>5. Volatility:</b> which bank the market treats as riskier.",
@@ -130,8 +134,9 @@ def render_slides(ctx):
         _card(
             "Data we obtained through APIs",
             "<table class='slide-table'><tr><th>Source</th><th>What we take</th><th>Example from our dashboard now</th></tr>"
-            f"<tr><td>Yahoo Finance</td><td>Daily share prices and Brent oil</td><td>{html.escape(first)} last price: {latest_price:,.1f}</td></tr>"
-            f"<tr><td>World Bank API</td><td>Yearly indicators for Kuwait</td><td>Non-performing loans: {example_npl}</td></tr>"
+            f"<tr><td>Yahoo Finance (yfinance library)</td><td>Daily bank share prices</td><td>{html.escape(first)} last price: {latest_price:,.1f} fils</td></tr>"
+            f"<tr><td>FRED API (St. Louis Fed)</td><td>Daily Brent crude oil price</td><td>Brent oil source in use now: {html.escape(oil_source)}</td></tr>"
+            f"<tr><td>World Bank API</td><td>Yearly indicators for Kuwait, including capital and broad money</td><td>Non-performing loans: {example_npl}</td></tr>"
             f"<tr><td>NewsData.io API</td><td>Recent news headlines (text)</td><td>{n_news} relevant headlines saved</td></tr></table>",
         )
         _notes("Say clearly that three different databases are used and one of them (NewsData.io) is textual. Mention the Yahoo data comes through a free library, and the news needs a key.")
@@ -148,7 +153,8 @@ def render_slides(ctx):
                 f"<b>Text analysed:</b> the headlines of news articles about Kuwait's banks and the Gulf economy ({n_news} headlines).",
                 f"<b>Tool used here:</b> {method}. It has a dictionary where words carry scores (for example 'growth' is positive, 'fall' is negative) and combines them into one score from -1 (very negative) to +1 (very positive).",
                 "A score of +0.05 or more is labelled positive, -0.05 or less negative, anything between is neutral.",
-                "<b>Stronger option:</b> FinBERT, an AI model trained on financial text. It runs on a laptop, but is too heavy for the free website.",
+                "<b>Our fix for finance:</b> VADER's general word list can misread finance headlines (it scored 'CBK warns banks of penalties' as positive), so we added finance words such as 'warns', 'penalties', 'default' and 'profit' with their own scores.",
+                "<b>Limits:</b> a word list cannot read context, so it still misses some meaning. <b>Stronger option:</b> FinBERT, an AI model trained on financial text. It runs on a laptop, but is too heavy for the free website.",
             ])
             + ("<table class='slide-table'><tr><th>Headline</th><th>Score</th><th>Label</th></tr>" + rows + "</table>" if rows else ""),
         )
@@ -178,7 +184,7 @@ def render_slides(ctx):
         if oil is not None and not oil.empty:
             o = oil.dropna()
             fig.add_trace(go.Scatter(x=o.index, y=o / o.iloc[0] * 100, name="Brent oil", line=dict(dash="dash", color="black")))
-        fig.update_layout(title="Share prices and Brent oil, start of period = 100. Source: Yahoo Finance", height=360, margin=dict(t=50, b=20), legend=dict(orientation="h", y=-0.2))
+        fig.update_layout(title=f"Share prices and Brent oil, start of period = 100. Sources: Yahoo Finance, {oil_source}", height=360, margin=dict(t=50, b=20), legend=dict(orientation="h", y=-0.2))
         st.plotly_chart(fig, theme=None, key="s8")
         if corr is None:
             txt = "there is not enough overlapping data to measure the link."
@@ -189,7 +195,8 @@ def render_slides(ctx):
         else:
             txt = f"the weekly correlation is {corr:.2f}: banks tended to move against oil in this period."
         move = f"{first} moved {bank_move:+.1f}%" + (f" while Brent moved {oil_move:+.1f}%" if oil_move is not None else "")
-        st.markdown(f"<div class='note-box'><b>What is happening:</b> {html.escape(move)}; {html.escape(txt)}</div>", unsafe_allow_html=True)
+        all_banks = correlation_sentence(prices, selected, oil) if oil is not None and not oil.empty and len(selected) > 1 else ""
+        st.markdown(f"<div class='note-box'><b>What is happening:</b> {html.escape(move)}; {html.escape(txt)} {html.escape(all_banks)}</div>", unsafe_allow_html=True)
         _notes("Oil is far more volatile than the banks. Correlation near zero does not mean oil is irrelevant: oil affects government spending and deposits, but over this period other factors dominated.")
 
     elif n == 9:
@@ -231,12 +238,25 @@ def render_slides(ctx):
             _bullets([
                 f"<b>Small news sample:</b> the free news plan returns recent articles only ({n_news} relevant headlines now). The history grows each time the app runs.",
                 "<b>Simple sentiment:</b> a word-list tool on headlines. FinBERT would be more accurate for finance.",
-                "<b>Data quality:</b> World Bank bank-credit data breaks after 2019 (a change in measurement), so we show it only up to 2019. Lending-rate data is missing for Kuwait.",
-                "<b>Unofficial prices:</b> Yahoo Finance data is free but not an official feed.",
+                "<b>Data quality:</b> World Bank bank-credit data breaks after 2019 (a change in measurement), so we show it only up to 2019. World Bank data is yearly and arrives with a delay.",
+                "<b>Unofficial share prices:</b> Yahoo Finance has no official API, so we read it through the free yfinance library. Oil now comes from FRED's official API. The CBK discount rate has no free API, so we follow it through the news.",
                 "<b>Next steps:</b> longer news history, more banks, and testing whether sentiment leads prices.",
             ]),
         )
         _notes("Showing limitations honestly is a strength. Connect each limitation to what you would do with more time or a paid plan.")
+
+    elif n == 12:
+        _card(
+            "How we used AI to build the dashboard",
+            _bullets([
+                "<b>Tool:</b> we used an AI assistant to help write and debug the Python (Streamlit) code and to design the layout.",
+                "<b>What AI did:</b> wrote first drafts of the code that calls each API, fixed errors, and suggested chart layouts and colours.",
+                "<b>What we did:</b> chose the market, the question, the data sources and the indicators; checked every chart against the original data; and wrote the economic interpretation in the 'What this means' boxes.",
+                "<b>What we checked:</b> we read the sentiment scores headline by headline, found cases VADER got wrong, and fixed them with finance words.",
+                "<b>Lesson:</b> AI speeds up the coding, but the economic reasoning and the checking of the data are ours.",
+            ]),
+        )
+        _notes("Name the exact AI tool you used and give one concrete example of a bug it helped fix.")
 
     else:
         _card(

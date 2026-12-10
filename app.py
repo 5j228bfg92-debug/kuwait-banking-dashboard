@@ -26,7 +26,7 @@ from plotly.subplots import make_subplots
 
 from slides import LIVE_VIEW, SLIDE_VIEW, render_slides
 from config import (
-    BANKS, BRENT_TICKER, NEWS_BANK_WORDS, NEWS_EXCLUDE_WORDS, NEWS_FINANCE_WORDS, NEWS_PLACE_WORDS,
+    BANKS, BRENT_TICKER, FINANCE_LEXICON, FRED_BRENT_SERIES, NEWS_BANK_WORDS, NEWS_EXCLUDE_WORDS, NEWS_FINANCE_WORDS, NEWS_PLACE_WORDS,
     NEWS_QUERIES, WB_INDICATORS, WB_LAST_RELIABLE_YEAR,
 )
 
@@ -158,6 +158,34 @@ def load_prices(period):
     return pd.DataFrame(prices), oil, failed
 
 
+@st.cache_data(ttl=6 * 3600, show_spinner="Downloading Brent oil prices from FRED...")
+def load_fred_brent(fred_key):
+    """Daily Brent crude price (US$ per barrel) from FRED, the St. Louis Fed's free official data API."""
+    try:
+        if fred_key:
+            reply = requests.get(
+                "https://api.stlouisfed.org/fred/series/observations",
+                params={"series_id": FRED_BRENT_SERIES, "api_key": fred_key, "file_type": "json", "observation_start": "2015-01-01"},
+                timeout=20,
+            )
+            reply.raise_for_status()
+            rows = reply.json().get("observations", [])
+            series = pd.Series({pd.Timestamp(r["date"]): r["value"] for r in rows})
+        else:
+            reply = requests.get(
+                "https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": FRED_BRENT_SERIES, "cosd": "2015-01-01"}, timeout=20
+            )
+            reply.raise_for_status()
+            from io import StringIO
+
+            table = pd.read_csv(StringIO(reply.text))
+            series = pd.Series(table.iloc[:, 1].values, index=pd.to_datetime(table.iloc[:, 0]))
+        series = pd.to_numeric(series, errors="coerce").dropna().sort_index()  # FRED marks missing days with "."
+        return series if not series.empty else None
+    except Exception:
+        return None
+
+
 @st.cache_data(ttl=24 * 3600, show_spinner="Downloading macro data from the World Bank...")
 def load_worldbank():
     """One yearly series per indicator for Kuwait."""
@@ -242,6 +270,17 @@ def fetch_news(api_key):
     return rows, problems
 
 
+def get_fred_key():
+    """Optional free FRED key, from Streamlit secrets or an environment variable."""
+    try:
+        key = st.secrets["FRED_API_KEY"]
+        if key:
+            return key
+    except Exception:
+        pass
+    return os.environ.get("FRED_API_KEY", "")
+
+
 def get_api_key():
     """Look for the NewsData key in Streamlit secrets, then in an environment variable."""
     try:
@@ -283,6 +322,7 @@ def score_texts(texts, method):
     from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
     analyzer = SentimentIntensityAnalyzer()
+    analyzer.lexicon.update(FINANCE_LEXICON)  # finance words VADER's general word list gets wrong (see config.py)
     labels, scores = [], []
     for text in texts:
         compound = analyzer.polarity_scores(text)["compound"]
@@ -307,12 +347,13 @@ def build_news_table(rows, method):
     key = df["title"].str.lower().str.replace(r"^[^:]{0,30}:\s*", "", regex=True).str.replace(r"[^a-z0-9 ]", "", regex=True).str.strip()
     df = df[~key.duplicated(keep="first")]
     df["published"] = pd.to_datetime(df["published"], errors="coerce")
-    need = df["label"].isna() | (df["method"] != method)
+    method_tag = method + "+finance" if method == "VADER" else method  # re-score old VADER rows with the finance words
+    need = df["label"].isna() | (df["method"] != method_tag)
     if need.any():
         labels, scores, used = score_texts(df.loc[need, "title"].tolist(), method)
         df.loc[need, "label"] = labels
         df.loc[need, "score"] = scores
-        df.loc[need, "method"] = used
+        df.loc[need, "method"] = used + "+finance" if used == "VADER" else used
     df["score"] = pd.to_numeric(df["score"], errors="coerce")
     df.to_csv(NEWS_FILE, index=False)
     return df.sort_values("published", ascending=False).reset_index(drop=True)
@@ -336,6 +377,18 @@ def pct_change(series):
     return (series.iloc[-1] / series.iloc[0] - 1) * 100
 
 
+def correlation_sentence(prices, banks, oil):
+    """One sentence with the weekly correlation with oil for every selected bank."""
+    parts = []
+    for bank in banks:
+        c = oil_correlation(prices[bank].dropna(), oil)
+        if c is not None:
+            parts.append(f"{bank} {c:+.2f}")
+    if not parts:
+        return ""
+    return "Weekly correlation with oil for each bank: " + ", ".join(parts) + " (near 0 = no link, +1 = move together, -1 = move opposite)."
+
+
 def oil_correlation(bank_series, oil):
     """Correlation of WEEKLY returns (weekly smooths out Kuwait's Sun-Thu vs Mon-Fri trading days)."""
     joined = pd.concat([bank_series, oil], axis=1, join="inner").dropna()
@@ -352,7 +405,7 @@ st.markdown(
     """
     <div class="hero">
       <h1>🏦 Kuwaiti Banking Sector Dashboard</h1>
-      <p>551 Managerial Economics | Sources: Yahoo Finance, World Bank, NewsData.io | For educational use</p>
+      <p>551 Managerial Economics | Sources: Yahoo Finance (share prices, via the yfinance library), FRED (Brent oil), World Bank, NewsData.io | For educational use</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -383,6 +436,12 @@ if st.sidebar.button("Refresh all data"):
 # ---- Load everything ----
 prices, oil, failed_banks = load_prices(period)
 macro, macro_problems = load_worldbank()
+fred_oil = load_fred_brent(get_fred_key())
+oil_source = "Yahoo Finance"
+if fred_oil is not None and not prices.empty:
+    start = prices.index.min()
+    if not fred_oil[fred_oil.index >= start].empty:
+        oil, oil_source = fred_oil[fred_oil.index >= start], "FRED"
 
 if prices.empty:
     st.error("No share price data could be loaded from Yahoo Finance. Check your internet connection and press 'Refresh all data'.")
@@ -408,6 +467,7 @@ if view == SLIDE_VIEW:
         {
             "prices": prices, "oil": oil, "macro": macro, "selected": selected, "news": slide_news,
             "method": effective_method, "pct_change": pct_change, "oil_correlation": oil_correlation,
+            "correlation_sentence": correlation_sentence, "oil_source": oil_source,
         }
     )
     st.stop()
@@ -422,7 +482,7 @@ for bank in selected:
     fig.add_trace(go.Scatter(x=series.index, y=series / series.iloc[0] * 100, name=bank, mode="lines"))
 if oil is not None and not oil.empty:
     fig.add_trace(
-        go.Scatter(x=oil.index, y=oil / oil.iloc[0] * 100, name="Brent oil", mode="lines", line=dict(color="black", dash="dash"))
+        go.Scatter(x=oil.index, y=oil / oil.iloc[0] * 100, name=f"Brent oil ({oil_source})", mode="lines", line=dict(color="black", dash="dash"))
     )
 fig.update_layout(yaxis_title="Index (start of period = 100)", hovermode="x unified", legend=dict(orientation="h", y=-0.2), height=450)
 st.plotly_chart(fig, theme=None)
@@ -442,7 +502,13 @@ if oil is not None and not oil.empty:
         text += f" The weekly correlation with oil is {corr:.2f}: the bank tended to rise when oil rose, consistent with oil revenue supporting government spending, deposits and lending."
     else:
         text += f" The weekly correlation with oil is {corr:.2f}: the bank tended to move against oil in this period."
-note(text + " Prices are rebased to 100 so banks with different share prices can be compared fairly.")
+if oil is not None and not oil.empty and len(selected) > 1:
+    text += " " + correlation_sentence(prices, selected, oil)
+note(
+    text + " Prices are rebased to 100 so banks with different share prices can be compared fairly. "
+    f"Share prices come from Yahoo Finance; the Brent oil price comes from {oil_source}"
+    + (" (the St. Louis Fed's free official data API)." if oil_source == "FRED" else ".")
+)
 
 # ---------------------------------------------------------------------
 # SECTION 2 - Macro indicators
@@ -465,6 +531,9 @@ note(
     "Credit to the private sector shows how much the banks lend relative to the economy. "
     "The interest rate spread is the gap between lending and deposit rates, which is roughly the banks' margin. "
     "Non-performing loans show how much lending is going bad, the clearest sign of credit risk. "
+    "On the supply side, bank capital to assets shows how big a safety cushion the banks hold (more capital means they can lend more and absorb losses), "
+    "and broad money shows how much money (mostly bank deposits) there is in the economy relative to GDP, which is the banks' main source of funds. "
+    "The Central Bank of Kuwait's discount rate is not published through a free API, so its decisions are tracked through the news in sections 3 and 4. "
     "World Bank data is yearly and arrives with a delay, so read it as the background trend. "
     + (
         "The bank-credit series is shown only up to 2019: the published values fall from about 92% of GDP to under 6% in 2020, "
@@ -503,7 +572,7 @@ else:
     if not price_window.empty:
         chart.add_trace(go.Scatter(x=price_window.index, y=price_window.values, name=f"{first_bank} price", mode="lines", line=dict(color="black")), secondary_y=True)
     chart.update_yaxes(title_text="Sentiment (-1 to +1)", range=[-1, 1], secondary_y=False)
-    chart.update_yaxes(title_text="Share price (KWF)", secondary_y=True)
+    chart.update_yaxes(title_text="Share price (fils)", secondary_y=True)
     chart.update_layout(height=420, hovermode="x unified", legend=dict(orientation="h", y=-0.2))
     chart.update_xaxes(tickformat="%d %b", dtick=86400000)
     st.plotly_chart(chart, theme=None)
@@ -519,7 +588,8 @@ else:
     counts = news["label"].value_counts()
     note(
         f"Across {len(news)} headlines the average sentiment is {mean_score:+.2f}, so coverage is {mood} "
-        f"({counts.get('positive', 0)} positive, {counts.get('neutral', 0)} neutral, {counts.get('negative', 0)} negative; method: {effective_method}). "
+        f"({counts.get('positive', 0)} positive, {counts.get('neutral', 0)} neutral, {counts.get('negative', 0)} negative; method: {effective_method}"
+        + (" with added finance words" if effective_method == "VADER" else "") + "). "
         "A sudden drop in sentiment or a jump in article volume can flag emerging risk before it shows up in prices. "
         "The free NewsData.io plan only returns recent news, so the history builds up each time the app is run (saved in news_history.csv)."
     )
