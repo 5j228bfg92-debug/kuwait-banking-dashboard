@@ -1,0 +1,6 @@
+streamlit>=1.40
+yfinance
+requests
+pandas
+plotly
+vaderSentiment
