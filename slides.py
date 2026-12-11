@@ -10,6 +10,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as components
+from qa import render_qa
 
 LIVE_VIEW = "📊 Live dashboard"
 SLIDE_VIEW = "🎤 Presentation slides"
@@ -267,6 +268,7 @@ def render_slides(ctx):
         ]) + "<p class='thanks'>Thank you! Questions?</p>")
         st.button("▶ Watch how the website works (1.5-minute video)", key="to_video", type="primary",
                   on_click=lambda: st.session_state.update(view=VIDEO_VIEW, autoplay=False))
+        render_qa()
 
     # ---------- auto-play: speak this slide in English, then go to the next one ----------
     # The audio plays in the page; a tiny script presses "Next" when it ends, so nothing waits on the server.
