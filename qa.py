@@ -25,7 +25,7 @@ QA = [
      "and Streamlit Community Cloud runs the website for free. When we change the code on GitHub, the site updates by itself."),
     (["source", "data", "where", "come", "yahoo", "fred", "world bank", "newsdata"],
      "Where does the data come from?",
-     "We use four free sources. Yahoo Finance for bank share prices, FRED for the Brent oil price and the US interest rate, "
+     "We use four free sources. Yahoo Finance for bank share prices and the Brent oil price, FRED for the US interest rate, "
      "the World Bank for Kuwait's economy and banking indicators, and NewsData dot I O for the news headlines."),
     (["update", "daily", "live", "refresh", "often", "real time"],
      "How often does it update?",

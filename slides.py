@@ -181,8 +181,8 @@ def render_slides(ctx):
     elif k == 5:
         _card("Our 4 data sources",
             "<table class='slide-table'><tr><th>Source</th><th>What we get</th></tr>"
-            "<tr><td>Yahoo Finance</td><td>Bank share prices</td></tr>"
-            "<tr><td>FRED (US Federal Reserve)</td><td>Oil price and US interest rate</td></tr>"
+            "<tr><td>Yahoo Finance</td><td>Bank share prices and the Brent oil price</td></tr>"
+            "<tr><td>FRED (US Federal Reserve)</td><td>US interest rate (and a backup oil price)</td></tr>"
             "<tr><td>World Bank</td><td>Kuwait's economy and banks</td></tr>"
             "<tr><td>NewsData.io</td><td>News headlines (text)</td></tr></table>")
 

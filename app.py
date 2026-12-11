@@ -108,6 +108,15 @@ st.markdown(
     button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {background: linear-gradient(180deg, #D4A55E 0%, #C5944B 100%) !important; border: 1px solid #A8823F !important; color: #1D1D1B !important;}
     button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBaseButton-primary"] *, [data-testid="stBaseButton-primaryFormSubmit"] * {color: #1D1D1B !important; font-weight: 700 !important;}
     button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {background: #B8863F !important;}
+    .live-bar {background: linear-gradient(90deg, #FBF3E4 0%, #F3E7D3 100%); border: 1px solid #E3D3B5; border-left: 5px solid #C5944B; border-radius: 10px; padding: 12px 18px; margin: 0 0 1rem 0;}
+    .live-pill {display: inline-flex; align-items: center; gap: 6px; background: #1D1D1B; color: #E3BE85 !important; font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;}
+    .live-dot {width: 8px; height: 8px; border-radius: 50%; background: #3DDC97; box-shadow: 0 0 0 0 rgba(61,220,151,.7); animation: livepulse 1.6s infinite;}
+    @keyframes livepulse {0% {box-shadow: 0 0 0 0 rgba(61,220,151,.7);} 70% {box-shadow: 0 0 0 8px rgba(61,220,151,0);} 100% {box-shadow: 0 0 0 0 rgba(61,220,151,0);}}
+    .live-main {font-size: 1.02rem; margin: 2px 0;} .live-k {color: #8A6A35 !important; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600;}
+    .live-v {font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.1rem; color: #1D1D1B !important;} .live-sep {color: #C5944B !important; margin: 0 10px; font-weight: 700;}
+    .live-sub {color: #5B6670 !important; font-size: 0.9rem;}
+    .note-title {font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; font-weight: 700; color: #8A6A35 !important; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid #E3D3B5;}
+    .note-box {font-size: 1.02rem; line-height: 1.65;}
     .note-list {margin: 6px 0 0 0; padding-left: 1.2rem;} .note-list li {margin: 3px 0;} .note-list li::marker {color: #C5944B;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F3E7D3 !important; border: 1px solid #E3D3B5; color: #262626 !important;}
@@ -401,7 +410,7 @@ def build_news_table(rows, method):
 def note(text):
     """Explanation box under each section (plain HTML so the colours are fully controlled)."""
     st.markdown(
-        "<div class='note-box'><b>What this means:</b><ul class='note-list'>"
+        "<div class='note-box'><div class='note-title'>What this means</div><ul class='note-list'>"
         + "".join(f"<li>{html.escape(x.strip())}</li>" for x in re.split(r"(?<!St\.)(?<=[.!?])\s+(?=[A-Z0-9(])", text.strip()) if x.strip())
         + "</ul></div>",
         unsafe_allow_html=True,
@@ -533,7 +542,8 @@ fred_oil = load_fred(FRED_BRENT_SERIES, get_fred_key())
 us_rate = load_fred(FRED_US_RATE_SERIES, get_fred_key())
 oil_source = "Yahoo Finance"
 oil_live = oil  # Yahoo Finance Brent futures (BZ=F): newest price, used for the key number and the ticker
-if fred_oil is not None and not prices.empty:
+# Yahoo Finance Brent futures are the most up to date, so they are used first; FRED (updated with a delay) is the backup.
+if (oil is None or len(oil.dropna()) < 2) and fred_oil is not None and not prices.empty:
     start = prices.index.min()
     if not fred_oil[fred_oil.index >= start].empty:
         oil, oil_source = fred_oil[fred_oil.index >= start], "FRED"
@@ -569,10 +579,11 @@ if items:
 # ---- Live data status: shows the data follows the market every day ----
 last_trading_day = prices.index.max()
 st.markdown(
-    "<div class='note-box' style='margin-top:0'>🟢 <b>Live data.</b> Latest share prices: "
-    f"<b>{last_trading_day:%A %d %B %Y}</b> | Data downloaded: <b>{fetched_at:%d %B %Y, %H:%M}</b> Kuwait time. "
-    "Share prices refresh every hour, news every 6 hours and World Bank data every day, "
-    "so the charts, numbers and slides change with the market. Press <b>Refresh all data</b> in the sidebar to update now.</div>",
+    "<div class='live-bar'><span class='live-pill'><span class='live-dot'></span>LIVE DATA</span>"
+    f"<div class='live-main'><span class='live-k'>Latest share prices</span> <span class='live-v'>{last_trading_day:%A %d %B %Y}</span>"
+    f"<span class='live-sep'>·</span><span class='live-k'>Downloaded</span> <span class='live-v'>{fetched_at:%d %B %Y, %H:%M}</span> <span class='live-k'>Kuwait time</span></div>"
+    "<div class='live-sub'>Share prices refresh every hour, news every 6 hours and World Bank data every day. "
+    "Press <b>Refresh all data</b> in the sidebar to update now.</div></div>",
     unsafe_allow_html=True,
 )
 
@@ -657,7 +668,7 @@ if oil is not None and not oil.empty and len(selected) > 1:
 note(
     text + " Prices are rebased to 100 so banks with different share prices can be compared fairly. "
     f"Share prices come from Yahoo Finance; the Brent oil price comes from {oil_source}"
-    + (" (the St. Louis Fed's free official data API)." if oil_source == "FRED" else ".")
+    + (" (the St. Louis Fed's free official data API)." if oil_source == "FRED" else " (Brent futures, updated during the trading day).")
 )
 
 # ---------------------------------------------------------------------
