@@ -399,7 +399,7 @@ def note(text):
     """Explanation box under each section (plain HTML so the colours are fully controlled)."""
     st.markdown(
         "<div class='note-box'><b>What this means:</b><ul class='note-list'>"
-        + "".join(f"<li>{html.escape(x.strip())}</li>" for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9(])", text.strip()) if x.strip())
+        + "".join(f"<li>{html.escape(x.strip())}</li>" for x in re.split(r"(?<!St\.)(?<=[.!?])\s+(?=[A-Z0-9(])", text.strip()) if x.strip())
         + "</ul></div>",
         unsafe_allow_html=True,
     )
