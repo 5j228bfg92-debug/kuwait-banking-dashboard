@@ -90,11 +90,12 @@ _CALM_TILE = (
     "</svg>"
 )
 _BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_CALM_TILE)
+_NOTE_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE.replace("#9AA0A6", "#A8823F").replace("stroke-opacity='0.22'", "stroke-opacity='0.12'"))  # print inside the outer gold boxes
 
 st.markdown(
     f"""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap');
     [data-testid="stAppViewContainer"] {{background: #EDE6D8 url("{_BG}") repeat;}}
     [data-testid="stHeader"] {{background: transparent;}}
     .block-container {{background: url("{_BG}") repeat, rgba(251,248,242,0.96); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
@@ -125,6 +126,8 @@ st.markdown(
     [data-testid="stSidebar"] [data-testid="stRadioOption"] p {{font-size: 0.98rem !important; font-weight: 600; color: #1D1D1B !important;}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(29,29,27,0.25);}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p {{font-weight: 800; color: #FFFFFF !important;}}
+    .note-box {{background: url("{_NOTE_BG}") repeat, #F3E7D3 !important;}}
+    .live-bar {{background: url("{_NOTE_BG}") repeat, linear-gradient(90deg, #FBF3E4 0%, #F3E7D3 100%) !important;}}
     .ticker {{background: url("{_BOX_BG}") repeat, #44474B !important; border: 1px solid #5E6267;}}
     .news-table th, .slide-table th {{background: url("{_BOX_BG}") repeat, #44474B !important;}}
     .slide-title-page {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%) !important; border-bottom: 4px solid #C5944B;}}
@@ -196,6 +199,10 @@ st.markdown(
     .src-link a {color: #8A6A35 !important; font-weight: 700; text-decoration: none; border-bottom: 1px dotted #C5944B; margin-left: 2px;}
     .src-link a:hover {color: #1D1D1B !important; border-bottom-style: solid;}
     [data-testid="stSidebar"] [data-testid="stRadioOption"] p {font-size: 0.98rem !important;}
+    .note-box li, .note-box, .chart-note, .live-sub {font-family: 'Lora', Georgia, serif !important; color: #2B2B2B !important;}
+    .note-box li {font-size: 1.04rem; line-height: 1.7;}
+    .chart-note {font-size: 0.98rem; font-style: italic;}
+    .chart-note b, .note-box b {font-style: normal; color: #1D1D1B !important;}
     .note-list {margin: 6px 0 0 0; padding-left: 1.2rem;} .note-list li {margin: 3px 0;} .note-list li::marker {color: #C5944B;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F3E7D3 !important; border: 1px solid #E3D3B5; color: #262626 !important;}
