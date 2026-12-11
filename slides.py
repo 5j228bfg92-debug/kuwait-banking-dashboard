@@ -18,6 +18,7 @@ OVERVIEW_VIEW = "📝 Overview of the slides"
 
 OVERVIEW = [
     ("Title", "Our question: how healthy are Kuwait's banks, and what moves their share prices?"),
+    ("How we built this website", "Claude helped write the code, APIs bring live data, GitHub stores the code, and Streamlit runs the site."),
     ("The market", "9 listed banks, a few big ones lead (an oligopoly), and the Central Bank sets the rules."),
     ("What is on our dashboard", "Prices and oil, the economy, the news mood, risk, and a class game."),
     ("What is an API?", "A way for our website to get data automatically, so it updates every day."),
@@ -36,7 +37,7 @@ OVERVIEW = [
 def render_overview():
     st.header("Before the slides: what we will cover")
     st.markdown(
-        "<div class='note-box'>A one-line, simple summary of each of our 13 slides. "
+        "<div class='note-box'>A one-line, simple summary of each of our 14 slides. "
         "Next come the slides, then a short video of the website, then the Market Buzz game for the class.</div>",
         unsafe_allow_html=True,
     )
@@ -74,7 +75,7 @@ SLIDE_AUDIO = Path(__file__).parent / "media" / "slides"
 
 
 def _audio_for(n):
-    """Narration for slide n: English first, then Arabic (one file), and its length in seconds."""
+    """Narration for slide n: English voice, and its length in seconds."""
     f = SLIDE_AUDIO / f"slide_{n:02d}.mp3"
     try:
         dur = json.loads((SLIDE_AUDIO / "durations.json").read_text()).get(str(n))
@@ -105,11 +106,12 @@ def render_slides(ctx):
     mean_score = news["score"].mean() if n_news else 0.0
     counts = news["label"].value_counts() if n_news else pd.Series(dtype=int)
 
-    total = 13
+    total = 14
     st.session_state.setdefault("slide", 1)
     st.session_state.setdefault("autoplay", True)
     n = st.session_state["slide"]
     auto = st.session_state["autoplay"]
+    k = n if n == 1 else (0 if n == 2 else n - 1)  # slide 2 is "How we built this website"; the rest follow
 
     # ---------- controls ----------
     c1, c2, c3, c4 = st.columns([1, 3, 1.4, 1])
@@ -122,7 +124,7 @@ def render_slides(ctx):
     c4.button("Next ▶", disabled=n >= total, key="next_top", on_click=_go, args=(n + 1,))
 
     # ---------- slides (short and simple: one idea per slide) ----------
-    if n == 1:
+    if k == 1:
         st.markdown(
             """
             <div class='slide-title-page'>
@@ -134,14 +136,30 @@ def render_slides(ctx):
             unsafe_allow_html=True,
         )
 
-    elif n == 2:
+    elif k == 0:
+        st.markdown("<div class='slide-card'><h2 class='slide-title'>How we built this website</h2></div>", unsafe_allow_html=True)
+        step = "flex:1;background:#FFFFFF;border:1px solid #E4E7E2;border-top:4px solid {c};border-radius:12px;padding:14px 12px;text-align:center;min-width:150px"
+        arrow = "<div style='align-self:center;font-size:1.8rem;color:#B8892B;padding:0 6px'>➜</div>"
+        flow = (
+            "<div style='display:flex;gap:4px;align-items:stretch;flex-wrap:wrap;margin:6px 0 14px 0'>"
+            f"<div style='{step.format(c='#0F5C4A')}'><div style='font-size:1.9rem'>🤖</div><b>1. Claude (AI)</b><br>We described what we wanted; Claude helped write and fix the Python code.</div>{arrow}"
+            f"<div style='{step.format(c='#0F5C4A')}'><div style='font-size:1.9rem'>🌐</div><b>2. Live data (APIs)</b><br>The code asks World Bank, FRED, Yahoo Finance and NewsData.io for fresh data.</div>{arrow}"
+            f"<div style='{step.format(c='#0F5C4A')}'><div style='font-size:1.9rem'>🗂️</div><b>3. GitHub</b><br>All the code is saved online in our GitHub repository.</div>{arrow}"
+            f"<div style='{step.format(c='#0F5C4A')}'><div style='font-size:1.9rem'>🚀</div><b>4. Streamlit</b><br>Streamlit Cloud reads the code from GitHub and runs the website for free.</div>"
+            "</div>"
+        )
+        st.markdown(flow, unsafe_allow_html=True)
+        st.markdown("<div class='note-box'>Every time someone opens the site, it downloads the latest data, so the numbers <b>update every day</b>. "
+                    "When we change the code on GitHub, the website <b>updates by itself</b>.</div>", unsafe_allow_html=True)
+
+    elif k == 2:
         _card("The market", _bullets([
             "<b>9 banks</b> listed on Boursa Kuwait. NBK and KFH are the biggest.",
             "A few big banks lead: an <b>oligopoly</b>. New banks find it hard to enter.",
             "The <b>Central Bank</b> sets the rules, and oil money flows into the banks as deposits.",
         ]))
 
-    elif n == 3:
+    elif k == 3:
         _card("What is on our dashboard", _bullets([
             "<b>Prices and oil:</b> do bank shares follow oil?",
             "<b>The economy:</b> growth, interest rates, bad loans.",
@@ -150,13 +168,13 @@ def render_slides(ctx):
             "<b>A class game:</b> does talk change what people pay?",
         ]))
 
-    elif n == 4:
+    elif k == 4:
         _card("What is an API?", _bullets([
             "An API lets one computer <b>ask another for data</b> automatically.",
             "Our website asks for data <b>automatically</b>, so the numbers <b>update every day</b>.",
         ]) + "<p class='code'>Example: api.worldbank.org/v2/country/KWT/indicator/FB.AST.NPER.ZS</p>")
 
-    elif n == 5:
+    elif k == 5:
         _card("Our 4 data sources",
             "<table class='slide-table'><tr><th>Source</th><th>What we get</th></tr>"
             "<tr><td>Yahoo Finance</td><td>Bank share prices</td></tr>"
@@ -164,14 +182,14 @@ def render_slides(ctx):
             "<tr><td>World Bank</td><td>Kuwait's economy and banks</td></tr>"
             "<tr><td>NewsData.io</td><td>News headlines (text)</td></tr></table>")
 
-    elif n == 6:
+    elif k == 6:
         _card("How we read the news mood", _bullets([
             "A tool called <b>VADER</b> gives each headline a score from <b>-1 (bad)</b> to <b>+1 (good)</b>.",
             "We added finance words, like <b>'penalties' = bad</b> and <b>'profit' = good</b>.",
             "It is quick and free, but it can still miss the meaning of some headlines.",
         ]))
 
-    elif n == 7:
+    elif k == 7:
         _card("Finding 1: fewer bad loans", "")
         if not npl.empty:
             fig = go.Figure(go.Scatter(x=npl.index, y=npl.values, mode="lines+markers"))
@@ -180,7 +198,7 @@ def render_slides(ctx):
             st.markdown(f"<div class='note-box'>Bad loans peaked at <b>{float(npl.max()):.1f}%</b> in {int(npl.idxmax())}. "
                         f"Now they are only <b>{npl.iloc[-1]:.1f}%</b>. Kuwait's banks are safer than before.</div>", unsafe_allow_html=True)
 
-    elif n == 8:
+    elif k == 8:
         _card("Finding 2: banks do not simply follow oil", "")
         fig = go.Figure()
         for b in selected:
@@ -196,7 +214,7 @@ def render_slides(ctx):
             st.markdown(f"<div class='note-box'>Oil moved <b>{oil_move:+.0f}%</b>, but {html.escape(first)} moved only <b>{bank_move:+.0f}%</b>. "
                         f"The link is <b>{link}</b>: local factors matter more.</div>", unsafe_allow_html=True)
 
-    elif n == 9:
+    elif k == 9:
         _card("Finding 3: the news mood, and your turn", "")
         left, right = st.columns([3, 2])
         with left:
@@ -214,7 +232,7 @@ def render_slides(ctx):
                         "You hear one rumour about a bank selling new shares. Would you buy? "
                         "Let's see if talk changes what the class pays.</div>", unsafe_allow_html=True)
 
-    elif n == 10:
+    elif k == 10:
         vol_line = ""
         if not last_vol.empty:
             vol_line = f" Today {html.escape(last_vol.index[0])} is the calmest ({last_vol.iloc[0]:.0f}%)."
@@ -224,14 +242,14 @@ def render_slides(ctx):
             "<tr><td>Bank manager or Central Bank</td><td>Are bad loans or rates becoming a problem?</td></tr>"
             "<tr><td>Family or business borrowing money</td><td>Borrow now, or wait for rates to change?</td></tr></table>")
 
-    elif n == 11:
+    elif k == 11:
         _card("Limits", _bullets([
             f"The free news plan gives only recent headlines ({n_news} now).",
             "World Bank data is yearly and late. Some series stop in 2019.",
             "Yahoo share prices are free but not an official feed.",
         ]))
 
-    elif n == 12:
+    elif k == 12:
         _card("How we used AI", _bullets([
             "AI helped us <b>write and fix the code</b> and design the pages.",
             "<b>We</b> chose the market, the data and the indicators, and checked every chart.",
@@ -245,7 +263,7 @@ def render_slides(ctx):
             "The news mood is worth watching: <b>talk can move prices</b>.",
         ]) + "<p class='thanks'>Thank you! Questions?</p>")
 
-    # ---------- auto-play: speak this slide (English, then Arabic), then go to the next one ----------
+    # ---------- auto-play: speak this slide in English, then go to the next one ----------
     # The audio plays in the page; a tiny script presses "Next" when it ends, so nothing waits on the server.
     if auto:
         audio, dur = _audio_for(n)
