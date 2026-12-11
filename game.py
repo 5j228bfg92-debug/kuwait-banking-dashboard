@@ -232,16 +232,20 @@ def render_host():
     st.plotly_chart(fig, theme=None, key="g_demand")
 
     gap = (pos.avg_price - neg.avg_price) if pd.notna(pos.avg_price) and pd.notna(neg.avg_price) else None
-    text = (
-        f"Players who heard positive talk would pay on average {gap:+,.0f} fils compared with those who heard negative talk. "
-        if gap is not None else "Results for both groups appear once each group has at least one answer. "
+    first = (
+        f"Players who heard good talk would pay <b>{gap:+,.0f} fils</b> more on average than those who heard bad talk."
+        if gap is not None else "Results for both groups appear once each group has at least one answer."
     )
-    text += (
-        "A gap between the two demand curves shows that talk before the issue moved demand, even though the bank and the offer "
-        "were exactly the same. This is why the dashboard tracks news sentiment: what people say about a bank can change its "
-        "share price before any hard numbers are published."
+    bullets = [
+        first,
+        "A gap between the two demand curves means talk moved demand, even though the bank and the offer were exactly the same.",
+        "That is why the dashboard tracks the news mood: what people say about a bank can move its share price before any hard numbers come out.",
+    ]
+    st.markdown(
+        "<div class='note-box'><div class='note-title'>What this means</div><ul class='note-list'>"
+        + "".join(f"<li>{b}</li>" for b in bullets) + "</ul></div>",
+        unsafe_allow_html=True,
     )
-    st.markdown(f"<div class='note-box'><b>What this means:</b> {text}</div>", unsafe_allow_html=True)
 
     with st.expander("See every answer and the sentiment score of each comment"):
         show = df[["time", "player", "group", "price", "buy", "comment", "comment_score"]].iloc[::-1]
