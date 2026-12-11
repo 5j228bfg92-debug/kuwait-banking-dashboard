@@ -42,7 +42,7 @@ def render_overview():
         unsafe_allow_html=True,
     )
     rows = "".join(
-        f"<tr><td style='width:42px;font-weight:700;color:#C08F45'>{i}</td><td style='width:230px'><b>{html.escape(t)}</b></td><td>{html.escape(d)}</td></tr>"
+        f"<tr><td style='width:42px;font-weight:700;color:#C5944B'>{i}</td><td style='width:230px'><b>{html.escape(t)}</b></td><td>{html.escape(d)}</td></tr>"
         for i, (t, d) in enumerate(OVERVIEW, start=1)
     )
     st.markdown(f"<table class='slide-table'>{rows}</table>", unsafe_allow_html=True)
@@ -141,13 +141,13 @@ def render_slides(ctx):
     elif k == 0:
         st.markdown("<div class='slide-card'><h2 class='slide-title'>How we built this website</h2></div>", unsafe_allow_html=True)
         step = "flex:1;background:#FFFFFF;border:1px solid #E3E6EB;border-top:4px solid {c};border-radius:12px;padding:14px 12px;text-align:center;min-width:150px"
-        arrow = "<div style='align-self:center;font-size:1.8rem;color:#C08F45;padding:0 6px'>➜</div>"
+        arrow = "<div style='align-self:center;font-size:1.8rem;color:#C5944B;padding:0 6px'>➜</div>"
         flow = (
             "<div style='display:flex;gap:4px;align-items:stretch;flex-wrap:wrap;margin:6px 0 14px 0'>"
-            f"<div style='{step.format(c='#0E2238')}'><div style='font-size:1.9rem'>🤖</div><b>1. Claude (AI)</b><br>We described what we wanted; Claude helped write and fix the Python code.</div>{arrow}"
-            f"<div style='{step.format(c='#0E2238')}'><div style='font-size:1.9rem'>🌐</div><b>2. Live data (APIs)</b><br>The code asks World Bank, FRED, Yahoo Finance and NewsData.io for fresh data.</div>{arrow}"
-            f"<div style='{step.format(c='#0E2238')}'><div style='font-size:1.9rem'>🗂️</div><b>3. GitHub</b><br>All the code is saved online in our GitHub repository.</div>{arrow}"
-            f"<div style='{step.format(c='#0E2238')}'><div style='font-size:1.9rem'>🚀</div><b>4. Streamlit</b><br>Streamlit Cloud reads the code from GitHub and runs the website for free.</div>"
+            f"<div style='{step.format(c='#1D1D1B')}'><div style='font-size:1.9rem'>🤖</div><b>1. Claude (AI)</b><br>We described what we wanted; Claude helped write and fix the Python code.</div>{arrow}"
+            f"<div style='{step.format(c='#1D1D1B')}'><div style='font-size:1.9rem'>🌐</div><b>2. Live data (APIs)</b><br>The code asks World Bank, FRED, Yahoo Finance and NewsData.io for fresh data.</div>{arrow}"
+            f"<div style='{step.format(c='#1D1D1B')}'><div style='font-size:1.9rem'>🗂️</div><b>3. GitHub</b><br>All the code is saved online in our GitHub repository.</div>{arrow}"
+            f"<div style='{step.format(c='#1D1D1B')}'><div style='font-size:1.9rem'>🚀</div><b>4. Streamlit</b><br>Streamlit Cloud reads the code from GitHub and runs the website for free.</div>"
             "</div>"
         )
         st.markdown(flow, unsafe_allow_html=True)

@@ -47,13 +47,13 @@ pio.templates["plotly_white"].layout.colorway = ["#257de0", "#f47230", "#00b894"
 # Subtle background pattern (bank, coin, chart icons) drawn as an SVG, so no image files are needed
 _TILE = (
     "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' "
-    "stroke='#0E2238' stroke-opacity='0.05' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'>"
+    "stroke='#1D1D1B' stroke-opacity='0.05' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'>"
     # bank building
     "<g transform='translate(20 22)'><path d='M0 22 L30 4 L60 22 Z'/><path d='M6 28 V58 M22 28 V58 M38 28 V58 M54 28 V58'/>"
     "<path d='M0 64 H60'/></g>"
     # coin
     "<g transform='translate(150 30)'><circle cx='26' cy='26' r='24'/><circle cx='26' cy='26' r='17'/>"
-    "<text x='26' y='32' font-size='16' text-anchor='middle' fill='#0E2238' fill-opacity='0.10' stroke='none' font-family='Arial'>KD</text></g>"
+    "<text x='26' y='32' font-size='16' text-anchor='middle' fill='#1D1D1B' fill-opacity='0.10' stroke='none' font-family='Arial'>KD</text></g>"
     # bar chart with rising line
     "<g transform='translate(30 140)'><path d='M0 60 H64'/><path d='M8 60 V40 M24 60 V28 M40 60 V34 M56 60 V12'/>"
     "<path d='M4 30 L22 18 L38 24 L60 2'/></g>"
@@ -67,10 +67,10 @@ _BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE)
 st.markdown(
     f"""
     <style>
-    [data-testid="stAppViewContainer"] {{background: #F4F5F7 url("{_BG}") repeat;}}
+    [data-testid="stAppViewContainer"] {{background: #F5F5F3 url("{_BG}") repeat;}}
     [data-testid="stHeader"] {{background: transparent;}}
-    .block-container {{background: rgba(255,255,255,0.93); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(14,34,56,0.08);}}
-    .hero {{background: linear-gradient(100deg, #0E2238 0%, #1C3A5E 100%); border-bottom: 4px solid #C08F45; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(14,34,56,0.18);}}
+    .block-container {{background: rgba(255,255,255,0.93); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
+    .hero {{background: linear-gradient(100deg, #1D1D1B 0%, #3A3A38 100%); border-bottom: 4px solid #C5944B; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(29,29,27,0.18);}}
     .hero h1 {{margin: 0; font-size: 2rem;}}
     .hero p {{margin: 6px 0 0 0; opacity: 0.9; font-size: 1.02rem;}}
     .hero .hero-kicker {{font-size: 0.75rem; letter-spacing: 0.14em; margin-bottom: 4px;}}
@@ -85,52 +85,52 @@ st.markdown(
     """
     <style>
     .block-container {padding-top: 2rem; max-width: 1200px;}
-    .stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stApp div {color: #1F2933;}
-    [data-testid="stMarkdownContainer"] h2, .stApp h2 {color: #0E2238 !important; border-bottom: 2px solid #E3E6EB; padding-bottom: 0.3rem; margin-top: 2.2rem;}
-    .stApp h1 {color: #0E2238; font-weight: 700;}
+    .stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stApp div {color: #262626;}
+    [data-testid="stMarkdownContainer"] h2, .stApp h2 {color: #1D1D1B !important; border-bottom: 2px solid #E3E6EB; padding-bottom: 0.3rem; margin-top: 2.2rem;}
+    .stApp h1 {color: #1D1D1B; font-weight: 700;}
     .hero h1, .hero h1 * {color: #FFFFFF !important;}
-    .hero p, .hero div {color: #DCE3EC !important;}
-    .hero .hero-kicker {color: #E2B877 !important; font-weight: 700;}
-    .ticker {overflow: hidden; white-space: nowrap; background: #0E2238; border-radius: 10px; padding: 9px 0; margin: 0 0 1rem 0;}
+    .hero p, .hero div {color: #E6E6E3 !important;}
+    .hero .hero-kicker {color: #E3BE85 !important; font-weight: 700;}
+    .ticker {overflow: hidden; white-space: nowrap; background: #1D1D1B; border-radius: 10px; padding: 9px 0; margin: 0 0 1rem 0;}
     .ticker-track {display: inline-block; padding-left: 100%; animation: tick 45s linear infinite;}
     .ticker:hover .ticker-track {animation-play-state: paused;}
     .tk {display: inline-block; margin: 0 26px; font-size: 0.92rem; color: #FFFFFF !important;}
-    .tk b {color: #FFFFFF !important;} .tk .up {color: #3DDC97 !important;} .tk .dn {color: #FF6B6B !important;} .tk .nm {color: #AFC0D3 !important;}
+    .tk b {color: #FFFFFF !important;} .tk .up {color: #3DDC97 !important;} .tk .dn {color: #FF6B6B !important;} .tk .nm {color: #BDBDB8 !important;}
     @keyframes tick {0% {transform: translateX(0);} 100% {transform: translateX(-100%);}}
-    [data-testid="stMarkdownContainer"] h2, .stApp h2 {border-left: 5px solid #C08F45; padding-left: 12px !important; border-bottom: 1px solid #E3E6EB !important;}
-    [data-testid="stSidebar"] {background: #F4F5F7 !important;}
-    [data-testid="stAlert"] {background: #F8F6F1 !important; border: 1px solid #E8E1D3; color: #1F2933 !important;}
-    [data-testid="stAlert"] * {color: #1F2933 !important;}
-    [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {color: #0E2238 !important;}
-    .note-box {background: #F8F6F1; color: #1F2933; border: 1px solid #E8E1D3; border-left: 5px solid #C08F45; border-radius: 10px; padding: 14px 18px; margin: 0.8rem 0 1rem 0; line-height: 1.55;}
+    [data-testid="stMarkdownContainer"] h2, .stApp h2 {border-left: 5px solid #C5944B; padding-left: 12px !important; border-bottom: 1px solid #E3E6EB !important;}
+    [data-testid="stSidebar"] {background: #F5F5F3 !important;}
+    [data-testid="stAlert"] {background: #F8F6F1 !important; border: 1px solid #E8E1D3; color: #262626 !important;}
+    [data-testid="stAlert"] * {color: #262626 !important;}
+    [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {color: #1D1D1B !important;}
+    .note-box {background: #F8F6F1; color: #262626; border: 1px solid #E8E1D3; border-left: 5px solid #C5944B; border-radius: 10px; padding: 14px 18px; margin: 0.8rem 0 1rem 0; line-height: 1.55;}
     [data-testid="stAlert"] > div, [data-testid="stAlertContainer"], [data-testid="stAlert"] div[role="alert"] {background: #F8F6F1 !important;}
-    [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], [data-testid="stSidebar"] input {background: #FFFFFF !important; color: #1F2933 !important;}
-    [data-baseweb="select"] *, [data-baseweb="input"] * {color: #1F2933 !important;}
+    [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], [data-testid="stSidebar"] input {background: #FFFFFF !important; color: #262626 !important;}
+    [data-baseweb="select"] *, [data-baseweb="input"] * {color: #262626 !important;}
     [data-baseweb="select"] div, [data-baseweb="input"] div, [data-baseweb="base-input"] div {background-color: #FFFFFF !important;}
-    [data-baseweb="select"] [data-baseweb="tag"], [data-baseweb="select"] [data-baseweb="tag"] div {background-color: #0E2238 !important;}
-    [data-baseweb="tag"] {background: #0E2238 !important;}
-    [data-baseweb="tag"] * {color: #FFFFFF !important;}
-    .stButton > button {background: #FFFFFF; color: #0E2238 !important; border: 1px solid #0E2238;}
-    .slide-card {background: #FFFFFF; border: 1px solid #E3E6EB; border-left: 8px solid #C08F45; border-radius: 14px; padding: 22px 30px; margin: 0.6rem 0 1rem 0;}
-    .slide-title {color: #0E2238 !important; border: none !important; margin: 0 0 0.6rem 0 !important; padding: 0 !important; font-size: 1.9rem;}
+    [data-baseweb="select"] [data-baseweb="tag"], [data-baseweb="select"] span[data-baseweb="tag"], [data-baseweb="tag"] {background: #F6EDDF !important; background-color: #F6EDDF !important; border: 1px solid #C5944B !important;}
+    [data-baseweb="select"] [data-baseweb="tag"] *, [data-baseweb="select"] [data-baseweb="tag"] div, [data-baseweb="select"] [data-baseweb="tag"] span {background-color: transparent !important; color: #1D1D1B !important; -webkit-text-fill-color: #1D1D1B !important; opacity: 1 !important;}
+    [data-baseweb="select"] [data-baseweb="tag"] svg {fill: #8A6A35 !important;}
+    .stButton > button {background: #FFFFFF; color: #1D1D1B !important; border: 1px solid #1D1D1B;}
+    .slide-card {background: #FFFFFF; border: 1px solid #E3E6EB; border-left: 8px solid #C5944B; border-radius: 14px; padding: 22px 30px; margin: 0.6rem 0 1rem 0;}
+    .slide-title {color: #1D1D1B !important; border: none !important; margin: 0 0 0.6rem 0 !important; padding: 0 !important; font-size: 1.9rem;}
     .slide-list {font-size: 1.25rem; line-height: 1.7; margin: 0.4rem 0 0.8rem 1.2rem;}
     .slide-table {border-collapse: collapse; width: 100%; font-size: 1.05rem; margin-top: 0.8rem;}
-    .slide-table th {background: #0E2238; color: #fff !important; text-align: left; padding: 8px 12px;}
+    .slide-table th {background: #1D1D1B; color: #fff !important; text-align: left; padding: 8px 12px;}
     .slide-table td {border-top: 1px solid #ECEEF2; padding: 8px 12px; vertical-align: top;}
-    .code {background: #F4F5F7; border-radius: 8px; padding: 10px 14px; font-family: monospace; font-size: 0.95rem;}
-    .thanks {font-size: 1.8rem; color: #0E2238; font-weight: 700; margin-top: 1.2rem;}
-    .slide-title-page {text-align: center; padding: 60px 20px; background: linear-gradient(120deg, #0E2238 0%, #1C3A5E 100%); border-radius: 16px;}
+    .code {background: #F5F5F3; border-radius: 8px; padding: 10px 14px; font-family: monospace; font-size: 0.95rem;}
+    .thanks {font-size: 1.8rem; color: #1D1D1B; font-weight: 700; margin-top: 1.2rem;}
+    .slide-title-page {text-align: center; padding: 60px 20px; background: linear-gradient(120deg, #1D1D1B 0%, #3A3A38 100%); border-radius: 16px;}
     .slide-title-page, .slide-title-page div {color: #FFFFFF !important;}
     .slide-title-page .big {font-size: 2.6rem; font-weight: 700;}
     .slide-title-page .sub {font-size: 1.4rem; margin-top: 14px; opacity: 0.95;}
     .slide-title-page .who {font-size: 1.15rem; margin-top: 34px; opacity: 0.9;}
     .news-wrap {overflow-x: auto; border: 1px solid #E3E6EB; border-radius: 10px;}
     .news-table {border-collapse: collapse; width: 100%; font-size: 0.9rem;}
-    .news-table th {background: #0E2238; color: #fff !important; text-align: left; padding: 8px 10px;}
+    .news-table th {background: #1D1D1B; color: #fff !important; text-align: left; padding: 8px 10px;}
     .news-table td {padding: 7px 10px; border-top: 1px solid #ECEEF2; background: #fff;}
     .news-table tr:nth-child(even) td {background: #F8F9FA;}
-    .news-table a {color: #0E2238 !important; font-weight: 600;}
-    [data-testid="stMetric"] {background: #F4F5F7; border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px 18px;}
+    .news-table a {color: #1D1D1B !important; font-weight: 600;}
+    [data-testid="stMetric"] {background: #F5F5F3; border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px 18px;}
     [data-testid="stSidebar"] {border-right: 1px solid #E3E6EB;}
     [data-testid="stAlert"] {border-radius: 10px;}
     </style>
@@ -578,7 +578,7 @@ if view == SLIDE_VIEW:
     st.stop()
 
 # ---- How-to video, right inside the live dashboard ----
-with st.expander("▶ New here? Watch the 4-minute video on how to use this dashboard (English, with sound)"):
+with st.expander("▶ New here? Watch the 1.5-minute video on how to use this dashboard (English, with sound)"):
     how_to = Path(__file__).parent / "media" / "how_to_use_dashboard.mp4"
     if how_to.exists():
         st.video(str(how_to))
