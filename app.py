@@ -532,6 +532,7 @@ macro, macro_problems = load_worldbank()
 fred_oil = load_fred(FRED_BRENT_SERIES, get_fred_key())
 us_rate = load_fred(FRED_US_RATE_SERIES, get_fred_key())
 oil_source = "Yahoo Finance"
+oil_live = oil  # Yahoo Finance Brent futures (BZ=F): newest price, used for the key number and the ticker
 if fred_oil is not None and not prices.empty:
     start = prices.index.min()
     if not fred_oil[fred_oil.index >= start].empty:
@@ -557,8 +558,9 @@ for bank in prices.columns:
         short = bank.split("(")[-1].rstrip(")") if "(" in bank else bank
         cls, arrow = ("up", "▲") if chg >= 0 else ("dn", "▼")
         items.append(f"<span class='tk'><span class='nm'>{html.escape(short)}</span> <b>{ser.iloc[-1]:,.0f}</b> <span class='{cls}'>{arrow} {chg:+.2f}%</span></span>")
-if oil is not None and len(oil.dropna()) >= 2:
-    o_ = oil.dropna(); chg = (o_.iloc[-1] / o_.iloc[-2] - 1) * 100
+_oil_tk = oil_live if oil_live is not None and len(oil_live.dropna()) >= 2 else oil
+if _oil_tk is not None and len(_oil_tk.dropna()) >= 2:
+    o_ = _oil_tk.dropna(); chg = (o_.iloc[-1] / o_.iloc[-2] - 1) * 100
     cls, arrow = ("up", "▲") if chg >= 0 else ("dn", "▼")
     items.append(f"<span class='tk'><span class='nm'>BRENT</span> <b>${o_.iloc[-1]:,.2f}</b> <span class='{cls}'>{arrow} {chg:+.2f}%</span></span>")
 if items:
@@ -609,9 +611,10 @@ kpi = st.columns(4)
 p0 = prices[first_bank_kpi := selected[0]].dropna()
 if len(p0) >= 2:
     kpi[0].metric(f"{first_bank_kpi.split('(')[-1].rstrip(')')} share price", f"{p0.iloc[-1]:,.0f} fils", f"{(p0.iloc[-1] / p0.iloc[-2] - 1) * 100:+.2f}% on the day")
-if oil is not None and len(oil.dropna()) >= 2:
-    o = oil.dropna()
-    kpi[1].metric("Brent oil", f"${o.iloc[-1]:,.2f}", f"{(o.iloc[-1] / o.iloc[-2] - 1) * 100:+.2f}% on the day")
+_oil_kpi = oil_live if oil_live is not None and len(oil_live.dropna()) >= 2 else oil
+if _oil_kpi is not None and len(_oil_kpi.dropna()) >= 2:
+    o = _oil_kpi.dropna()
+    kpi[1].metric(f"Brent oil ({o.index[-1]:%d %b})", f"${o.iloc[-1]:,.2f}", f"{(o.iloc[-1] / o.iloc[-2] - 1) * 100:+.2f}% on the day")
 if not news.empty:
     avg = news["score"].mean()
     kpi[2].metric("News mood", "Positive" if avg > 0.1 else "Negative" if avg < -0.1 else "Mixed", f"{avg:+.2f} average score", delta_color="off")
