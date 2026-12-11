@@ -20,6 +20,7 @@ OVERVIEW_VIEW = "Overview of the slides"
 OVERVIEW = [
     ("Title", "Our question: how healthy are Kuwait's banks, and what moves their share prices?"),
     ("How we built this website", "Claude helped write the code, APIs bring live data, GitHub stores the code, and Streamlit runs the site."),
+    ("The Economics of Kuwait's Credit Market", "Demand, supply, price, risks and opportunities for bank loans in Kuwait."),
     ("The market", "9 listed banks, a few big ones lead (an oligopoly), and the Central Bank sets the rules."),
     ("What is on our dashboard", "Prices and oil, the economy, the news mood, risk, and a class game."),
     ("What is an API?", "A way for our website to get data automatically, so it updates every day."),
@@ -38,7 +39,7 @@ OVERVIEW = [
 def render_overview():
     st.header("Before the slides: what we will cover")
     st.markdown(
-        "<div class='note-box'>A one-line, simple summary of each of our 14 slides. "
+        "<div class='note-box'>A one-line, simple summary of each of our 15 slides. "
         "Next come the slides, then a short video of the website, then the Market Buzz game for the class.</div>",
         unsafe_allow_html=True,
     )
@@ -157,12 +158,13 @@ def render_slides(ctx):
     mean_score = news["score"].mean() if n_news else 0.0
     counts = news["label"].value_counts() if n_news else pd.Series(dtype=int)
 
-    total = 14
+    total = 15
     st.session_state.setdefault("slide", 1)
     st.session_state.setdefault("autoplay", True)
     n = st.session_state["slide"]
     auto = st.session_state["autoplay"]
-    k = n if n == 1 else (0 if n == 2 else n - 1)  # slide 2 is "How we built this website"; the rest follow
+    # slide 2 is "How we built this website", slide 3 the credit-market economics table; the rest follow
+    k = n if n == 1 else (0 if n == 2 else (-1 if n == 3 else n - 2))
 
     # ---------- controls ----------
     c1, c2, c3, c4 = st.columns([1, 3, 1.4, 1])
@@ -206,6 +208,18 @@ def render_slides(ctx):
         st.markdown(flow, unsafe_allow_html=True)
         st.markdown("<div class='note-box'>Every time someone opens the site, it downloads the latest data, so the numbers <b>update every day</b>. "
                     "When we change the code on GitHub, the website <b>updates by itself</b>.</div>", unsafe_allow_html=True)
+
+    elif k == -1:
+        rows = [
+            ("Demand", "Driven by household borrowing, business investment and government-linked projects. Demand for credit rises when oil revenue and economic activity are strong."),
+            ("Supply", "Banks' ability to lend depends on deposits, capital and liquidity, and on CBK rules."),
+            ("Price", "The price of credit follows interest rates, which in Kuwait are closely tied to global rates, especially US rates."),
+            ("Risks", "Oil price swings, interest rate changes, loan quality and regional geopolitical events."),
+            ("Opportunities", "Diversification plans, digital banking and growing financing needs."),
+        ]
+        table = "<table class='slide-table'><tr><th>Aspect</th><th>Explanation</th></tr>" + "".join(
+            f"<tr><td style='width:190px'><b>{a}</b></td><td>{e}</td></tr>" for a, e in rows) + "</table>"
+        _card("The Economics of Kuwait's Credit Market: Demand, Supply and Price", table)
 
     elif k == 2:
         _card("The market", _bullets([

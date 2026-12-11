@@ -300,4 +300,9 @@ QA = [
      "When is a headline positive or negative?",
      "VADER gives each headline a score from minus one to plus one. A score of plus zero point zero five or more is labelled positive, "
      "minus zero point zero five or less is negative, and anything in between is neutral."),
+    (["demand for credit", "supply of credit", "credit market", "demand and supply", "supply and demand", "opportunit", "risks", "aspect"],
+     "What drives Kuwait's credit market?",
+     "Demand for loans comes from households, businesses and government projects, and rises when oil money and activity are strong. "
+     "Supply depends on deposits, capital, liquidity and Central Bank rules. The price of credit follows interest rates, especially US rates. "
+     "The main risks are oil swings, rate changes, loan quality and regional events; the opportunities are diversification, digital banking and growing financing needs."),
 ]

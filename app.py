@@ -81,7 +81,15 @@ _SHARE_TILE = (
     "</svg>"
 )
 _BOX_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE)
-_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE.replace("#9AA0A6", "#A8823F").replace("stroke-opacity='0.22'", "stroke-opacity='0.17'"))  # page background: same print, faint gold
+# Page background: a calm, very faint version (one soft rising line and three small candles, widely spaced)
+_CALM_TILE = (
+    "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' fill='none' "
+    "stroke='#B5AC9C' stroke-opacity='0.16' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'>"
+    "<path d='M30 190 L80 160 L120 172 L170 128 L210 140 L260 96'/><path d='M250 96 H260 V106'/>"
+    "<path d='M300 40 V78 M318 30 V64 M336 46 V84'/><rect x='296' y='50' width='8' height='16'/><rect x='314' y='38' width='8' height='14'/><rect x='332' y='56' width='8' height='18'/>"
+    "</svg>"
+)
+_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_CALM_TILE)
 
 st.markdown(
     f"""
@@ -89,7 +97,7 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
     [data-testid="stAppViewContainer"] {{background: #EDE6D8 url("{_BG}") repeat;}}
     [data-testid="stHeader"] {{background: transparent;}}
-    .block-container {{background: url("{_BG}") repeat, rgba(251,248,242,0.94); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
+    .block-container {{background: url("{_BG}") repeat, rgba(251,248,242,0.96); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
     .side-section {{font-size: 0.75rem; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important; margin: 1.4rem 0 0.4rem 0; padding-top: 1rem; border-top: 1px solid #E3D3B5;}}
     .side-chip {{background: #FFFDF8; border: 1px dashed #C5944B; border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; color: #5B4A2C !important; margin: 0.2rem 0 0.8rem 0;}}
     [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {{font-size: 0.75rem !important; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
