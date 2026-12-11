@@ -25,7 +25,14 @@ import yfinance as yf
 from plotly.subplots import make_subplots
 
 from slides import LIVE_VIEW, OVERVIEW_VIEW, SLIDE_VIEW, VIDEO_VIEW, render_overview, render_slides
-from game import GAME_VIEW, render_host, render_phone
+from game import GAME_VIEW, _qr_png, game_url, render_host, render_phone
+
+
+def game_qr():
+    try:
+        return _qr_png(game_url())
+    except Exception:
+        return None
 from config import (
     BANKS, BRENT_TICKER, FINANCE_LEXICON, FRED_BRENT_SERIES, FRED_US_RATE_SERIES, NEWS_BANK_WORDS, NEWS_EXCLUDE_WORDS, NEWS_FINANCE_WORDS, NEWS_PLACE_WORDS,
     NEWS_QUERIES, WB_INDICATORS, WB_LAST_RELIABLE_YEAR,
@@ -39,13 +46,13 @@ pio.templates["plotly_white"].layout.colorway = ["#257de0", "#f47230", "#00b894"
 # Subtle background pattern (bank, coin, chart icons) drawn as an SVG, so no image files are needed
 _TILE = (
     "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' "
-    "stroke='#1B3A5C' stroke-opacity='0.05' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'>"
+    "stroke='#0F5C4A' stroke-opacity='0.05' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'>"
     # bank building
     "<g transform='translate(20 22)'><path d='M0 22 L30 4 L60 22 Z'/><path d='M6 28 V58 M22 28 V58 M38 28 V58 M54 28 V58'/>"
     "<path d='M0 64 H60'/></g>"
     # coin
     "<g transform='translate(150 30)'><circle cx='26' cy='26' r='24'/><circle cx='26' cy='26' r='17'/>"
-    "<text x='26' y='32' font-size='16' text-anchor='middle' fill='#1B3A5C' fill-opacity='0.10' stroke='none' font-family='Arial'>KD</text></g>"
+    "<text x='26' y='32' font-size='16' text-anchor='middle' fill='#0F5C4A' fill-opacity='0.10' stroke='none' font-family='Arial'>KD</text></g>"
     # bar chart with rising line
     "<g transform='translate(30 140)'><path d='M0 60 H64'/><path d='M8 60 V40 M24 60 V28 M40 60 V34 M56 60 V12'/>"
     "<path d='M4 30 L22 18 L38 24 L60 2'/></g>"
@@ -59,15 +66,15 @@ _BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE)
 st.markdown(
     f"""
     <style>
-    [data-testid="stAppViewContainer"] {{background: #F3F6F9 url("{_BG}") repeat;}}
+    [data-testid="stAppViewContainer"] {{background: #F6F7F5 url("{_BG}") repeat;}}
     [data-testid="stHeader"] {{background: transparent;}}
-    .block-container {{background: rgba(255,255,255,0.93); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(11,93,138,0.10);}}
-    .hero {{background: linear-gradient(120deg, #1B3A5C 0%, #1D6F7A 100%); color: #fff; border-radius: 14px; padding: 22px 28px; margin-bottom: 1.2rem;}}
-    .hero h1 {{color: #fff; margin: 0; font-size: 2rem;}}
+    .block-container {{background: rgba(255,255,255,0.93); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(15,92,74,0.08);}}
+    .hero {{background: #FFFFFF; border: 1px solid #E4E7E2; border-top: 5px solid #B8892B; border-radius: 14px; padding: 22px 28px; margin-bottom: 1.2rem; box-shadow: 0 2px 10px rgba(15,92,74,0.06);}}
+    .hero h1 {{margin: 0; font-size: 2rem;}}
     .hero p {{margin: 6px 0 0 0; opacity: 0.9; font-size: 1.02rem;}}
-    .hero .hero-kicker {{font-size: 0.75rem; letter-spacing: 0.14em; opacity: 0.75; margin-bottom: 4px; color: #CFEDEA;}}
+    .hero .hero-kicker {{font-size: 0.75rem; letter-spacing: 0.14em; margin-bottom: 4px;}}
     .hero .hero-src {{font-size: 0.8rem; opacity: 0.7; margin-top: 10px;}}
-    .footer {{text-align: center; color: #6B7785 !important; font-size: 0.82rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #E1E7EE;}}
+    .footer {{text-align: center; color: #6B7785 !important; font-size: 0.82rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #E4E7E2;}}
     </style>
     """,
     unsafe_allow_html=True,
@@ -78,44 +85,45 @@ st.markdown(
     <style>
     .block-container {padding-top: 2rem; max-width: 1200px;}
     .stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stApp div {color: #1F2933;}
-    [data-testid="stMarkdownContainer"] h2, .stApp h2 {color: #1B3A5C !important; border-bottom: 2px solid #E1E7EE; padding-bottom: 0.3rem; margin-top: 2.2rem;}
-    .stApp h1 {color: #1B3A5C; font-weight: 700;}
-    .hero, .hero h1, .hero h1 *, .hero p, .hero div {color: #FFFFFF !important;}
-    .hero .hero-kicker {color: #CFEDEA !important;}
-    [data-testid="stSidebar"] {background: #F1F4F8 !important;}
-    [data-testid="stAlert"] {background: #EEF6F6 !important; border: 1px solid #D3E6E6; color: #1F2933 !important;}
+    [data-testid="stMarkdownContainer"] h2, .stApp h2 {color: #0F5C4A !important; border-bottom: 2px solid #E4E7E2; padding-bottom: 0.3rem; margin-top: 2.2rem;}
+    .stApp h1 {color: #0F5C4A; font-weight: 700;}
+    .hero h1, .hero h1 * {color: #0F5C4A !important;}
+    .hero p, .hero div {color: #3D4A44 !important;}
+    .hero .hero-kicker {color: #B8892B !important; font-weight: 700;}
+    [data-testid="stSidebar"] {background: #F5F6F4 !important;}
+    [data-testid="stAlert"] {background: #F4F7F3 !important; border: 1px solid #DDE6DD; color: #1F2933 !important;}
     [data-testid="stAlert"] * {color: #1F2933 !important;}
-    [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {color: #1B3A5C !important;}
-    .note-box {background: #EEF6F6; color: #1F2933; border: 1px solid #D3E6E6; border-left: 5px solid #1D8A8A; border-radius: 10px; padding: 14px 18px; margin: 0.8rem 0 1rem 0; line-height: 1.55;}
-    [data-testid="stAlert"] > div, [data-testid="stAlertContainer"], [data-testid="stAlert"] div[role="alert"] {background: #EEF6F6 !important;}
+    [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {color: #0F5C4A !important;}
+    .note-box {background: #F4F7F3; color: #1F2933; border: 1px solid #DDE6DD; border-left: 5px solid #B8892B; border-radius: 10px; padding: 14px 18px; margin: 0.8rem 0 1rem 0; line-height: 1.55;}
+    [data-testid="stAlert"] > div, [data-testid="stAlertContainer"], [data-testid="stAlert"] div[role="alert"] {background: #F4F7F3 !important;}
     [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], [data-testid="stSidebar"] input {background: #FFFFFF !important; color: #1F2933 !important;}
     [data-baseweb="select"] *, [data-baseweb="input"] * {color: #1F2933 !important;}
     [data-baseweb="select"] div, [data-baseweb="input"] div, [data-baseweb="base-input"] div {background-color: #FFFFFF !important;}
-    [data-baseweb="select"] [data-baseweb="tag"], [data-baseweb="select"] [data-baseweb="tag"] div {background-color: #1B3A5C !important;}
-    [data-baseweb="tag"] {background: #1B3A5C !important;}
+    [data-baseweb="select"] [data-baseweb="tag"], [data-baseweb="select"] [data-baseweb="tag"] div {background-color: #0F5C4A !important;}
+    [data-baseweb="tag"] {background: #0F5C4A !important;}
     [data-baseweb="tag"] * {color: #FFFFFF !important;}
-    .stButton > button {background: #FFFFFF; color: #1B3A5C !important; border: 1px solid #1B3A5C;}
-    .slide-card {background: #FFFFFF; border: 1px solid #E1E7EE; border-left: 8px solid #1D8A8A; border-radius: 14px; padding: 22px 30px; margin: 0.6rem 0 1rem 0;}
-    .slide-title {color: #1B3A5C !important; border: none !important; margin: 0 0 0.6rem 0 !important; padding: 0 !important; font-size: 1.9rem;}
+    .stButton > button {background: #FFFFFF; color: #0F5C4A !important; border: 1px solid #0F5C4A;}
+    .slide-card {background: #FFFFFF; border: 1px solid #E4E7E2; border-left: 8px solid #B8892B; border-radius: 14px; padding: 22px 30px; margin: 0.6rem 0 1rem 0;}
+    .slide-title {color: #0F5C4A !important; border: none !important; margin: 0 0 0.6rem 0 !important; padding: 0 !important; font-size: 1.9rem;}
     .slide-list {font-size: 1.25rem; line-height: 1.7; margin: 0.4rem 0 0.8rem 1.2rem;}
     .slide-table {border-collapse: collapse; width: 100%; font-size: 1.05rem; margin-top: 0.8rem;}
-    .slide-table th {background: #1B3A5C; color: #fff !important; text-align: left; padding: 8px 12px;}
-    .slide-table td {border-top: 1px solid #EAEFF4; padding: 8px 12px; vertical-align: top;}
-    .code {background: #F1F4F8; border-radius: 8px; padding: 10px 14px; font-family: monospace; font-size: 0.95rem;}
-    .thanks {font-size: 1.8rem; color: #1B3A5C; font-weight: 700; margin-top: 1.2rem;}
-    .slide-title-page {text-align: center; padding: 60px 20px; background: linear-gradient(120deg, #1B3A5C 0%, #1D6F7A 100%); border-radius: 16px;}
+    .slide-table th {background: #0F5C4A; color: #fff !important; text-align: left; padding: 8px 12px;}
+    .slide-table td {border-top: 1px solid #ECEFEA; padding: 8px 12px; vertical-align: top;}
+    .code {background: #F5F6F4; border-radius: 8px; padding: 10px 14px; font-family: monospace; font-size: 0.95rem;}
+    .thanks {font-size: 1.8rem; color: #0F5C4A; font-weight: 700; margin-top: 1.2rem;}
+    .slide-title-page {text-align: center; padding: 60px 20px; background: linear-gradient(120deg, #0F5C4A 0%, #13775F 100%); border-radius: 16px;}
     .slide-title-page, .slide-title-page div {color: #FFFFFF !important;}
     .slide-title-page .big {font-size: 2.6rem; font-weight: 700;}
     .slide-title-page .sub {font-size: 1.4rem; margin-top: 14px; opacity: 0.95;}
     .slide-title-page .who {font-size: 1.15rem; margin-top: 34px; opacity: 0.9;}
-    .news-wrap {overflow-x: auto; border: 1px solid #E1E7EE; border-radius: 10px;}
+    .news-wrap {overflow-x: auto; border: 1px solid #E4E7E2; border-radius: 10px;}
     .news-table {border-collapse: collapse; width: 100%; font-size: 0.9rem;}
-    .news-table th {background: #1B3A5C; color: #fff !important; text-align: left; padding: 8px 10px;}
-    .news-table td {padding: 7px 10px; border-top: 1px solid #EAEFF4; background: #fff;}
-    .news-table tr:nth-child(even) td {background: #F7F9FB;}
-    .news-table a {color: #1B3A5C !important; font-weight: 600;}
-    [data-testid="stMetric"] {background: #F1F4F8; border: 1px solid #E1E7EE; border-radius: 12px; padding: 14px 18px;}
-    [data-testid="stSidebar"] {border-right: 1px solid #E1E7EE;}
+    .news-table th {background: #0F5C4A; color: #fff !important; text-align: left; padding: 8px 10px;}
+    .news-table td {padding: 7px 10px; border-top: 1px solid #ECEFEA; background: #fff;}
+    .news-table tr:nth-child(even) td {background: #F8F9F7;}
+    .news-table a {color: #0F5C4A !important; font-weight: 600;}
+    [data-testid="stMetric"] {background: #F5F6F4; border: 1px solid #E4E7E2; border-radius: 12px; padding: 14px 18px;}
+    [data-testid="stSidebar"] {border-right: 1px solid #E4E7E2;}
     [data-testid="stAlert"] {border-radius: 10px;}
     </style>
     """,
@@ -438,6 +446,12 @@ view = st.sidebar.radio(
     help="Presentation order: overview, slides, how-to video, then the class game.",
 )
 
+# opening the slides starts them from slide 1, playing by themselves with voice
+if view == SLIDE_VIEW and st.session_state.get("_last_view") != SLIDE_VIEW:
+    st.session_state["slide"] = 1
+    st.session_state["autoplay"] = True
+st.session_state["_last_view"] = view
+
 if view == OVERVIEW_VIEW:
     render_overview()
     footer()
@@ -530,7 +544,7 @@ if view == SLIDE_VIEW:
         {
             "prices": prices, "oil": oil, "macro": macro, "selected": selected, "news": slide_news,
             "method": effective_method, "pct_change": pct_change, "oil_correlation": oil_correlation,
-            "correlation_sentence": correlation_sentence, "oil_source": oil_source,
+            "correlation_sentence": correlation_sentence, "oil_source": oil_source, "qr": game_qr(),
         }
     )
     footer()
