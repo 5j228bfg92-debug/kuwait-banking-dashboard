@@ -46,22 +46,19 @@ LOGO_SVG = f'<img src="{LOGO_URI}" width="72" height="72" alt="Kuwait Banking Mo
 pio.templates.default = "plotly_white"
 pio.templates["plotly_white"].layout.colorway = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # validated colour-blind-safe order
 
-# Subtle background pattern (bank, coin, chart icons) drawn as an SVG, so no image files are needed
+# Subtle Islamic-style geometric pattern (8-point stars), drawn as an SVG so no image files are needed
 _TILE = (
-    "<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' "
-    "stroke='#1D1D1B' stroke-opacity='0.05' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'>"
-    # bank building
-    "<g transform='translate(20 22)'><path d='M0 22 L30 4 L60 22 Z'/><path d='M6 28 V58 M22 28 V58 M38 28 V58 M54 28 V58'/>"
-    "<path d='M0 64 H60'/></g>"
-    # coin
-    "<g transform='translate(150 30)'><circle cx='26' cy='26' r='24'/><circle cx='26' cy='26' r='17'/>"
-    "<text x='26' y='32' font-size='16' text-anchor='middle' fill='#1D1D1B' fill-opacity='0.10' stroke='none' font-family='Arial'>KD</text></g>"
-    # bar chart with rising line
-    "<g transform='translate(30 140)'><path d='M0 60 H64'/><path d='M8 60 V40 M24 60 V28 M40 60 V34 M56 60 V12'/>"
-    "<path d='M4 30 L22 18 L38 24 L60 2'/></g>"
-    # stack of coins
-    "<g transform='translate(160 150)'><ellipse cx='26' cy='52' rx='24' ry='8'/><ellipse cx='26' cy='38' rx='24' ry='8'/>"
-    "<ellipse cx='26' cy='24' rx='24' ry='8'/><path d='M2 24 V52 M50 24 V52'/></g>"
+    "<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' "
+    "stroke='#A8823F' stroke-opacity='0.16' stroke-width='1.3' stroke-linejoin='round'>"
+    # 8-point star: two overlapping squares, one turned 45 degrees
+    "<rect x='39' y='39' width='42' height='42'/>"
+    "<rect x='39' y='39' width='42' height='42' transform='rotate(45 60 60)'/>"
+    "<circle cx='60' cy='60' r='9'/>"
+    # lattice lines that join each star to its neighbours
+    "<path d='M60 0 V30.3 M60 89.7 V120 M0 60 H30.3 M89.7 60 H120'/>"
+    "<path d='M0 0 L39 39 M120 0 L81 39 M0 120 L39 81 M120 120 L81 81'/>"
+    # small diamonds in the corners
+    "<path d='M0 -8 L8 0 L0 8 L-8 0 Z M120 -8 L128 0 L120 8 L112 0 Z M0 112 L8 120 L0 128 L-8 120 Z M120 112 L128 120 L120 128 L112 120 Z'/>"
     "</svg>"
 )
 _BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE)
@@ -69,11 +66,15 @@ _BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE)
 st.markdown(
     f"""
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
     [data-testid="stAppViewContainer"] {{background: #EDE6D8 url("{_BG}") repeat;}}
     [data-testid="stHeader"] {{background: transparent;}}
-    .block-container {{background: rgba(251,248,242,0.96); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
+    .block-container {{background: rgba(251,248,242,0.90); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
     .hero {{background: linear-gradient(100deg, #1D1D1B 0%, #3A3A38 100%); border-bottom: 4px solid #C5944B; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(29,29,27,0.18);}}
-    .hero h1 {{margin: 0; font-size: 2rem;}}
+    .hero h1 {{margin: 0; font-size: 2.3rem; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important; font-weight: 700; letter-spacing: 0.5px;}}
+    .hero h1::after {{content: ""; display: block; width: 140px; height: 3px; background: linear-gradient(90deg, #C5944B, #E3BE85); border-radius: 2px; margin-top: 10px;}}
+    .slide-title-page .big {{font-family: 'Playfair Display', Georgia, serif !important;}}
+    .slide-title-page .big::after {{content: ""; display: block; width: 160px; height: 3px; background: #C5944B; border-radius: 2px; margin: 12px auto 0 auto;}}
     .hero p {{margin: 6px 0 0 0; opacity: 0.9; font-size: 1.02rem;}}
     .hero .hero-kicker {{font-size: 0.75rem; letter-spacing: 0.14em; margin-bottom: 4px;}}
     .hero .hero-src {{font-size: 0.8rem; opacity: 0.7; margin-top: 10px;}}
