@@ -184,6 +184,10 @@ st.markdown(
     .slide-table td {background: #FFFDF8 !important; border-top: 1px solid #EFE5D2 !important; padding: 11px 14px !important; line-height: 1.45;}
     .slide-table tr:nth-child(even) td {background: #F3E7D3 !important;}
     .slide-table td b {font-family: 'Playfair Display', Georgia, serif; font-size: 1.05rem; color: #1D1D1B !important;}
+    .src-link {text-align: right; font-size: 0.8rem; margin: 0 0 -0.6rem 0; position: relative; z-index: 5; color: #6B7785 !important;}
+    .src-link a {color: #8A6A35 !important; font-weight: 700; text-decoration: none; border-bottom: 1px dotted #C5944B; margin-left: 2px;}
+    .src-link a:hover {color: #1D1D1B !important; border-bottom-style: solid;}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"] p {font-size: 0.98rem !important;}
     .note-list {margin: 6px 0 0 0; padding-left: 1.2rem;} .note-list li {margin: 3px 0;} .note-list li::marker {color: #C5944B;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F3E7D3 !important; border: 1px solid #E3D3B5; color: #262626 !important;}
@@ -476,6 +480,19 @@ def build_news_table(rows, method):
 # =====================================================================
 # PART C - HELPERS
 # =====================================================================
+def source_link(links):
+    """Small 'open the original data' links shown at the top right of a chart, next to its camera/toolbar."""
+    html_links = " · ".join(f"<a href='{html.escape(u)}' target='_blank' rel='noopener'>{html.escape(t)} ↗</a>" for t, u in links)
+    st.markdown(f"<div class='src-link'>Source: {html_links}</div>", unsafe_allow_html=True)
+
+
+def yahoo_url(bank):
+    return f"https://finance.yahoo.com/quote/{BANKS[bank][0]}/"
+
+
+WB_URL = "https://data.worldbank.org/indicator/{code}?locations=KW"
+
+
 def chart_note(text):
     """One short line directly under a single chart: what this graph shows."""
     st.markdown("<div class='chart-note'><span class='chart-note-k'>This graph</span> " + text + "</div>", unsafe_allow_html=True)
@@ -716,6 +733,8 @@ if not npl_kpi.empty:
 # SECTION 1 - Share prices with Brent oil
 # ---------------------------------------------------------------------
 st.header("1. Bank share prices and the oil price")
+source_link([(b.split("(")[-1].rstrip(")") if "(" in b else b, yahoo_url(b)) for b in selected]
+            + [("Brent oil", "https://finance.yahoo.com/quote/BZ=F/" if oil_source == "Yahoo Finance" else "https://fred.stlouisfed.org/series/DCOILBRENTEU")])
 fig = go.Figure()
 for bank in selected:
     series = prices[bank].dropna()
@@ -772,6 +791,7 @@ for i, (label, series) in enumerate(macro.items()):
         if series.empty:
             st.warning(f"No World Bank data available for: {label}")
             continue
+        source_link([("World Bank", WB_URL.format(code=WB_INDICATORS[label]))])
         chart = go.Figure(go.Scatter(x=series.index, y=series.values, mode="lines+markers"))
         chart.update_layout(title=label, height=260, margin=dict(t=50, b=20))
         st.plotly_chart(chart, theme=None)
@@ -786,6 +806,7 @@ us_yearly = us_rate.groupby(us_rate.index.year).mean() if us_rate is not None an
 us_yearly = us_yearly[us_yearly.index >= 2005]
 rate_line = ""
 if not kw_lending.empty and not us_yearly.empty:
+    source_link([("World Bank lending rate", WB_URL.format(code="FR.INR.LEND")), ("FRED US rate", "https://fred.stlouisfed.org/series/FEDFUNDS")])
     rate_chart = go.Figure()
     rate_chart.add_trace(go.Scatter(x=kw_lending.index, y=kw_lending.values, name="Kuwait lending rate (World Bank)", mode="lines+markers"))
     rate_chart.add_trace(go.Scatter(x=us_yearly.index, y=us_yearly.values, name="US federal funds rate, yearly average (FRED)", mode="lines+markers", line=dict(color="#4A5560", dash="dash")))
@@ -830,6 +851,7 @@ else:
     news["date"] = news["published"].dt.normalize()
     daily = news.groupby("date").agg(avg_sentiment=("score", "mean"), articles=("title", "count"))
 
+    source_link([("NewsData.io", "https://newsdata.io/"), (first_bank.split("(")[-1].rstrip(")") if "(" in first_bank else first_bank, yahoo_url(first_bank))])
     chart = make_subplots(specs=[[{"secondary_y": True}]])
     chart.add_trace(go.Bar(x=daily.index, y=daily["avg_sentiment"], name="Average sentiment", marker_color=["#2E9D63" if v > 0.05 else "#C8414F" if v < -0.05 else "#C5944B" for v in daily["avg_sentiment"]], opacity=0.85, text=[f"{v:+.2f}" for v in daily["avg_sentiment"]], textposition="outside", width=0.6 * 86400000), secondary_y=False)
     window_start = daily.index.min() - pd.Timedelta(days=5)
@@ -847,6 +869,7 @@ else:
     # Headlines by mood: split by day when there are several days, otherwise one bar per mood
     mood_colours = {"positive": "#2E9D63", "neutral": "#9AA3AD", "negative": "#C8414F"}
     by_day = news.groupby(["date", "label"]).size().unstack(fill_value=0)
+    source_link([("NewsData.io", "https://newsdata.io/")])
     volume = go.Figure()
     if len(by_day) >= 3:
         for lab in ["positive", "neutral", "negative"]:
@@ -920,6 +943,7 @@ else:
     for column, bank in zip(metric_columns, selected):
         latest = volatility[bank].dropna()
         column.metric(bank, f"{latest.iloc[-1]:.1f}%" if not latest.empty else "n/a")
+    source_link([(b.split("(")[-1].rstrip(")") if "(" in b else b, yahoo_url(b)) for b in selected])
     vol_chart = go.Figure()
     for bank in selected:
         vol_chart.add_trace(go.Scatter(x=volatility.index, y=volatility[bank], name=bank, mode="lines"))
