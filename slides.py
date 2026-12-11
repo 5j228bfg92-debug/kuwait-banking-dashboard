@@ -125,7 +125,8 @@ def render_slides(ctx):
 
     # ---------- slides (short and simple: one idea per slide) ----------
     if k == 1:
-        logo = (Path(__file__).parent / "media" / "logo.svg").read_text().replace('width="240" height="240"', 'width="120" height="120"')
+        import base64
+        logo = '<img src="data:image/svg+xml;base64,' + base64.b64encode((Path(__file__).parent / "media" / "logo.svg").read_bytes()).decode() + '" width="120" height="120" alt="logo" style="display:inline-block">'
         st.markdown(
             f"""
             <div class='slide-title-page'>

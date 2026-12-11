@@ -39,7 +39,9 @@ from config import (
 )
 
 st.set_page_config(page_title="Kuwait Banking Monitor", page_icon=str(Path(__file__).parent / "media" / "logo.png"), layout="wide")
-LOGO_SVG = (Path(__file__).parent / "media" / "logo.svg").read_text().replace('width="240" height="240"', 'width="72" height="72"')
+import base64 as _b64
+LOGO_URI = "data:image/svg+xml;base64," + _b64.b64encode((Path(__file__).parent / "media" / "logo.svg").read_bytes()).decode()
+LOGO_SVG = f'<img src="{LOGO_URI}" width="72" height="72" alt="Kuwait Banking Monitor logo" style="display:block">'
 
 pio.templates.default = "plotly_white"
 pio.templates["plotly_white"].layout.colorway = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # validated colour-blind-safe order
@@ -67,9 +69,9 @@ _BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE)
 st.markdown(
     f"""
     <style>
-    [data-testid="stAppViewContainer"] {{background: #F5F5F3 url("{_BG}") repeat;}}
+    [data-testid="stAppViewContainer"] {{background: #EDE6D8 url("{_BG}") repeat;}}
     [data-testid="stHeader"] {{background: transparent;}}
-    .block-container {{background: rgba(255,255,255,0.93); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
+    .block-container {{background: rgba(251,248,242,0.96); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
     .hero {{background: linear-gradient(100deg, #1D1D1B 0%, #3A3A38 100%); border-bottom: 4px solid #C5944B; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(29,29,27,0.18);}}
     .hero h1 {{margin: 0; font-size: 2rem;}}
     .hero p {{margin: 6px 0 0 0; opacity: 0.9; font-size: 1.02rem;}}
@@ -98,7 +100,7 @@ st.markdown(
     .tk b {color: #FFFFFF !important;} .tk .up {color: #3DDC97 !important;} .tk .dn {color: #FF6B6B !important;} .tk .nm {color: #BDBDB8 !important;}
     @keyframes tick {0% {transform: translateX(0);} 100% {transform: translateX(-100%);}}
     [data-testid="stMarkdownContainer"] h2, .stApp h2 {border-left: 5px solid #C5944B; padding-left: 12px !important; border-bottom: 1px solid #E3E6EB !important;}
-    [data-testid="stSidebar"] {background: #F5F5F3 !important;}
+    [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F8F6F1 !important; border: 1px solid #E8E1D3; color: #262626 !important;}
     [data-testid="stAlert"] * {color: #262626 !important;}
     [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {color: #1D1D1B !important;}
@@ -133,7 +135,7 @@ st.markdown(
     .news-table td {padding: 7px 10px; border-top: 1px solid #ECEEF2; background: #fff;}
     .news-table tr:nth-child(even) td {background: #F8F9FA;}
     .news-table a {color: #1D1D1B !important; font-weight: 600;}
-    [data-testid="stMetric"] {background: #F5F5F3; border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px 18px;}
+    [data-testid="stMetric"] {background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px 18px;}
     [data-testid="stSidebar"] {border-right: 1px solid #E3E6EB;}
     [data-testid="stAlert"] {border-radius: 10px;}
     </style>
