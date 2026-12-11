@@ -67,7 +67,21 @@ _TILE = (
     "</svg>"
 )
 _BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE)
-_BOX_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE.replace("stroke-opacity='0.16'", "stroke-opacity='0.9'").replace("#A8823F", "#3A3A37"))  # tone-on-tone pattern for the dark boxes
+# Share-market print for the grey boxes: candlesticks, a rising price line and a ticker arrow
+_SHARE_TILE = (
+    "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120' fill='none' "
+    "stroke='#9AA0A6' stroke-opacity='0.22' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'>"
+    # candlesticks (wick + body)
+    "<path d='M18 30 V84 M38 22 V70 M58 40 V96 M78 18 V60'/>"
+    "<rect x='13' y='44' width='10' height='26' fill='#9AA0A6' fill-opacity='0.12'/><rect x='33' y='30' width='10' height='28'/>"
+    "<rect x='53' y='52' width='10' height='30' fill='#9AA0A6' fill-opacity='0.12'/><rect x='73' y='26' width='10' height='22'/>"
+    # rising price line with an arrow
+    "<path d='M110 92 L130 76 L146 82 L168 58 L186 64 L206 34'/><path d='M194 34 H206 V46'/>"
+    # baseline grid
+    "<path d='M104 104 H214' stroke-dasharray='3 5'/>"
+    "</svg>"
+)
+_BOX_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE)
 
 st.markdown(
     f"""
@@ -83,7 +97,7 @@ st.markdown(
     [data-testid="stSidebar"] [data-baseweb="select"] > div:hover {{border-color: #C5944B !important;}}
     [data-testid="stSidebar"] .stButton > button {{background: url("{_BOX_BG}") repeat, linear-gradient(120deg, #F1E4C9, #E6D3AE) !important; border: 1px solid #C5944B !important; border-radius: 10px !important; font-weight: 700; color: #1D1D1B !important; padding: 0.55rem 0.8rem;}}
     [data-testid="stSidebar"] .stButton > button:hover {{border-color: #8A6A35 !important; box-shadow: 0 3px 10px rgba(138,106,53,0.22);}}
-    .side-brand {{display: flex; align-items: center; gap: 12px; padding: 14px 12px; margin: -0.5rem 0 1rem 0; border-radius: 12px; background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #111110 0%, #262624 100%); border-bottom: 3px solid #C5944B;}}
+    .side-brand {{display: flex; align-items: center; gap: 12px; padding: 14px 12px; margin: -0.5rem 0 1rem 0; border-radius: 12px; background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border-bottom: 3px solid #C5944B;}}
     .side-name {{font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.08rem; color: #FFFFFF !important; line-height: 1.2;}}
     .side-tag {{font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; color: #E3BE85 !important; margin-top: 2px;}}
     [data-testid="stSidebar"] [data-testid="stRadio"] > label p {{font-size: 0.75rem !important; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
@@ -92,12 +106,12 @@ st.markdown(
     [data-testid="stSidebar"] [role="radiogroup"] > label:hover {{border-color: #C5944B; transform: translateX(3px); box-shadow: 0 3px 10px rgba(138,106,53,0.18);}}
     [data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child {{display: none !important;}}
     [data-testid="stSidebar"] [role="radiogroup"] > label p {{font-size: 0.98rem !important; font-weight: 600; color: #1D1D1B !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #111110 0%, #262624 100%); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(138,106,53,0.22);}}
+    [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(138,106,53,0.22);}}
     [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) p {{font-weight: 800; color: #FFFFFF !important;}}
-    .ticker {{background: url("{_BOX_BG}") repeat, #141413 !important; border: 1px solid #2E2E2B;}}
-    .news-table th, .slide-table th {{background: url("{_BOX_BG}") repeat, #141413 !important;}}
-    .slide-title-page {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #111110 0%, #262624 100%) !important; border-bottom: 4px solid #C5944B;}}
-    .hero {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #111110 0%, #262624 100%); border-bottom: 4px solid #C5944B; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(29,29,27,0.18);}}
+    .ticker {{background: url("{_BOX_BG}") repeat, #44474B !important; border: 1px solid #5E6267;}}
+    .news-table th, .slide-table th {{background: url("{_BOX_BG}") repeat, #44474B !important;}}
+    .slide-title-page {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%) !important; border-bottom: 4px solid #C5944B;}}
+    .hero {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border-bottom: 4px solid #C5944B; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(29,29,27,0.18);}}
     .hero h1 {{margin: 0; font-size: 2.3rem; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important; font-weight: 700; letter-spacing: 0.5px;}}
     .hero h1::after {{content: ""; display: block; width: 140px; height: 3px; background: linear-gradient(90deg, #C5944B, #E3BE85); border-radius: 2px; margin-top: 10px;}}
     .slide-title-page .big {{font-family: 'Playfair Display', Georgia, serif !important;}}
