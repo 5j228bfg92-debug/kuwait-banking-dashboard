@@ -89,6 +89,56 @@ def _go(n):
     st.session_state["slide"] = n
 
 
+def _fullscreen_button():
+    """Full-screen presentation mode: hides the sidebar and header and enlarges the slide; Esc or the button exits."""
+    components.html(
+        """
+<style>
+  body {margin: 0; font-family: "Source Sans Pro", Arial, sans-serif;}
+  button {width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #C5944B; cursor: pointer; font-weight: 700; font-size: 0.95rem;
+          background: linear-gradient(180deg, #D4A55E, #C5944B); color: #1D1D1B;}
+  button:hover {background: #B8863F;}
+</style>
+<button id="fs">⛶ Full-screen presentation</button>
+<script>
+const doc = window.parent.document;
+if (!doc.getElementById("present-css")) {
+  const st = doc.createElement("style"); st.id = "present-css";
+  st.textContent = `
+    body.present [data-testid="stSidebar"], body.present [data-testid="stHeader"], body.present .hero, body.present .ticker,
+    body.present .live-bar, body.present [data-testid="stSidebarCollapsedControl"], body.present .footer {display: none !important;}
+    body.present .block-container {max-width: 100% !important; padding: 1rem 2.5rem !important; margin-top: 0 !important;}
+    body.present .slide-card {padding: 40px 56px !important; min-height: 72vh;}
+    body.present .slide-card, body.present .slide-card li, body.present .slide-card p, body.present .slide-card td {font-size: 1.45rem !important; line-height: 1.6 !important;}
+    body.present .slide-card h2 {font-size: 2.6rem !important;}
+    body.present .slide-title-page {min-height: 78vh; display: flex; flex-direction: column; justify-content: center;}
+    body.present .slide-title-page .big {font-size: 3.6rem !important;}
+    body.present .slide-title-page .sub {font-size: 1.9rem !important;}`;
+  doc.head.appendChild(st);
+}
+const btn = document.getElementById("fs");
+function label() { btn.textContent = doc.body.classList.contains("present") ? "✕ Exit full screen" : "⛶ Full-screen presentation"; }
+label();
+btn.onclick = async () => {
+  if (doc.body.classList.contains("present")) {
+    doc.body.classList.remove("present");
+    if (doc.fullscreenElement) { try { await doc.exitFullscreen(); } catch (e) {} }
+  } else {
+    doc.body.classList.add("present");
+    try { await doc.documentElement.requestFullscreen(); } catch (e) {}
+  }
+  label();
+};
+if (!window.parent.__fsHooked) {
+  window.parent.__fsHooked = true;
+  doc.addEventListener("fullscreenchange", () => { if (!doc.fullscreenElement) doc.body.classList.remove("present"); });
+}
+</script>
+""",
+        height=46,
+    )
+
+
 def render_slides(ctx):
     prices, oil, macro = ctx["prices"], ctx["oil"], ctx["macro"]
     selected, news, method = ctx["selected"], ctx["news"], ctx["method"]
@@ -123,6 +173,7 @@ def render_slides(ctx):
     else:
         c3.button("▶ Auto-play with voice", key="auto_btn", on_click=lambda: st.session_state.update(autoplay=True))
     c4.button("Next ▶", disabled=n >= total, key="next_top", on_click=_go, args=(n + 1,))
+    _fullscreen_button()
 
     # ---------- slides (short and simple: one idea per slide) ----------
     if k == 1:
