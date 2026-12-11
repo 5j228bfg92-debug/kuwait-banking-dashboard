@@ -44,6 +44,11 @@ LOGO_URI = "data:image/svg+xml;base64," + _b64.b64encode((Path(__file__).parent 
 LOGO_SVG = f'<img src="{LOGO_URI}" width="72" height="72" alt="Kuwait Banking Monitor logo" style="display:block">'
 
 pio.templates.default = "plotly_white"
+pio.templates["plotly_white"].layout.paper_bgcolor = "#FBF6EC"
+pio.templates["plotly_white"].layout.plot_bgcolor = "#FBF6EC"
+pio.templates["plotly_white"].layout.font = dict(color="#262626")
+pio.templates["plotly_white"].layout.xaxis.gridcolor = "#EADFC9"
+pio.templates["plotly_white"].layout.yaxis.gridcolor = "#EADFC9"
 pio.templates["plotly_white"].layout.colorway = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # validated colour-blind-safe order
 
 # Subtle Islamic-style geometric pattern (8-point stars), drawn as an SVG so no image files are needed
@@ -117,6 +122,19 @@ st.markdown(
     .live-sub {color: #5B6670 !important; font-size: 0.9rem;}
     .note-title {font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; font-weight: 700; color: #8A6A35 !important; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid #E3D3B5;}
     .note-box {font-size: 1.02rem; line-height: 1.65;}
+    .chart-note {background: #FBF3E4; border: 1px solid #EADFC9; border-left: 4px solid #C5944B; border-radius: 8px; padding: 8px 14px; margin: -0.4rem 0 1.1rem 0; font-size: 0.95rem; line-height: 1.5;}
+    .chart-note-k {font-family: 'Playfair Display', Georgia, serif; font-weight: 700; color: #8A6A35 !important; margin-right: 6px;}
+    .news-wrap {border-radius: 12px; overflow: hidden; border: 1px solid #E3D3B5; box-shadow: 0 2px 10px rgba(29,29,27,0.06);}
+    .news-table {width: 100%; border-collapse: collapse; font-size: 0.93rem;}
+    .news-table th {background: #1D1D1B !important; color: #E3BE85 !important; font-family: 'Playfair Display', Georgia, serif; font-size: 0.95rem; letter-spacing: 0.4px; padding: 10px 12px !important;}
+    .news-table td {background: #FFFDF8 !important; border-top: 1px solid #EFE5D2 !important; padding: 9px 12px !important; vertical-align: top;}
+    .news-table tr:nth-child(even) td {background: #FBF3E4 !important;}
+    .news-table tr:hover td {background: #F3E7D3 !important;}
+    .news-table td:nth-child(2) {font-weight: 600; color: #1D1D1B !important; line-height: 1.4;}
+    .news-table td:nth-child(1), .news-table td:nth-child(3) {color: #6B7785 !important; font-size: 0.85rem; white-space: nowrap;}
+    .news-table a {color: #8A6A35 !important; font-weight: 700; text-decoration: none; border-bottom: 1px solid #C5944B;}
+    .pill {display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-transform: capitalize;}
+    .pill-positive {background: #E3F4EA; color: #0B7A3E !important;} .pill-negative {background: #FBE5E8; color: #B42335 !important;} .pill-neutral {background: #ECEEF2; color: #5B6670 !important;}
     .note-list {margin: 6px 0 0 0; padding-left: 1.2rem;} .note-list li {margin: 3px 0;} .note-list li::marker {color: #C5944B;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F3E7D3 !important; border: 1px solid #E3D3B5; color: #262626 !important;}
@@ -407,10 +425,15 @@ def build_news_table(rows, method):
 # =====================================================================
 # PART C - HELPERS
 # =====================================================================
-def note(text):
-    """Explanation box under each section (plain HTML so the colours are fully controlled)."""
+def chart_note(text):
+    """One short line directly under a single chart: what this graph shows."""
+    st.markdown("<div class='chart-note'><span class='chart-note-k'>This graph</span> " + text + "</div>", unsafe_allow_html=True)
+
+
+def note(text, title="How it all connects"):
+    """Summary box under each section's graphs (plain HTML so the colours are fully controlled)."""
     st.markdown(
-        "<div class='note-box'><div class='note-title'>What this means</div><ul class='note-list'>"
+        f"<div class='note-box'><div class='note-title'>{title}</div><ul class='note-list'>"
         + "".join(f"<li>{html.escape(x.strip())}</li>" for x in re.split(r"(?<!St\.)(?<=[.!?])\s+(?=[A-Z0-9(])", text.strip()) if x.strip())
         + "</ul></div>",
         unsafe_allow_html=True,
@@ -647,6 +670,7 @@ if oil is not None and not oil.empty:
     )
 fig.update_layout(yaxis_title="Index (start of period = 100)", hovermode="x unified", legend=dict(orientation="h", y=-0.2), height=450)
 st.plotly_chart(fig, theme=None)
+chart_note("Every line starts at 100, so you can compare banks fairly. Above 100 = the price rose since the start; the dashed line is Brent oil.")
 
 first_bank = selected[0]
 bank_move = pct_change(prices[first_bank])
@@ -675,6 +699,16 @@ note(
 # SECTION 2 - Macro indicators
 # ---------------------------------------------------------------------
 st.header("2. Kuwait macro and banking indicators (World Bank)")
+MACRO_NOTES = {
+    "GDP growth (% per year)": "How fast Kuwait's economy grows each year. Faster growth means more demand for loans.",
+    "Inflation, consumer prices (% per year)": "How fast prices rise. Higher inflation usually pushes interest rates up.",
+    "Domestic credit to private sector by banks (% of GDP)": "How much banks lend to firms and families, compared with the size of the economy. Shown up to 2019, because the later data changed method.",
+    "Lending interest rate (%)": "The average rate banks charge on loans: the price of credit.",
+    "Interest rate spread: lending minus deposit (%)": "Lending rate minus deposit rate: roughly the banks' profit margin on each dinar lent.",
+    "Non-performing loans (% of total loans)": "The share of loans that are not being repaid. Lower means healthier banks.",
+    "Bank capital to assets (%)": "The banks' own money as a share of everything they hold: their safety cushion against losses.",
+    "Broad money (% of GDP)": "Money in the economy, mostly bank deposits: the banks' main source of funds.",
+}
 columns = st.columns(2)
 latest_lines = []
 for i, (label, series) in enumerate(macro.items()):
@@ -685,6 +719,7 @@ for i, (label, series) in enumerate(macro.items()):
         chart = go.Figure(go.Scatter(x=series.index, y=series.values, mode="lines+markers"))
         chart.update_layout(title=label, height=260, margin=dict(t=50, b=20))
         st.plotly_chart(chart, theme=None)
+        chart_note(MACRO_NOTES.get(label, "") + f" <b>Latest: {series.iloc[-1]:.2f} ({series.index[-1]}).</b>")
         latest_lines.append(f"{label}: {series.iloc[-1]:.2f} ({series.index[-1]})")
 if macro_problems:
     st.caption("Some indicators failed to download: " + "; ".join(macro_problems))
@@ -700,6 +735,7 @@ if not kw_lending.empty and not us_yearly.empty:
     rate_chart.add_trace(go.Scatter(x=us_yearly.index, y=us_yearly.values, name="US federal funds rate, yearly average (FRED)", mode="lines+markers", line=dict(color="#4A5560", dash="dash")))
     rate_chart.update_layout(title="Price of credit: Kuwait lending rate vs the US policy rate (%)", height=320, margin=dict(t=50, b=20), legend=dict(orientation="h", y=-0.25))
     st.plotly_chart(rate_chart, theme=None)
+    chart_note("Kuwait's lending rate (solid) next to the US policy rate (dashed). When US rates rise, Kuwaiti loans usually get more expensive too.")
     both = pd.concat([kw_lending, us_yearly], axis=1, join="inner").dropna()
     if len(both) >= 5:
         rate_corr = both.iloc[:, 0].corr(both.iloc[:, 1])
@@ -708,22 +744,18 @@ if not kw_lending.empty and not us_yearly.empty:
             "because the dinar is pegged to a basket dominated by the US dollar, the CBK tends to follow US rate moves, so US rates set the price of credit in Kuwait. "
         )
 note(
-    "Credit to the private sector shows how much the banks lend relative to the economy. "
-    "The interest rate spread is the gap between lending and deposit rates, which is roughly the banks' margin. "
-    "Non-performing loans show how much lending is going bad, the clearest sign of credit risk. "
-    "On the supply side, bank capital to assets shows how big a safety cushion the banks hold (more capital means they can lend more and absorb losses), "
-    "and broad money shows how much money (mostly bank deposits) there is in the economy relative to GDP, which is the banks' main source of funds. "
-    "The Central Bank of Kuwait's discount rate is not published through a free API, so its decisions are tracked through the news in sections 3 and 4. "
+    "Growth and inflation set the scene: a growing economy wants more loans, and higher inflation pushes interest rates up. "
+    "Interest rates are the price of credit, and the spread between lending and deposit rates is the banks' margin. "
+    "Bad loans and bank capital show how safe the banks are: low bad loans plus a large capital cushion means they can keep lending and absorb losses. "
+    "Broad money shows the deposits that fund that lending (the supply side). "
     + rate_line
-    + "The bank-credit series stops in 2019, so the dashboard cannot yet show whether recent growth is turning into more lending. "
-    "World Bank data is yearly and arrives with a delay, so read it as the background trend. "
+    + "The Central Bank of Kuwait's own discount rate has no free API, so its decisions are followed through the news in sections 3 and 4. "
+    "World Bank data is yearly and arrives late, so read these graphs as the background trend. "
     + (
-        "The bank-credit series is shown only up to 2019: the published values fall from about 92% of GDP to under 6% in 2020, "
-        "which looks like a change in how the data is measured, not a real collapse in lending. "
+        "The bank-credit series stops in 2019: after that the published values drop from about 92% of GDP to under 6%, which is a change in how the data is measured, not a real collapse in lending. "
         if WB_LAST_RELIABLE_YEAR
         else ""
     )
-    + ("Latest values: " + " | ".join(latest_lines) + "." if latest_lines else "")
 )
 
 # ---------------------------------------------------------------------
@@ -755,12 +787,14 @@ else:
     chart.update_layout(height=420, hovermode="x unified", legend=dict(orientation="h", y=-0.2))
     chart.update_xaxes(tickformat="%d %b", dtick=86400000)
     st.plotly_chart(chart, theme=None)
+    chart_note("Bars: the average mood of each day's headlines (-1 = bad news, +1 = good news). Line: the share price, to see whether mood and price move together.")
 
     volume = go.Figure(go.Bar(x=daily.index, y=daily["articles"], name="Articles"))
     volume.update_layout(title="News volume (articles per day)", height=250, margin=dict(t=50, b=20))
     volume.update_xaxes(tickformat="%d %b", dtick=86400000)
     volume.update_yaxes(dtick=1, rangemode="tozero")
     st.plotly_chart(volume, theme=None)
+    chart_note("How many headlines appeared each day. A sudden jump usually means big news about the banks.")
 
     mean_score = news["score"].mean()
     mood = "mostly positive" if mean_score > 0.1 else "mostly negative" if mean_score < -0.1 else "mixed or neutral"
@@ -790,7 +824,7 @@ else:
         link = f'<a href="{html.escape(str(r["link"]))}" target="_blank">Open</a>' if isinstance(r["link"], str) else ""
         body += (
             f"<tr><td>{when}</td><td>{html.escape(str(r['title']))}</td><td>{html.escape(str(r['source']))}</td>"
-            f"<td style='color:{colours.get(label, '#5D6D7E')};font-weight:600'>{label}</td><td style='text-align:right'>{score}</td><td>{link}</td></tr>"
+            f"<td><span class='pill pill-{html.escape(label)}'>{html.escape(label)}</span></td><td style='text-align:right;font-weight:600'>{score}</td><td>{link}</td></tr>"
         )
     st.markdown(
         "<div class='news-wrap'><table class='news-table'><thead><tr><th>Published</th><th>Headline</th><th>Source</th>"
@@ -818,6 +852,7 @@ else:
         vol_chart.add_trace(go.Scatter(x=volatility.index, y=volatility[bank], name=bank, mode="lines"))
     vol_chart.update_layout(yaxis_title="Annualised volatility (%)", hovermode="x unified", legend=dict(orientation="h", y=-0.2), height=380)
     st.plotly_chart(vol_chart, theme=None)
+    chart_note("How much each bank's price has been swinging over the last 30 days. A higher line means a riskier, more uncertain share.")
     note(
         "Volatility is the market's stress meter: it is the size of recent daily price swings, scaled to a yearly figure. "
         "Rising volatility means more uncertainty about the bank. Compare banks to see which the market treats as riskier."
