@@ -778,7 +778,7 @@ else:
     daily = news.groupby("date").agg(avg_sentiment=("score", "mean"), articles=("title", "count"))
 
     chart = make_subplots(specs=[[{"secondary_y": True}]])
-    chart.add_trace(go.Bar(x=daily.index, y=daily["avg_sentiment"], name="Average sentiment", opacity=0.6), secondary_y=False)
+    chart.add_trace(go.Bar(x=daily.index, y=daily["avg_sentiment"], name="Average sentiment", marker_color=["#2E9D63" if v > 0.05 else "#C8414F" if v < -0.05 else "#C5944B" for v in daily["avg_sentiment"]], opacity=0.85), secondary_y=False)
     window_start = daily.index.min() - pd.Timedelta(days=5)
     price_window = prices[first_bank].dropna()
     price_window = price_window[price_window.index >= window_start]
@@ -791,12 +791,30 @@ else:
     st.plotly_chart(chart, theme=None)
     chart_note("Bars: the average mood of each day's headlines (-1 = bad news, +1 = good news). Line: the share price, to see whether mood and price move together.")
 
-    volume = go.Figure(go.Bar(x=daily.index, y=daily["articles"], name="Articles"))
-    volume.update_layout(title="News volume (articles per day)", height=250, margin=dict(t=50, b=20))
-    volume.update_xaxes(tickformat="%d %b", dtick=86400000)
-    volume.update_yaxes(dtick=1, rangemode="tozero")
+    # Headlines by mood: split by day when there are several days, otherwise one bar per mood
+    mood_colours = {"positive": "#2E9D63", "neutral": "#9AA3AD", "negative": "#C8414F"}
+    by_day = news.groupby(["date", "label"]).size().unstack(fill_value=0)
+    volume = go.Figure()
+    if len(by_day) >= 3:
+        for lab in ["positive", "neutral", "negative"]:
+            if lab in by_day:
+                volume.add_trace(go.Bar(x=by_day.index, y=by_day[lab], name=lab.capitalize(), marker_color=mood_colours[lab]))
+        volume.update_layout(barmode="stack", title="Headlines per day, by mood", height=280, margin=dict(t=50, b=20), legend=dict(orientation="h", y=-0.25))
+        volume.update_xaxes(tickformat="%d %b", dtick=86400000)
+        volume.update_yaxes(dtick=1, rangemode="tozero", title_text="Headlines")
+        vol_text = "How many headlines appeared each day, coloured by mood. A tall day full of red means a wave of bad news."
+    else:
+        counts_ = news["label"].value_counts()
+        labs = ["positive", "neutral", "negative"]
+        vals = [int(counts_.get(l, 0)) for l in labs]
+        volume.add_trace(go.Bar(x=vals, y=[l.capitalize() for l in labs], orientation="h", marker_color=[mood_colours[l] for l in labs],
+                                text=vals, textposition="outside", showlegend=False))
+        volume.update_layout(title=f"Headlines by mood ({len(news)} recent Kuwait banking and economy headlines)", height=240, margin=dict(t=50, b=20, l=90))
+        volume.update_xaxes(dtick=1, rangemode="tozero", title_text="Number of headlines")
+        volume.update_yaxes(autorange="reversed")
+        vol_text = "How many of the recent headlines are good, neutral or bad news. More green than red means the mood around the banks is positive."
     st.plotly_chart(volume, theme=None)
-    chart_note("How many headlines appeared each day. A sudden jump usually means big news about the banks.")
+    chart_note(vol_text)
 
     mean_score = news["score"].mean()
     mood = "mostly positive" if mean_score > 0.1 else "mostly negative" if mean_score < -0.1 else "mixed or neutral"
