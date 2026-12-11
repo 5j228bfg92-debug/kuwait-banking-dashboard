@@ -112,20 +112,20 @@ def render_qa():
         f"""
 <style>
   body {{font-family: "Source Sans Pro", Arial, sans-serif; margin: 0; color: #1D1D1B;}}
-  .wrap {{background: linear-gradient(135deg, #1D1D1B 0%, #3A3A38 100%); border-bottom: 4px solid #C5944B; border-radius: 14px; padding: 18px 22px; color: #fff;}}
+  .wrap {{background: linear-gradient(135deg, #F1E4C9 0%, #E6D3AE 100%); border: 1px solid #D9C39A; border-bottom: 4px solid #C5944B; border-radius: 14px; padding: 18px 22px; color: #1D1D1B;}}
   .head {{display: flex; align-items: center; gap: 12px;}}
   .orb {{width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F1D29B, #C5944B 60%, #8A6A35); box-shadow: 0 0 0 0 rgba(197,148,75,.7);}}
   .orb.live {{animation: pulse 1.2s infinite;}}
   @keyframes pulse {{0% {{box-shadow: 0 0 0 0 rgba(197,148,75,.7);}} 70% {{box-shadow: 0 0 0 16px rgba(197,148,75,0);}} 100% {{box-shadow: 0 0 0 0 rgba(197,148,75,0);}}}}
-  h3 {{margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; color: #fff;}}
-  .sub {{color: #E6E6E3; font-size: .9rem; margin-top: 2px;}}
+  h3 {{margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; color: #1D1D1B;}}
+  .sub {{color: #5B4A2C; font-size: .9rem; margin-top: 2px;}}
   .row {{display: flex; gap: 8px; margin-top: 14px;}}
   input {{flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #C5944B; font-size: 1rem;}}
   .btn {{background: linear-gradient(180deg, #D4A55E, #C5944B); color: #1D1D1B; font-weight: 700; border: 1px solid #A8823F; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-size: 1rem;}}
   .mic {{min-width: 150px;}}
   .chips {{margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;}}
-  .chip {{background: transparent; color: #E3BE85; border: 1px solid #8A6A35; border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: .82rem;}}
-  .ans {{margin-top: 14px; background: #F6EDDF; color: #1D1D1B; border-left: 5px solid #C5944B; border-radius: 10px; padding: 12px 16px; display: none; line-height: 1.5;}}
+  .chip {{background: #FBF3E4; color: #5B4A2C; border: 1px solid #C5944B; border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: .82rem;}}
+  .ans {{margin-top: 14px; background: #FFFDF8; color: #1D1D1B; border-left: 5px solid #C5944B; border-radius: 10px; padding: 12px 16px; display: none; line-height: 1.5;}}
   .q {{font-weight: 700; margin-bottom: 4px; color: #8A6A35;}}
 </style>
 <div class="wrap">

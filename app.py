@@ -67,6 +67,7 @@ _TILE = (
     "</svg>"
 )
 _BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE)
+_BOX_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE.replace("stroke-opacity='0.16'", "stroke-opacity='0.26'").replace("#A8823F", "#8A6A35"))
 
 st.markdown(
     f"""
@@ -75,7 +76,28 @@ st.markdown(
     [data-testid="stAppViewContainer"] {{background: #EDE6D8 url("{_BG}") repeat;}}
     [data-testid="stHeader"] {{background: transparent;}}
     .block-container {{background: rgba(251,248,242,0.90); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
-    .hero {{background: linear-gradient(100deg, #1D1D1B 0%, #3A3A38 100%); border-bottom: 4px solid #C5944B; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(29,29,27,0.18);}}
+    .side-section {{font-size: 0.75rem; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important; margin: 1.4rem 0 0.4rem 0; padding-top: 1rem; border-top: 1px solid #E3D3B5;}}
+    .side-chip {{background: #FFFDF8; border: 1px dashed #C5944B; border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; color: #5B4A2C !important; margin: 0.2rem 0 0.8rem 0;}}
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {{font-size: 0.75rem !important; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {{border: 1px solid #D9C39A !important; border-radius: 10px !important; box-shadow: 0 1px 4px rgba(29,29,27,0.06);}}
+    [data-testid="stSidebar"] [data-baseweb="select"] > div:hover {{border-color: #C5944B !important;}}
+    [data-testid="stSidebar"] .stButton > button {{background: url("{_BOX_BG}") repeat, linear-gradient(120deg, #F1E4C9, #E6D3AE) !important; border: 1px solid #C5944B !important; border-radius: 10px !important; font-weight: 700; color: #1D1D1B !important; padding: 0.55rem 0.8rem;}}
+    [data-testid="stSidebar"] .stButton > button:hover {{border-color: #8A6A35 !important; box-shadow: 0 3px 10px rgba(138,106,53,0.22);}}
+    .side-brand {{display: flex; align-items: center; gap: 12px; padding: 14px 12px; margin: -0.5rem 0 1rem 0; border-radius: 12px; background: url("{_BOX_BG}") repeat, linear-gradient(120deg, #F1E4C9, #E6D3AE); border: 1px solid #D9C39A; border-bottom: 3px solid #C5944B;}}
+    .side-name {{font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.08rem; color: #1D1D1B !important; line-height: 1.2;}}
+    .side-tag {{font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; color: #8A6A35 !important; margin-top: 2px;}}
+    [data-testid="stSidebar"] [data-testid="stRadio"] > label p {{font-size: 0.75rem !important; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
+    [data-testid="stSidebar"] [role="radiogroup"] {{gap: 8px; width: 100%;}}
+    [data-testid="stSidebar"] [role="radiogroup"] > label {{width: 100%; margin: 0 !important; padding: 11px 14px !important; background: #FFFDF8; border: 1px solid #E3D3B5; border-radius: 10px; box-shadow: 0 1px 4px rgba(29,29,27,0.06); transition: all .15s ease; cursor: pointer;}}
+    [data-testid="stSidebar"] [role="radiogroup"] > label:hover {{border-color: #C5944B; transform: translateX(3px); box-shadow: 0 3px 10px rgba(138,106,53,0.18);}}
+    [data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child {{display: none !important;}}
+    [data-testid="stSidebar"] [role="radiogroup"] > label p {{font-size: 0.98rem !important; font-weight: 600; color: #1D1D1B !important;}}
+    [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) {{background: url("{_BOX_BG}") repeat, linear-gradient(120deg, #F1E4C9, #E6D3AE); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(138,106,53,0.22);}}
+    [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) p {{font-weight: 800; color: #1D1D1B !important;}}
+    .ticker {{background: url("{_BOX_BG}") repeat, linear-gradient(90deg, #EFE2C8, #E6D3AE) !important; border: 1px solid #D9C39A;}}
+    .news-table th, .slide-table th {{background: url("{_BOX_BG}") repeat, #E6D3AE !important;}}
+    .slide-title-page {{background: url("{_BOX_BG}") repeat, linear-gradient(120deg, #F1E4C9 0%, #E6D3AE 100%) !important; border: 1px solid #D9C39A; border-bottom: 4px solid #C5944B;}}
+    .hero {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #F1E4C9 0%, #E6D3AE 100%); border: 1px solid #D9C39A; border-bottom: 4px solid #C5944B; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(29,29,27,0.18);}}
     .hero h1 {{margin: 0; font-size: 2.3rem; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important; font-weight: 700; letter-spacing: 0.5px;}}
     .hero h1::after {{content: ""; display: block; width: 140px; height: 3px; background: linear-gradient(90deg, #C5944B, #E3BE85); border-radius: 2px; margin-top: 10px;}}
     .slide-title-page .big {{font-family: 'Playfair Display', Georgia, serif !important;}}
@@ -96,14 +118,14 @@ st.markdown(
     .stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stApp div {color: #262626;}
     [data-testid="stMarkdownContainer"] h2, .stApp h2 {color: #1D1D1B !important; border-bottom: 2px solid #E3E6EB; padding-bottom: 0.3rem; margin-top: 2.2rem;}
     .stApp h1 {color: #1D1D1B; font-weight: 700;}
-    .hero h1, .hero h1 * {color: #FFFFFF !important;}
-    .hero p, .hero div {color: #E6E6E3 !important;}
-    .hero .hero-kicker {color: #E3BE85 !important; font-weight: 700;}
-    .ticker {overflow: hidden; white-space: nowrap; background: #1D1D1B; border-radius: 10px; padding: 9px 0; margin: 0 0 1rem 0;}
+    .hero h1, .hero h1 * {color: #1D1D1B !important;}
+    .hero p, .hero div {color: #3A3A38 !important;}
+    .hero .hero-kicker {color: #8A6A35 !important; font-weight: 700;}
+    .ticker {overflow: hidden; white-space: nowrap; border-radius: 10px; padding: 9px 0; margin: 0 0 1rem 0;}
     .ticker-track {display: inline-block; padding-left: 100%; animation: tick 45s linear infinite;}
     .ticker:hover .ticker-track {animation-play-state: paused;}
-    .tk {display: inline-block; margin: 0 26px; font-size: 0.92rem; color: #FFFFFF !important;}
-    .tk b {color: #FFFFFF !important;} .tk .up {color: #3DDC97 !important;} .tk .dn {color: #FF6B6B !important;} .tk .nm {color: #BDBDB8 !important;}
+    .tk {display: inline-block; margin: 0 26px; font-size: 0.92rem; color: #1D1D1B !important;}
+    .tk b {color: #1D1D1B !important;} .tk .up {color: #0B7A3E !important; font-weight: 600;} .tk .dn {color: #B42335 !important; font-weight: 600;} .tk .nm {color: #5B4A2C !important;}
     @keyframes tick {0% {transform: translateX(0);} 100% {transform: translateX(-100%);}}
     [data-testid="stMarkdownContainer"] h2, .stApp h2 {border-left: 5px solid #C5944B; padding-left: 12px !important; border-bottom: 1px solid #E3D3B5 !important;}
     [data-testid="stMarkdownContainer"] h2, .stApp h2, .stApp h2 * {font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important; font-weight: 700 !important; letter-spacing: 0.3px;}
@@ -126,7 +148,7 @@ st.markdown(
     .chart-note-k {font-family: 'Playfair Display', Georgia, serif; font-weight: 700; color: #8A6A35 !important; margin-right: 6px;}
     .news-wrap {border-radius: 12px; overflow: hidden; border: 1px solid #E3D3B5; box-shadow: 0 2px 10px rgba(29,29,27,0.06);}
     .news-table {width: 100%; border-collapse: collapse; font-size: 0.93rem;}
-    .news-table th {background: #1D1D1B !important; color: #E3BE85 !important; font-family: 'Playfair Display', Georgia, serif; font-size: 0.95rem; letter-spacing: 0.4px; padding: 10px 12px !important;}
+    .news-table th {color: #1D1D1B !important; font-family: 'Playfair Display', Georgia, serif; font-size: 0.95rem; letter-spacing: 0.4px; padding: 10px 12px !important;}
     .news-table td {background: #FFFDF8 !important; border-top: 1px solid #EFE5D2 !important; padding: 9px 12px !important; vertical-align: top;}
     .news-table tr:nth-child(even) td {background: #FBF3E4 !important;}
     .news-table tr:hover td {background: #F3E7D3 !important;}
@@ -135,6 +157,10 @@ st.markdown(
     .news-table a {color: #8A6A35 !important; font-weight: 700; text-decoration: none; border-bottom: 1px solid #C5944B;}
     .pill {display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; text-transform: capitalize;}
     .pill-positive {background: #E3F4EA; color: #0B7A3E !important;} .pill-negative {background: #FBE5E8; color: #B42335 !important;} .pill-neutral {background: #ECEEF2; color: #5B6670 !important;}
+    .slide-table {width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(29,29,27,0.06); font-size: 1rem;}
+    .slide-table td {background: #FFFDF8 !important; border-top: 1px solid #EFE5D2 !important; padding: 11px 14px !important; line-height: 1.45;}
+    .slide-table tr:nth-child(even) td {background: #F3E7D3 !important;}
+    .slide-table td b {font-family: 'Playfair Display', Georgia, serif; font-size: 1.05rem; color: #1D1D1B !important;}
     .note-list {margin: 6px 0 0 0; padding-left: 1.2rem;} .note-list li {margin: 3px 0;} .note-list li::marker {color: #C5944B;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F3E7D3 !important; border: 1px solid #E3D3B5; color: #262626 !important;}
@@ -156,18 +182,18 @@ st.markdown(
     .slide-title {color: #1D1D1B !important; border: none !important; margin: 0 0 0.6rem 0 !important; padding: 0 !important; font-size: 1.9rem;}
     .slide-list {font-size: 1.25rem; line-height: 1.7; margin: 0.4rem 0 0.8rem 1.2rem;}
     .slide-table {border-collapse: collapse; width: 100%; font-size: 1.05rem; margin-top: 0.8rem;}
-    .slide-table th {background: #1D1D1B; color: #fff !important; text-align: left; padding: 8px 12px;}
+    .slide-table th {color: #1D1D1B !important; font-family: 'Playfair Display', Georgia, serif; text-align: left; padding: 8px 12px;}
     .slide-table td {border-top: 1px solid #ECEEF2; padding: 8px 12px; vertical-align: top;}
     .code {background: #F5F5F3; border-radius: 8px; padding: 10px 14px; font-family: monospace; font-size: 0.95rem;}
     .thanks {font-size: 1.8rem; color: #1D1D1B; font-weight: 700; margin-top: 1.2rem;}
-    .slide-title-page {text-align: center; padding: 60px 20px; background: linear-gradient(120deg, #1D1D1B 0%, #3A3A38 100%); border-radius: 16px;}
-    .slide-title-page, .slide-title-page div {color: #FFFFFF !important;}
+    .slide-title-page {text-align: center; padding: 60px 20px; border-radius: 16px;}
+    .slide-title-page, .slide-title-page div {color: #1D1D1B !important;}
     .slide-title-page .big {font-size: 2.6rem; font-weight: 700;}
     .slide-title-page .sub {font-size: 1.4rem; margin-top: 14px; opacity: 0.95;}
     .slide-title-page .who {font-size: 1.15rem; margin-top: 34px; opacity: 0.9;}
     .news-wrap {overflow-x: auto; border: 1px solid #E3E6EB; border-radius: 10px;}
     .news-table {border-collapse: collapse; width: 100%; font-size: 0.9rem;}
-    .news-table th {background: #1D1D1B; color: #fff !important; text-align: left; padding: 8px 10px;}
+    .news-table th {color: #1D1D1B !important; text-align: left; padding: 8px 10px;}
     .news-table td {padding: 7px 10px; border-top: 1px solid #ECEEF2; background: #fff;}
     .news-table tr:nth-child(even) td {background: #F8F9FA;}
     .news-table a {color: #1D1D1B !important; font-weight: 600;}
@@ -486,7 +512,7 @@ st.markdown(
         <div class="hero-kicker">MARKET INTELLIGENCE · KUWAIT</div>
         <h1>Kuwait Banking Monitor</h1>
         <p>Share prices, oil, the economy and news sentiment for Kuwait's listed banks, in one live view.</p>
-        <p class="hero-src">Data: Yahoo Finance (via yfinance) · FRED · World Bank · NewsData.io</p>
+        <p class="hero-src">Data: Yahoo Finance (share prices and Brent oil) · FRED (US interest rate) · World Bank · NewsData.io</p>
       </div>
     </div>
     """,
@@ -502,8 +528,13 @@ def footer():
     )
 
 # ---- Sidebar controls ----
+st.sidebar.markdown(
+    f"<div class='side-brand'><img src='{LOGO_URI}' width='46' height='46' alt='logo'>"
+    "<div><div class='side-name'>Kuwait Banking Monitor</div><div class='side-tag'>MBA 551 · Live market view</div></div></div>",
+    unsafe_allow_html=True,
+)
 view = st.sidebar.radio(
-    "View", [LIVE_VIEW, OVERVIEW_VIEW, SLIDE_VIEW, VIDEO_VIEW, GAME_VIEW], key="view",
+    "Menu", [LIVE_VIEW, OVERVIEW_VIEW, SLIDE_VIEW, VIDEO_VIEW, GAME_VIEW], key="view",
     help="Presentation order: overview, slides, how-to video, then the class game.",
 )
 
@@ -540,7 +571,7 @@ if view == VIDEO_VIEW:
         st.info("The video file is missing from the media folder.")
     footer()
     st.stop()
-st.sidebar.header("Controls")
+st.sidebar.markdown("<div class='side-section'>Controls</div>", unsafe_allow_html=True)
 period_label = st.sidebar.selectbox("Share price period", ["6 months", "1 year", "3 years", "5 years"], index=1)
 period = {"6 months": "6mo", "1 year": "1y", "3 years": "3y", "5 years": "5y"}[period_label]
 
@@ -549,14 +580,14 @@ if finbert_installed:
     method_choice = st.sidebar.radio("Sentiment method", ["FinBERT", "VADER"], help="FinBERT is trained on financial text. VADER is a simpler backup.")
 else:
     method_choice = "VADER"
-    st.sidebar.caption("Sentiment method: VADER. FinBERT needs a large AI library that is not installed on this server.")
+    st.sidebar.markdown("<div class='side-chip'>News mood scored with <b>VADER</b> + finance words</div>", unsafe_allow_html=True)
 effective_method = "VADER" if method_choice == "VADER" or st.session_state.get("finbert_failed") else "FinBERT"
 
 api_key = get_api_key()
 if not api_key:
     api_key = st.sidebar.text_input("NewsData.io API key", type="password", help="Used only while this page is open. It is not saved.")
 
-if st.sidebar.button("Refresh all data"):
+if st.sidebar.button("⟳  Refresh all data", width="stretch"):
     st.cache_data.clear()
     st.rerun()
 
