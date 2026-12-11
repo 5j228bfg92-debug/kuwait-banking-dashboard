@@ -13,84 +13,10 @@ import streamlit.components.v1 as components
 
 QA_DIR = Path(__file__).parent / "media" / "qa"
 
-# (keywords that point to this answer, short title, answer). Keywords are matched as word starts.
-QA = [
-    (["project", "question", "about", "goal", "aim", "purpose", "topic", "what is this", "monitor"],
-     "What is the project about?",
-     "Our project asks two questions: how healthy are Kuwait's banks, and what moves their share prices? "
-     "The dashboard puts share prices, the oil price, the economy and the news mood in one live view."),
-    (["build", "built", "made", "make", "create", "claude", "github", "streamlit", "code", "website", "site", "host"],
-     "How did you build the website?",
-     "Claude helped us write the code in Python. APIs bring in live data. GitHub stores the code, "
-     "and Streamlit Community Cloud runs the website for free. When we change the code on GitHub, the site updates by itself."),
-    (["source", "data", "where", "come", "yahoo", "fred", "world bank", "newsdata"],
-     "Where does the data come from?",
-     "We use four free sources. Yahoo Finance for bank share prices and the Brent oil price, FRED for the US interest rate, "
-     "the World Bank for Kuwait's economy and banking indicators, and NewsData dot I O for the news headlines."),
-    (["update", "daily", "live", "refresh", "often", "real time"],
-     "How often does it update?",
-     "Share prices refresh every hour, the news every six hours, and World Bank data every day. "
-     "The live data line at the top shows exactly when the data was last downloaded."),
-    (["api"],
-     "What is an API?",
-     "An API is a way for one program to ask another program for data automatically. "
-     "Our website uses APIs to download fresh data, so nobody has to copy numbers by hand."),
-    (["news", "mood", "sentiment", "vader", "headline", "score", "positive", "negative"],
-     "How do you measure the news mood?",
-     "We score each headline with VADER, a free sentiment tool, from minus one for bad news to plus one for good news. "
-     "We added finance words, like penalty, default or record profit, so it reads banking news better."),
-    (["oil", "brent", "petrol", "crude"],
-     "Do bank shares follow oil?",
-     "Not simply. Oil prices moved a lot, but bank share prices moved much less, and the weekly correlation is weak. "
-     "So local factors, like loans, interest rates and news about each bank, matter more."),
-    (["bad loan", "npl", "non performing", "loan", "healthy", "health", "safe", "risk"],
-     "Are Kuwait's banks healthy?",
-     "Yes, they look healthy. Bad loans are low, well below the levels seen after the 2009 crisis, "
-     "and banks hold solid capital. That makes them safer for depositors and investors."),
-    (["market", "oligopoly", "how many", "competition", "structure", "big", "nbk", "kfh", "central bank", "cbk", "regulat"],
-     "What does the banking market look like?",
-     "Kuwait has nine listed banks, and a few big ones, like National Bank of Kuwait and Kuwait Finance House, lead the market. "
-     "That is an oligopoly. The Central Bank of Kuwait sets the rules, for example on lending and capital."),
-    (["game", "buzz", "qr", "phone", "play", "rumour", "rumor", "share issue", "talk"],
-     "What is the Market Buzz game?",
-     "In Market Buzz, classmates scan a QR code. Each player hears good or bad talk about a fictional bank that is selling new shares, "
-     "then says what price they would pay. The results show whether talk shifts demand, just like the news mood on the dashboard."),
-    (["fictional", "fake", "gulf horizon", "real bank", "why not real"],
-     "Why is the game bank fictional?",
-     "We used a made-up bank, Gulf Horizon Bank, so we never spread rumours about a real Kuwaiti bank. "
-     "The economics is the same: information changes what people are willing to pay."),
-    (["limit", "weak", "problem", "drawback", "accura", "reliab", "missing"],
-     "What are the limits?",
-     "Three main limits. The news covers recent headlines only. World Bank data is yearly and arrives late. "
-     "And share prices come from Yahoo Finance, which is not an official Boursa Kuwait feed."),
-    (["who", "use", "useful", "investor", "manager", "benefit", "audience"],
-     "Who can use this dashboard?",
-     "Investors can follow prices and risk, bank managers can compare themselves with rivals, "
-     "the Central Bank can watch bad loans and mood, and families and businesses can follow the health of their banks."),
-    (["ai ", "artificial", "chatgpt", "chat gpt", "gpt", "claude help"],
-     "How did you use AI?",
-     "AI helped us write and fix the code and design the pages. We chose the market, the data and the indicators, "
-     "checked every chart, and wrote the economic meaning of each result ourselves."),
-    (["volatil", "swing", "risky", "riskiest", "most risk"],
-     "Which bank is the riskiest?",
-     "Section five of the dashboard shows each bank's thirty-day volatility, which is how much its share price swings. "
-     "Higher volatility means more uncertainty. The ranking changes with the market, so check the live chart."),
-    (["interest", "rate", "fed", "dollar", "peg", "credit"],
-     "How do interest rates matter?",
-     "Interest rates are the price of credit. Kuwait's dinar is linked to a basket of currencies led by the dollar, "
-     "so the Central Bank often follows US rate moves. Higher rates can raise bank margins but also make loans harder to repay."),
-    (["invest", "buy", "sell", "advice", "should i", "recommend"],
-     "Should I buy bank shares?",
-     "We cannot give investment advice. This dashboard is a student project for learning. "
-     "It shows data and trends, but any decision to buy or sell should come from your own research or a licensed adviser."),
-    (["economic", "theory", "concept", "managerial", "course", "class", "demand", "supply", "information"],
-     "Which economics ideas does it use?",
-     "It uses ideas from managerial economics: market structure and oligopoly, demand and willingness to pay, "
-     "the role of information and signals, and how interest rates and oil affect firms."),
-    (["cost", "free", "money", "pay", "price of the"],
-     "How much did it cost?",
-     "Nothing. Every tool is free: Python, the free data sources, GitHub, and Streamlit Community Cloud."),
-]
+from patterns import BOX_BG
+from qa_data import QA  # 70 prepared answers
+
+CHIPS = ["How did you build the website?", "Where does the data come from?", "Are Kuwait's banks healthy?", "Do bank shares follow oil?", "What is the Market Buzz game?", "Whose voice is this?", "What are the limits?", "How would you improve it?"]
 FALLBACK = ("Good question! I do not have a prepared answer for that one. "
             "Sara or Dana will answer it now. You can also ask about the data, the findings, the game or how we built the site.")
 
@@ -104,15 +30,16 @@ def _b64(p):
     return "data:audio/mpeg;base64," + base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
 
 
-def render_qa():
+def render_qa(box_bg=BOX_BG):
     items = [{"k": k, "t": t, "a": a, "s": _b64(audio_path(i))} for i, (k, t, a) in enumerate(QA)]
     fb = {"a": FALLBACK, "s": _b64(audio_path(-1))}
-    chips = "".join(f"<button class='chip' data-i='{i}'>{html.escape(t)}</button>" for i, (_, t, _) in enumerate(QA[:8]))
+    titles = [t for _, t, _ in QA]
+    chips = "".join(f"<button class='chip' data-i='{titles.index(c)}'>{html.escape(c)}</button>" for c in CHIPS if c in titles)
     components.html(
         f"""
 <style>
   body {{font-family: "Source Sans Pro", Arial, sans-serif; margin: 0; color: #1D1D1B;}}
-  .wrap {{background: linear-gradient(135deg, #3B3E42 0%, #575B60 100%); border-bottom: 4px solid #C5944B; border-radius: 14px; padding: 18px 22px; color: #fff;}}
+  .wrap {{background: url("{box_bg}") repeat, linear-gradient(135deg, #3B3E42 0%, #575B60 100%); border-bottom: 4px solid #C5944B; border-radius: 14px; padding: 18px 22px; color: #fff;}}
   .head {{display: flex; align-items: center; gap: 12px;}}
   .orb {{width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F1D29B, #C5944B 60%, #8A6A35); box-shadow: 0 0 0 0 rgba(197,148,75,.7);}}
   .orb.live {{animation: pulse 1.2s infinite;}}

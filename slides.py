@@ -241,8 +241,18 @@ def render_slides(ctx):
         _card("How we read the news mood", _bullets([
             "A tool called <b>VADER</b> gives each headline a score from <b>-1 (bad)</b> to <b>+1 (good)</b>.",
             "We added finance words, like <b>'penalties' = bad</b> and <b>'profit' = good</b>.",
-            "It is quick and free, but it can still miss the meaning of some headlines.",
+            "Score <b>+0.05 or more = positive</b>, <b>-0.05 or less = negative</b>, anything in between = neutral.",
+            "It is quick and free, but it can miss meaning. <b>FinBERT</b>, an AI trained on finance text, is stronger but too heavy for the free server.",
         ]))
+        if n_news:
+            ex = news.dropna(subset=["title"]).head(4)
+            rows = "".join(
+                f"<tr><td>{html.escape(str(r['title']))}</td><td style='text-align:right;font-weight:700'>{r['score']:+.2f}</td>"
+                f"<td><span class='pill pill-{html.escape(str(r['label']))}'>{html.escape(str(r['label']))}</span></td></tr>"
+                for _, r in ex.iterrows()
+            )
+            st.markdown("<table class='slide-table'><tr><th>Live example: headline</th><th>Score</th><th>Label</th></tr>" + rows + "</table>",
+                        unsafe_allow_html=True)
 
     elif k == 7:
         _card("Finding 1: fewer bad loans", "")
