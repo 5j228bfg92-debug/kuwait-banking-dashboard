@@ -12,10 +12,10 @@ import streamlit as st
 import streamlit.components.v1 as components
 from qa import render_qa
 
-LIVE_VIEW = "📊 Live dashboard"
-SLIDE_VIEW = "🎤 Presentation slides"
-VIDEO_VIEW = "🎬 How-to video"
-OVERVIEW_VIEW = "📝 Overview of the slides"
+LIVE_VIEW = "Live dashboard"
+SLIDE_VIEW = "Presentation slides"
+VIDEO_VIEW = "How-to video"
+OVERVIEW_VIEW = "Overview of the slides"
 
 OVERVIEW = [
     ("Title", "Our question: how healthy are Kuwait's banks, and what moves their share prices?"),

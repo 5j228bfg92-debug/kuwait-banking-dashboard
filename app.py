@@ -66,7 +66,6 @@ _TILE = (
     "<path d='M0 -8 L8 0 L0 8 L-8 0 Z M120 -8 L128 0 L120 8 L112 0 Z M0 112 L8 120 L0 128 L-8 120 Z M120 112 L128 120 L120 128 L112 120 Z'/>"
     "</svg>"
 )
-_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_TILE)
 # Share-market print for the grey boxes: candlesticks, a rising price line and a ticker arrow
 _SHARE_TILE = (
     "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='120' viewBox='0 0 220 120' fill='none' "
@@ -82,6 +81,7 @@ _SHARE_TILE = (
     "</svg>"
 )
 _BOX_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE)
+_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE.replace("#9AA0A6", "#A8823F").replace("stroke-opacity='0.22'", "stroke-opacity='0.13'"))  # page background: same print, faint gold
 
 st.markdown(
     f"""
@@ -101,6 +101,14 @@ st.markdown(
     .side-name {{font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.08rem; color: #FFFFFF !important; line-height: 1.2;}}
     .side-tag {{font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; color: #E3BE85 !important; margin-top: 2px;}}
     [data-testid="stSidebar"] [data-testid="stRadio"] > label p {{font-size: 0.75rem !important; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
+    [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(1) [data-testid="stRadioOption"] p::before {{background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23C5944B%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%203v18h18%27/%3E%3Crect%20x%3D%277%27%20y%3D%2712%27%20width%3D%273%27%20height%3D%276%27/%3E%3Crect%20x%3D%2712%27%20y%3D%278%27%20width%3D%273%27%20height%3D%2710%27/%3E%3Crect%20x%3D%2717%27%20y%3D%275%27%20width%3D%273%27%20height%3D%2713%27/%3E%3C/svg%3E");}}
+    [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(2) [data-testid="stRadioOption"] p::before {{background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23C5944B%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%206h13M8%2012h13M8%2018h13%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%276%27%20r%3D%271%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%2712%27%20r%3D%271%27/%3E%3Ccircle%20cx%3D%274%27%20cy%3D%2718%27%20r%3D%271%27/%3E%3C/svg%3E");}}
+    [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(3) [data-testid="stRadioOption"] p::before {{background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23C5944B%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%272%27%20y%3D%273%27%20width%3D%2720%27%20height%3D%2713%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M12%2016v4M8%2021h8%27/%3E%3Cpath%20d%3D%27M7%2012l3-3%203%202%204-4%27/%3E%3C/svg%3E");}}
+    [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(4) [data-testid="stRadioOption"] p::before {{background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23C5944B%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27/%3E%3Cpath%20d%3D%27M10%208l6%204-6%204z%27/%3E%3C/svg%3E");}}
+    [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(5) [data-testid="stRadioOption"] p::before {{background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23C5944B%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%277%27%20height%3D%277%27/%3E%3Crect%20x%3D%2714%27%20y%3D%273%27%20width%3D%277%27%20height%3D%277%27/%3E%3Crect%20x%3D%273%27%20y%3D%2714%27%20width%3D%277%27%20height%3D%277%27/%3E%3Cpath%20d%3D%27M14%2014h3v3h-3zM18%2018h3v3h-3zM14%2020h1M20%2014h1%27/%3E%3C/svg%3E");}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"] p::before {{content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; background-repeat: no-repeat; background-size: contain;}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"] p {{font-family: 'Playfair Display', Georgia, serif !important; font-size: 1.02rem !important; letter-spacing: 0.2px;}}
+    [data-testid="stSidebar"] {{background: #F3EDE1 url("{_BG}") repeat !important;}}
     [data-testid="stSidebar"] [role="radiogroup"] {{gap: 8px; width: 100%;}}
     [data-testid="stSidebar"] [role="radiogroup"] > div {{width: 100%;}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"] {{width: 100%; margin: 0 !important; padding: 11px 14px !important; background: #FFFDF8; border: 1px solid #E3D3B5; border-radius: 10px; box-shadow: 0 1px 4px rgba(29,29,27,0.06); transition: all .15s ease; cursor: pointer;}}

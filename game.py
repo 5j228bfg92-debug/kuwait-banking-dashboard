@@ -21,7 +21,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-GAME_VIEW = "🎮 Market Buzz game"
+GAME_VIEW = "Market Buzz game"
 GAME_FILE = Path(__file__).parent / "game_responses.csv"
 COLUMNS = ["time", "player", "group", "buzz", "price", "buy", "comment", "comment_score"]
 
