@@ -155,7 +155,8 @@ def load_prices(period):
             oil.index = pd.DatetimeIndex(oil.index).tz_localize(None).normalize()
     except Exception:
         oil = None
-    return pd.DataFrame(prices), oil, failed
+    fetched_at = pd.Timestamp.now(tz="Asia/Kuwait")  # when this download happened (Kuwait time)
+    return pd.DataFrame(prices), oil, failed, fetched_at
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner="Downloading data from FRED...")
@@ -434,7 +435,7 @@ if st.sidebar.button("Refresh all data"):
     st.rerun()
 
 # ---- Load everything ----
-prices, oil, failed_banks = load_prices(period)
+prices, oil, failed_banks, fetched_at = load_prices(period)
 macro, macro_problems = load_worldbank()
 fred_oil = load_fred(FRED_BRENT_SERIES, get_fred_key())
 us_rate = load_fred(FRED_US_RATE_SERIES, get_fred_key())
@@ -454,6 +455,16 @@ if failed_banks:
 if not selected:
     st.warning("Pick at least one bank in the sidebar.")
     st.stop()
+
+# ---- Live data status: shows the data follows the market every day ----
+last_trading_day = prices.index.max()
+st.markdown(
+    "<div class='note-box' style='margin-top:0'>🟢 <b>Live data.</b> Latest share prices: "
+    f"<b>{last_trading_day:%A %d %B %Y}</b> | Data downloaded: <b>{fetched_at:%d %B %Y, %H:%M}</b> Kuwait time. "
+    "Share prices refresh every hour, news every 6 hours and World Bank data every day, "
+    "so the charts, numbers and slides change with the market. Press <b>Refresh all data</b> in the sidebar to update now.</div>",
+    unsafe_allow_html=True,
+)
 
 # ---------------------------------------------------------------------
 # PRESENTATION VIEW - slides inside the same website
