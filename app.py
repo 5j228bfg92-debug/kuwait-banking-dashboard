@@ -100,7 +100,8 @@ st.markdown(
     .tk {display: inline-block; margin: 0 26px; font-size: 0.92rem; color: #FFFFFF !important;}
     .tk b {color: #FFFFFF !important;} .tk .up {color: #3DDC97 !important;} .tk .dn {color: #FF6B6B !important;} .tk .nm {color: #BDBDB8 !important;}
     @keyframes tick {0% {transform: translateX(0);} 100% {transform: translateX(-100%);}}
-    [data-testid="stMarkdownContainer"] h2, .stApp h2 {border-left: 5px solid #C5944B; padding-left: 12px !important; border-bottom: 1px solid #E3E6EB !important;}
+    [data-testid="stMarkdownContainer"] h2, .stApp h2 {border-left: 5px solid #C5944B; padding-left: 12px !important; border-bottom: 1px solid #E3D3B5 !important;}
+    [data-testid="stMarkdownContainer"] h2, .stApp h2, .stApp h2 * {font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important; font-weight: 700 !important; letter-spacing: 0.3px;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F8F6F1 !important; border: 1px solid #E8E1D3; color: #262626 !important;}
     [data-testid="stAlert"] * {color: #262626 !important;}
