@@ -81,7 +81,7 @@ _SHARE_TILE = (
     "</svg>"
 )
 _BOX_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE)
-_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE.replace("#9AA0A6", "#A8823F").replace("stroke-opacity='0.22'", "stroke-opacity='0.13'"))  # page background: same print, faint gold
+_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE.replace("#9AA0A6", "#A8823F").replace("stroke-opacity='0.22'", "stroke-opacity='0.17'"))  # page background: same print, faint gold
 
 st.markdown(
     f"""
@@ -89,7 +89,7 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
     [data-testid="stAppViewContainer"] {{background: #EDE6D8 url("{_BG}") repeat;}}
     [data-testid="stHeader"] {{background: transparent;}}
-    .block-container {{background: rgba(251,248,242,0.90); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
+    .block-container {{background: url("{_BG}") repeat, rgba(251,248,242,0.94); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(29,29,27,0.08);}}
     .side-section {{font-size: 0.75rem; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important; margin: 1.4rem 0 0.4rem 0; padding-top: 1rem; border-top: 1px solid #E3D3B5;}}
     .side-chip {{background: #FFFDF8; border: 1px dashed #C5944B; border-radius: 8px; padding: 7px 10px; font-size: 0.82rem; color: #5B4A2C !important; margin: 0.2rem 0 0.8rem 0;}}
     [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {{font-size: 0.75rem !important; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
