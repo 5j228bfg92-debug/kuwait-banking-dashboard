@@ -778,7 +778,7 @@ else:
     daily = news.groupby("date").agg(avg_sentiment=("score", "mean"), articles=("title", "count"))
 
     chart = make_subplots(specs=[[{"secondary_y": True}]])
-    chart.add_trace(go.Bar(x=daily.index, y=daily["avg_sentiment"], name="Average sentiment", marker_color=["#2E9D63" if v > 0.05 else "#C8414F" if v < -0.05 else "#C5944B" for v in daily["avg_sentiment"]], opacity=0.85), secondary_y=False)
+    chart.add_trace(go.Bar(x=daily.index, y=daily["avg_sentiment"], name="Average sentiment", marker_color=["#2E9D63" if v > 0.05 else "#C8414F" if v < -0.05 else "#C5944B" for v in daily["avg_sentiment"]], opacity=0.85, text=[f"{v:+.2f}" for v in daily["avg_sentiment"]], textposition="outside", width=0.6 * 86400000), secondary_y=False)
     window_start = daily.index.min() - pd.Timedelta(days=5)
     price_window = prices[first_bank].dropna()
     price_window = price_window[price_window.index >= window_start]
@@ -787,7 +787,7 @@ else:
     chart.update_yaxes(title_text="Sentiment (-1 to +1)", range=[-1, 1], secondary_y=False)
     chart.update_yaxes(title_text="Share price (fils)", secondary_y=True)
     chart.update_layout(height=420, hovermode="x unified", legend=dict(orientation="h", y=-0.2))
-    chart.update_xaxes(tickformat="%d %b", dtick=86400000)
+    chart.update_xaxes(tickformat="%d %b", dtick=86400000, range=[window_start - pd.Timedelta(hours=12), daily.index.max() + pd.Timedelta(hours=18)])
     st.plotly_chart(chart, theme=None)
     chart_note("Bars: the average mood of each day's headlines (-1 = bad news, +1 = good news). Line: the share price, to see whether mood and price move together.")
 
