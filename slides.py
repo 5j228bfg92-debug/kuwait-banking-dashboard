@@ -25,7 +25,7 @@ OVERVIEW = [
     ("What is on our dashboard", "Prices and oil, the economy, the news mood, risk, and a class game."),
     ("What is an API?", "A way for our website to get data automatically, so it updates every day."),
     ("Our 4 data sources", "Yahoo Finance, FRED, the World Bank and NewsData.io."),
-    ("How we read the news mood", "VADER scores each headline from -1 (bad) to +1 (good), with finance words we added."),
+    ("How sentiment analysis works", "VADER scores each headline from -1 (bad) to +1 (good), with finance words we added."),
     ("Finding 1: fewer bad loans", "Bad loans are much lower than after 2009, so the banks are safer."),
     ("Finding 2: banks do not simply follow oil", "Oil moved a lot, bank shares much less: local factors matter more."),
     ("Finding 3: the news mood, and your turn", "The mood of the news, plus a QR code to play the Market Buzz game."),
@@ -103,20 +103,27 @@ def _fullscreen_button():
 <button id="fs">⛶ Full-screen presentation</button>
 <script>
 const doc = window.parent.document;
-if (!doc.getElementById("present-css")) {
-  const st = doc.createElement("style"); st.id = "present-css";
-  st.textContent = `
+let st = doc.getElementById("present-css");
+if (!st) { st = doc.createElement("style"); st.id = "present-css"; doc.head.appendChild(st); }
+st.textContent = `
     body.present [data-testid="stSidebar"], body.present [data-testid="stHeader"], body.present .hero, body.present .ticker,
     body.present .live-bar, body.present [data-testid="stSidebarCollapsedControl"], body.present .footer {display: none !important;}
-    body.present .block-container {max-width: 100% !important; padding: 1rem 2.5rem !important; margin-top: 0 !important;}
-    body.present .slide-card {padding: 28px 48px !important;}
-    body.present .slide-card, body.present .slide-card li, body.present .slide-card p, body.present .slide-card td {font-size: 1.3rem !important; line-height: 1.55 !important;}
-    body.present .slide-card h2 {font-size: 2.3rem !important;}
-    body.present .slide-title-page {min-height: 78vh; display: flex; flex-direction: column; justify-content: center;}
+    body.present .block-container [data-testid="stElementContainer"]:has(.hero, .ticker, .live-bar, .footer),
+    body.present .block-container [data-testid="stElementContainer"]:has(style):not(:has(.slide-card, .note-box, .slide-title-page, table, img, iframe)) {display: none !important;}
+    body.present [data-testid="stMain"] {padding-top: 0 !important;}
+    body.present .block-container {max-width: 100% !important; padding: 0.7rem 2.5rem 0.5rem 2.5rem !important; margin-top: 0 !important; border-radius: 0 !important; min-height: 100vh;}
+    body.present .block-container [data-testid="stVerticalBlock"] {gap: 0.7rem !important;}
+    body.present .slide-card {padding: 22px 44px !important; margin-bottom: 0 !important;}
+    body.present .slide-card:has(> h2:only-child) {padding: 10px 36px !important;}
+    body.present .slide-card:has(> h2:only-child) h2 {margin: 0 !important; padding-bottom: 6px !important;}
+    body.present .slide-card, body.present .slide-card li, body.present .slide-card p, body.present .slide-card td,
+    body.present .slide-table td, body.present .slide-table th {font-size: clamp(1.05rem, 2.4vh, 1.6rem) !important; line-height: 1.5 !important;}
+    body.present .note-box, body.present .note-box li {font-size: clamp(1rem, 2.2vh, 1.45rem) !important;}
+    body.present .flow-step {font-size: clamp(1rem, 2.2vh, 1.4rem) !important;}
+    body.present .slide-card h2 {font-size: clamp(1.8rem, 4.2vh, 2.8rem) !important;}
+    body.present .slide-title-page {min-height: 86vh; display: flex; flex-direction: column; justify-content: center;}
     body.present .slide-title-page .big {font-size: 3.6rem !important;}
     body.present .slide-title-page .sub {font-size: 1.9rem !important;}`;
-  doc.head.appendChild(st);
-}
 const btn = document.getElementById("fs");
 function label() { btn.textContent = doc.body.classList.contains("present") ? "✕ Exit full screen" : "⛶ Full-screen presentation"; }
 label();
@@ -195,14 +202,14 @@ def render_slides(ctx):
 
     elif k == 0:
         st.markdown("<div class='slide-card'><h2 class='slide-title'>How we built this website</h2></div>", unsafe_allow_html=True)
-        step = "flex:1;background:#FFFFFF;border:1px solid #E3E6EB;border-top:4px solid {c};border-radius:12px;padding:14px 12px;text-align:center;min-width:150px"
+        step = "flex:1;font-size:1rem;background:#FFFFFF;border:1px solid #E3E6EB;border-top:4px solid {c};border-radius:12px;padding:14px 12px;text-align:center;min-width:150px"
         arrow = "<div style='align-self:center;font-size:1.8rem;color:#C5944B;padding:0 6px'>➜</div>"
         flow = (
             "<div style='display:flex;gap:4px;align-items:stretch;flex-wrap:wrap;margin:6px 0 14px 0'>"
-            f"<div style='{step.format(c='#1D1D1B')}'><div style='font-size:1.9rem'>🤖</div><b>1. Claude (AI)</b><br>We described what we wanted; Claude helped write and fix the Python code.</div>{arrow}"
-            f"<div style='{step.format(c='#1D1D1B')}'><div style='font-size:1.9rem'>🌐</div><b>2. Live data (APIs)</b><br>The code asks World Bank, FRED, Yahoo Finance and NewsData.io for fresh data.</div>{arrow}"
-            f"<div style='{step.format(c='#1D1D1B')}'><div style='font-size:1.9rem'>🗂️</div><b>3. GitHub</b><br>All the code is saved online in our GitHub repository.</div>{arrow}"
-            f"<div style='{step.format(c='#1D1D1B')}'><div style='font-size:1.9rem'>🚀</div><b>4. Streamlit</b><br>Streamlit Cloud reads the code from GitHub and runs the website for free.</div>"
+            f"<div class='flow-step' style='{step.format(c='#1D1D1B')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5944B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='7' width='16' height='12' rx='3'/><circle cx='9' cy='13' r='1.3'/><circle cx='15' cy='13' r='1.3'/><path d='M12 7V4M10 4h4'/></svg></div><b>1. Claude (AI)</b><br>We described what we wanted; Claude helped write and fix the Python code.</div>{arrow}"
+            f"<div class='flow-step' style='{step.format(c='#1D1D1B')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5944B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/></svg></div><b>2. Live data (APIs)</b><br>The code asks World Bank, FRED, Yahoo Finance and NewsData.io for fresh data.</div>{arrow}"
+            f"<div class='flow-step' style='{step.format(c='#1D1D1B')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5944B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/></svg></div><b>3. GitHub</b><br>All the code is saved online in our GitHub repository.</div>{arrow}"
+            f"<div class='flow-step' style='{step.format(c='#1D1D1B')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5944B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 9z'/><path d='M12 16v-5M9.5 13.5 12 11l2.5 2.5'/></svg></div><b>4. Streamlit</b><br>Streamlit Cloud reads the code from GitHub and runs the website for free.</div>"
             "</div>"
         )
         st.markdown(flow, unsafe_allow_html=True)
@@ -252,7 +259,8 @@ def render_slides(ctx):
             "<tr><td>NewsData.io</td><td>News headlines (text)</td></tr></table>")
 
     elif k == 6:
-        _card("How we read the news mood", _bullets([
+        _card("How sentiment analysis works (the news mood)", _bullets([
+            f"<b>Text analysed:</b> news headlines about Kuwait's banks and economy ({n_news} headlines now).",
             "A tool called <b>VADER</b> gives each headline a score from <b>-1 (bad)</b> to <b>+1 (good)</b>.",
             "We added finance words, like <b>'penalties' = bad</b> and <b>'profit' = good</b>.",
             "Score <b>+0.05 or more = positive</b>, <b>-0.05 or less = negative</b>, anything in between = neutral.",
