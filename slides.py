@@ -125,9 +125,11 @@ def render_slides(ctx):
 
     # ---------- slides (short and simple: one idea per slide) ----------
     if k == 1:
+        logo = (Path(__file__).parent / "media" / "logo.svg").read_text().replace('width="240" height="240"', 'width="120" height="120"')
         st.markdown(
-            """
+            f"""
             <div class='slide-title-page'>
+              <div style='margin-bottom:14px'>{logo}</div>
               <div class='big'>Kuwait Banking Monitor</div>
               <div class='sub'>How healthy are Kuwait's banks, and what moves their share prices?</div>
               <div class='who'>Sara Alkanderi &amp; Dana Almusallam<br>MBA 551 Managerial Economics</div>

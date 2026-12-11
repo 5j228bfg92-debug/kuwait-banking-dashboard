@@ -38,7 +38,8 @@ from config import (
     NEWS_QUERIES, WB_INDICATORS, WB_LAST_RELIABLE_YEAR,
 )
 
-st.set_page_config(page_title="Kuwaiti Banking Sector Dashboard", layout="wide")
+st.set_page_config(page_title="Kuwait Banking Monitor", page_icon=str(Path(__file__).parent / "media" / "logo.png"), layout="wide")
+LOGO_SVG = (Path(__file__).parent / "media" / "logo.svg").read_text().replace('width="240" height="240"', 'width="72" height="72"')
 
 pio.templates.default = "plotly_white"
 pio.templates["plotly_white"].layout.colorway = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # validated colour-blind-safe order
@@ -428,12 +429,15 @@ if st.query_params.get("play") == "1":
     st.stop()
 
 st.markdown(
-    """
-    <div class="hero">
-      <div class="hero-kicker">MARKET INTELLIGENCE · KUWAIT</div>
-      <h1>Kuwait Banking Monitor</h1>
-      <p>Share prices, oil, the economy and news sentiment for Kuwait's listed banks, in one live view.</p>
-      <p class="hero-src">Data: Yahoo Finance (via yfinance) · FRED · World Bank · NewsData.io</p>
+    f"""
+    <div class="hero" style="display:flex;align-items:center;gap:22px">
+      <div style="flex:none">{LOGO_SVG}</div>
+      <div>
+        <div class="hero-kicker">MARKET INTELLIGENCE · KUWAIT</div>
+        <h1>Kuwait Banking Monitor</h1>
+        <p>Share prices, oil, the economy and news sentiment for Kuwait's listed banks, in one live view.</p>
+        <p class="hero-src">Data: Yahoo Finance (via yfinance) · FRED · World Bank · NewsData.io</p>
+      </div>
     </div>
     """,
     unsafe_allow_html=True,
