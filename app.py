@@ -105,6 +105,9 @@ st.markdown(
     [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {font-family: 'Playfair Display', Georgia, serif !important; font-weight: 700 !important; color: #1D1D1B !important;}
     [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {text-transform: uppercase; letter-spacing: 1.2px; font-size: 0.78rem !important; font-weight: 600 !important; color: #8A6A35 !important;}
     [data-testid="stMetric"] {border-top: 3px solid #C5944B !important;}
+    button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {background: linear-gradient(180deg, #D4A55E 0%, #C5944B 100%) !important; border: 1px solid #A8823F !important; color: #1D1D1B !important;}
+    button[kind="primary"] *, button[kind="primaryFormSubmit"] *, [data-testid="stBaseButton-primary"] *, [data-testid="stBaseButton-primaryFormSubmit"] * {color: #1D1D1B !important; font-weight: 700 !important;}
+    button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {background: #B8863F !important;}
     .note-list {margin: 6px 0 0 0; padding-left: 1.2rem;} .note-list li {margin: 3px 0;} .note-list li::marker {color: #C5944B;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F3E7D3 !important; border: 1px solid #E3D3B5; color: #262626 !important;}
