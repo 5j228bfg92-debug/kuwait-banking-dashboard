@@ -95,7 +95,7 @@ st.markdown(
     [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {{font-size: 0.75rem !important; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
     [data-testid="stSidebar"] [data-baseweb="select"] > div {{border: 1px solid #D9C39A !important; border-radius: 10px !important; box-shadow: 0 1px 4px rgba(29,29,27,0.06);}}
     [data-testid="stSidebar"] [data-baseweb="select"] > div:hover {{border-color: #C5944B !important;}}
-    [data-testid="stSidebar"] .stButton > button {{background: url("{_BOX_BG}") repeat, linear-gradient(120deg, #F1E4C9, #E6D3AE) !important; border: 1px solid #C5944B !important; border-radius: 10px !important; font-weight: 700; color: #1D1D1B !important; padding: 0.55rem 0.8rem;}}
+    [data-testid="stSidebar"] .stButton > button {{background: #FFFDF8 !important; border: 1px solid #C5944B !important; border-radius: 10px !important; font-weight: 700; color: #1D1D1B !important; padding: 0.55rem 0.8rem;}}
     [data-testid="stSidebar"] .stButton > button:hover {{border-color: #8A6A35 !important; box-shadow: 0 3px 10px rgba(138,106,53,0.22);}}
     .side-brand {{display: flex; align-items: center; gap: 12px; padding: 14px 12px; margin: -0.5rem 0 1rem 0; border-radius: 12px; background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border-bottom: 3px solid #C5944B;}}
     .side-name {{font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.08rem; color: #FFFFFF !important; line-height: 1.2;}}
