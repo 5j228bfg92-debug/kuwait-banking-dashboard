@@ -4,12 +4,12 @@ Every number on the slides is read from the live data, so the slides always matc
 """
 import html
 import json
-import time
 from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 LIVE_VIEW = "📊 Live dashboard"
 SLIDE_VIEW = "🎤 Presentation slides"
@@ -152,7 +152,7 @@ def render_slides(ctx):
 
     elif n == 4:
         _card("What is an API?", _bullets([
-            "An API lets one computer <b>ask another for data</b>, like a waiter taking your order to the kitchen.",
+            "An API lets one computer <b>ask another for data</b> automatically.",
             "Our website asks for data <b>automatically</b>, so the numbers <b>update every day</b>.",
         ]) + "<p class='code'>Example: api.worldbank.org/v2/country/KWT/indicator/FB.AST.NPER.ZS</p>")
 
@@ -246,15 +246,26 @@ def render_slides(ctx):
         ]) + "<p class='thanks'>Thank you! Questions?</p>")
 
     # ---------- auto-play: speak this slide (English, then Arabic), then go to the next one ----------
+    # The audio plays in the page; a tiny script presses "Next" when it ends, so nothing waits on the server.
     if auto:
         audio, dur = _audio_for(n)
         if audio is not None:
             st.audio(str(audio), format="audio/mpeg", autoplay=True)
-            time.sleep(dur + 1.0)
-        else:
-            time.sleep(8)
-        if n < total:
-            st.session_state["slide"] = n + 1
-        else:
-            st.session_state["autoplay"] = False
-        st.rerun()
+            components.html(
+                f"""<script>
+                // slide {n}
+                const doc = window.parent.document;
+                function nextBtn() {{ return [...doc.querySelectorAll('button')].find(b => b.innerText.trim() === 'Next ▶'); }}
+                function hook(tries) {{
+                  const players = doc.querySelectorAll('audio');
+                  const a = players[players.length - 1];
+                  if (!a) {{ if (tries < 40) setTimeout(() => hook(tries + 1), 250); return; }}
+                  if (a.dataset.hooked === '{n}') return;
+                  a.dataset.hooked = '{n}';
+                  a.addEventListener('ended', () => setTimeout(() => {{ const b = nextBtn(); if (b && !b.disabled) b.click(); }}, 900));
+                  a.play().catch(() => {{}});
+                }}
+                hook(0);
+                </script>""",
+                height=0,
+            )
