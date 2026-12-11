@@ -106,7 +106,7 @@ st.markdown(
     [data-testid="stSidebar"] [data-baseweb="select"] > div:hover {{border-color: #C5944B !important;}}
     [data-testid="stSidebar"] .stButton > button {{background: #FFFDF8 !important; border: 1px solid #C5944B !important; border-radius: 10px !important; font-weight: 700; color: #1D1D1B !important; padding: 0.55rem 0.8rem;}}
     [data-testid="stSidebar"] .stButton > button:hover {{border-color: #8A6A35 !important; box-shadow: 0 3px 10px rgba(138,106,53,0.22);}}
-    .side-brand {{display: flex; align-items: center; gap: 12px; padding: 14px 12px; margin: -0.5rem 0 1rem 0; border-radius: 12px; background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border-bottom: 3px solid #C5944B;}}
+    .side-brand {{display: flex; align-items: center; gap: 12px; padding: 14px 12px; margin: -0.5rem 0 1rem 0; border-radius: 12px; background: linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border-bottom: 3px solid #C5944B;}}
     .side-name {{font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.08rem; color: #FFFFFF !important; line-height: 1.2;}}
     .side-tag {{font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; color: #E3BE85 !important; margin-top: 2px;}}
     [data-testid="stSidebar"] [data-testid="stRadio"] > label p {{font-size: 0.75rem !important; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
@@ -117,19 +117,19 @@ st.markdown(
     [data-testid="stSidebar"] [role="radiogroup"] > div:nth-child(5) [data-testid="stRadioOption"] p::before {{background-image: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2720%27%20height%3D%2720%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23C5944B%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%277%27%20height%3D%277%27/%3E%3Crect%20x%3D%2714%27%20y%3D%273%27%20width%3D%277%27%20height%3D%277%27/%3E%3Crect%20x%3D%273%27%20y%3D%2714%27%20width%3D%277%27%20height%3D%277%27/%3E%3Cpath%20d%3D%27M14%2014h3v3h-3zM18%2018h3v3h-3zM14%2020h1M20%2014h1%27/%3E%3C/svg%3E");}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"] p::before {{content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 10px; vertical-align: -4px; background-repeat: no-repeat; background-size: contain;}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"] p {{font-family: 'Playfair Display', Georgia, serif !important; font-size: 1.02rem !important; letter-spacing: 0.2px;}}
-    [data-testid="stSidebar"] {{background: #F3EDE1 url("{_BG}") repeat !important;}}
+    [data-testid="stSidebar"] {{background: #F3EDE1 !important;}}
     [data-testid="stSidebar"] [role="radiogroup"] {{gap: 8px; width: 100%;}}
     [data-testid="stSidebar"] [role="radiogroup"] > div {{width: 100%;}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"] {{width: 100%; margin: 0 !important; padding: 11px 14px !important; background: #FFFDF8; border: 1px solid #E3D3B5; border-radius: 10px; box-shadow: 0 1px 4px rgba(29,29,27,0.06); transition: all .15s ease; cursor: pointer;}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {{border-color: #C5944B; transform: translateX(3px); box-shadow: 0 3px 10px rgba(138,106,53,0.18);}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child {{display: none !important;}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"] p {{font-size: 0.98rem !important; font-weight: 600; color: #1D1D1B !important;}}
-    [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(29,29,27,0.25);}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {{background: linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(29,29,27,0.25);}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p {{font-weight: 800; color: #FFFFFF !important;}}
     .note-box {{background: #F3E7D3 !important;}}
     .live-bar {{background: linear-gradient(90deg, #FBF3E4 0%, #F3E7D3 100%) !important;}}
-    .ticker {{background: url("{_BOX_BG}") repeat, #44474B !important; border: 1px solid #5E6267;}}
-    .news-table th, .slide-table th {{background: url("{_BOX_BG}") repeat, #44474B !important;}}
+    .ticker {{background: #44474B !important; border: 1px solid #5E6267;}}
+    .news-table th, .slide-table th {{background: #44474B !important;}}
     .slide-title-page {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%) !important; border-bottom: 4px solid #C5944B;}}
     .hero {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border-bottom: 4px solid #C5944B; border-radius: 12px; padding: 22px 28px; margin-bottom: 0.6rem; box-shadow: 0 4px 14px rgba(29,29,27,0.18);}}
     .hero h1 {{margin: 0; font-size: 2.3rem; font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important; font-weight: 700; letter-spacing: 0.5px;}}

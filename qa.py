@@ -39,7 +39,7 @@ def render_qa(box_bg=BOX_BG):
         f"""
 <style>
   body {{font-family: "Source Sans Pro", Arial, sans-serif; margin: 0; color: #1D1D1B;}}
-  .wrap {{background: url("{box_bg}") repeat, linear-gradient(135deg, #3B3E42 0%, #575B60 100%); border-bottom: 4px solid #C5944B; border-radius: 14px; padding: 18px 22px; color: #fff;}}
+  .wrap {{background: linear-gradient(135deg, #3B3E42 0%, #575B60 100%); border-bottom: 4px solid #C5944B; border-radius: 14px; padding: 18px 22px; color: #fff;}}
   .head {{display: flex; align-items: center; gap: 12px;}}
   .orb {{width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F1D29B, #C5944B 60%, #8A6A35); box-shadow: 0 0 0 0 rgba(197,148,75,.7);}}
   .orb.live {{animation: pulse 1.2s infinite;}}
