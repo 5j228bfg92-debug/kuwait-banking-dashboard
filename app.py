@@ -110,6 +110,9 @@ st.markdown(
     [data-baseweb="select"] [data-baseweb="tag"], [data-baseweb="select"] span[data-baseweb="tag"], [data-baseweb="tag"] {background: #F6EDDF !important; background-color: #F6EDDF !important; border: 1px solid #C5944B !important;}
     [data-baseweb="select"] [data-baseweb="tag"] *, [data-baseweb="select"] [data-baseweb="tag"] div, [data-baseweb="select"] [data-baseweb="tag"] span {background-color: transparent !important; color: #1D1D1B !important; -webkit-text-fill-color: #1D1D1B !important; opacity: 1 !important;}
     [data-baseweb="select"] [data-baseweb="tag"] svg {fill: #8A6A35 !important;}
+    [data-testid="stMultiSelect"] [data-tag] {background: #F6EDDF !important; background-color: #F6EDDF !important; border: 1px solid #C5944B !important;}
+    [data-testid="stMultiSelect"] [data-tag] *, [data-testid="stMultiSelect"] [data-tag] span {background-color: transparent !important; color: #1D1D1B !important; -webkit-text-fill-color: #1D1D1B !important;}
+    [data-testid="stMultiSelect"] [data-tag] button {color: #8A6A35 !important;}
     .stButton > button {background: #FFFFFF; color: #1D1D1B !important; border: 1px solid #1D1D1B;}
     .slide-card {background: #FFFFFF; border: 1px solid #E3E6EB; border-left: 8px solid #C5944B; border-radius: 14px; padding: 22px 30px; margin: 0.6rem 0 1rem 0;}
     .slide-title {color: #1D1D1B !important; border: none !important; margin: 0 0 0.6rem 0 !important; padding: 0 !important; font-size: 1.9rem;}
