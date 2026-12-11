@@ -80,7 +80,8 @@ st.markdown(
     .stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stApp div {color: #1F2933;}
     [data-testid="stMarkdownContainer"] h2, .stApp h2 {color: #1B3A5C !important; border-bottom: 2px solid #E1E7EE; padding-bottom: 0.3rem; margin-top: 2.2rem;}
     .stApp h1 {color: #1B3A5C; font-weight: 700;}
-    .hero, .hero h1, .hero p {color: #FFFFFF !important;}
+    .hero, .hero h1, .hero h1 *, .hero p, .hero div {color: #FFFFFF !important;}
+    .hero .hero-kicker {color: #CFEDEA !important;}
     [data-testid="stSidebar"] {background: #F1F4F8 !important;}
     [data-testid="stAlert"] {background: #EEF6F6 !important; border: 1px solid #D3E6E6; color: #1F2933 !important;}
     [data-testid="stAlert"] * {color: #1F2933 !important;}
