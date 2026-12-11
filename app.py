@@ -84,7 +84,7 @@ _BOX_BG = "data:image/svg+xml;utf8," + urllib.parse.quote(_SHARE_TILE)
 # Page background: a calm, very faint version (one soft rising line and three small candles, widely spaced)
 _CALM_TILE = (
     "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' fill='none' "
-    "stroke='#B5AC9C' stroke-opacity='0.16' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'>"
+    "stroke='#A8823F' stroke-opacity='0.30' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>"
     "<path d='M30 190 L80 160 L120 172 L170 128 L210 140 L260 96'/><path d='M250 96 H260 V106'/>"
     "<path d='M300 40 V78 M318 30 V64 M336 46 V84'/><rect x='296' y='50' width='8' height='16'/><rect x='314' y='38' width='8' height='14'/><rect x='332' y='56' width='8' height='18'/>"
     "</svg>"
@@ -126,8 +126,8 @@ st.markdown(
     [data-testid="stSidebar"] [data-testid="stRadioOption"] p {{font-size: 0.98rem !important; font-weight: 600; color: #1D1D1B !important;}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(29,29,27,0.25);}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p {{font-weight: 800; color: #FFFFFF !important;}}
-    .note-box {{background: url("{_NOTE_BG}") repeat, #F3E7D3 !important;}}
-    .live-bar {{background: url("{_NOTE_BG}") repeat, linear-gradient(90deg, #FBF3E4 0%, #F3E7D3 100%) !important;}}
+    .note-box {{background: #F3E7D3 !important;}}
+    .live-bar {{background: linear-gradient(90deg, #FBF3E4 0%, #F3E7D3 100%) !important;}}
     .ticker {{background: url("{_BOX_BG}") repeat, #44474B !important; border: 1px solid #5E6267;}}
     .news-table th, .slide-table th {{background: url("{_BOX_BG}") repeat, #44474B !important;}}
     .slide-title-page {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%) !important; border-bottom: 4px solid #C5944B;}}
@@ -942,7 +942,7 @@ else:
         "<th>Sentiment</th><th>Score</th><th>Article</th></tr></thead><tbody>" + body + "</tbody></table></div>",
         unsafe_allow_html=True,
     )
-    note("Read the headlines to check that the scores make sense. They show which news changed the mood.")
+    note("This table lists each news headline with its mood score. A score above 0 means positive news, below 0 means negative news, and around 0 means neutral.")
 
 # ---------------------------------------------------------------------
 # SECTION 5 - Volatility
