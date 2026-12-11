@@ -102,12 +102,13 @@ st.markdown(
     .side-tag {{font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; color: #E3BE85 !important; margin-top: 2px;}}
     [data-testid="stSidebar"] [data-testid="stRadio"] > label p {{font-size: 0.75rem !important; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; color: #8A6A35 !important;}}
     [data-testid="stSidebar"] [role="radiogroup"] {{gap: 8px; width: 100%;}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label {{width: 100%; margin: 0 !important; padding: 11px 14px !important; background: #FFFDF8; border: 1px solid #E3D3B5; border-radius: 10px; box-shadow: 0 1px 4px rgba(29,29,27,0.06); transition: all .15s ease; cursor: pointer;}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label:hover {{border-color: #C5944B; transform: translateX(3px); box-shadow: 0 3px 10px rgba(138,106,53,0.18);}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child {{display: none !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label p {{font-size: 0.98rem !important; font-weight: 600; color: #1D1D1B !important;}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(138,106,53,0.22);}}
-    [data-testid="stSidebar"] [role="radiogroup"] > label:has(input:checked) p {{font-weight: 800; color: #FFFFFF !important;}}
+    [data-testid="stSidebar"] [role="radiogroup"] > div {{width: 100%;}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"] {{width: 100%; margin: 0 !important; padding: 11px 14px !important; background: #FFFDF8; border: 1px solid #E3D3B5; border-radius: 10px; box-shadow: 0 1px 4px rgba(29,29,27,0.06); transition: all .15s ease; cursor: pointer;}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {{border-color: #C5944B; transform: translateX(3px); box-shadow: 0 3px 10px rgba(138,106,53,0.18);}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child {{display: none !important;}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"] p {{font-size: 0.98rem !important; font-weight: 600; color: #1D1D1B !important;}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%); border: 1px solid #C5944B; border-left: 6px solid #C5944B; box-shadow: 0 3px 12px rgba(29,29,27,0.25);}}
+    [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p {{font-weight: 800; color: #FFFFFF !important;}}
     .ticker {{background: url("{_BOX_BG}") repeat, #44474B !important; border: 1px solid #5E6267;}}
     .news-table th, .slide-table th {{background: url("{_BOX_BG}") repeat, #44474B !important;}}
     .slide-title-page {{background: url("{_BOX_BG}") repeat, linear-gradient(100deg, #3B3E42 0%, #575B60 100%) !important; border-bottom: 4px solid #C5944B;}}
