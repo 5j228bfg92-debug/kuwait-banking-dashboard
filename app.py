@@ -403,6 +403,8 @@ def build_news_table(rows, method):
         old = pd.DataFrame(columns=NEWS_COLUMNS)
     new = pd.DataFrame(rows, columns=NEWS_COLUMNS) if rows else pd.DataFrame(columns=NEWS_COLUMNS)
     df = pd.concat([old, new], ignore_index=True)
+    if not df.empty:
+        df = df[df["title"].apply(is_relevant)]  # same filter for cached and new headlines
     if df.empty:
         return df
     df = df.drop_duplicates(subset="article_id", keep="first")
