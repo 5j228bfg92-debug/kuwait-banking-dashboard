@@ -536,6 +536,12 @@ if view == SLIDE_VIEW:
     footer()
     st.stop()
 
+# ---- How-to video, right inside the live dashboard ----
+with st.expander("▶ New here? Watch the 4-minute video on how to use this dashboard (English, with sound)"):
+    how_to = Path(__file__).parent / "media" / "how_to_use_dashboard.mp4"
+    if how_to.exists():
+        st.video(str(how_to))
+
 # ---- Key numbers strip ----
 news = pd.DataFrame()
 news_problems = []
