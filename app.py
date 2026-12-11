@@ -102,6 +102,9 @@ st.markdown(
     @keyframes tick {0% {transform: translateX(0);} 100% {transform: translateX(-100%);}}
     [data-testid="stMarkdownContainer"] h2, .stApp h2 {border-left: 5px solid #C5944B; padding-left: 12px !important; border-bottom: 1px solid #E3D3B5 !important;}
     [data-testid="stMarkdownContainer"] h2, .stApp h2, .stApp h2 * {font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important; font-weight: 700 !important; letter-spacing: 0.3px;}
+    [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {font-family: 'Playfair Display', Georgia, serif !important; font-weight: 700 !important; color: #1D1D1B !important;}
+    [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {text-transform: uppercase; letter-spacing: 1.2px; font-size: 0.78rem !important; font-weight: 600 !important; color: #8A6A35 !important;}
+    [data-testid="stMetric"] {border-top: 3px solid #C5944B !important;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
     [data-testid="stAlert"] {background: #F8F6F1 !important; border: 1px solid #E8E1D3; color: #262626 !important;}
     [data-testid="stAlert"] * {color: #262626 !important;}
