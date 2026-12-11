@@ -458,7 +458,7 @@ def correlation_sentence(prices, banks, oil):
             parts.append(f"{bank} {c:+.2f}")
     if not parts:
         return ""
-    return "Weekly correlation with oil for each bank: " + ", ".join(parts) + " (near 0 = no link, +1 = move together, -1 = move opposite)."
+    return "Link with oil for each bank: " + ", ".join(parts) + " (0 = no link, +1 = same direction, -1 = opposite)."
 
 
 def oil_correlation(bank_series, oil):
@@ -676,24 +676,24 @@ chart_note("Every line starts at 100, so you can compare banks fairly. Above 100
 
 first_bank = selected[0]
 bank_move = pct_change(prices[first_bank])
-text = f"Over the selected period, {first_bank} moved {bank_move:+.1f}%." if bank_move is not None else ""
+text = f"{first_bank} moved {bank_move:+.1f}% in this period." if bank_move is not None else ""
 if oil is not None and not oil.empty:
     oil_move = pct_change(oil)
     corr = oil_correlation(prices[first_bank].dropna(), oil)
     text += f" Brent oil moved {oil_move:+.1f}%."
     if corr is None:
-        text += " There is not enough overlapping data to measure how closely the two move together."
+        text += " Not enough data yet to measure the link with oil."
     elif abs(corr) < 0.2:
-        text += f" The weekly correlation with oil is {corr:.2f}, which is weak: in this period the bank's shares were driven more by domestic factors (interest rates, earnings, loan quality) than by oil swings."
+        text += f" Link with oil: {corr:.2f}, which is weak. Local factors (interest rates, profits, loans) mattered more than oil."
     elif corr > 0:
-        text += f" The weekly correlation with oil is {corr:.2f}: the bank tended to rise when oil rose, consistent with oil revenue supporting government spending, deposits and lending."
+        text += f" Link with oil: {corr:.2f}. The bank tended to rise when oil rose, because oil money supports spending, deposits and loans."
     else:
-        text += f" The weekly correlation with oil is {corr:.2f}: the bank tended to move against oil in this period."
+        text += f" Link with oil: {corr:.2f}. The bank tended to move opposite to oil in this period."
 if oil is not None and not oil.empty and len(selected) > 1:
     text += " " + correlation_sentence(prices, selected, oil)
 note(
-    text + " Prices are rebased to 100 so banks with different share prices can be compared fairly. "
-    f"Share prices come from Yahoo Finance; the Brent oil price comes from {oil_source}"
+    text + " All prices start at 100, so banks can be compared fairly. "
+    f"Share prices come from Yahoo Finance; Brent oil comes from {oil_source}"
     + (" (the St. Louis Fed's free official data API)." if oil_source == "FRED" else " (Brent futures, updated during the trading day).")
 )
 
@@ -742,19 +742,18 @@ if not kw_lending.empty and not us_yearly.empty:
     if len(both) >= 5:
         rate_corr = both.iloc[:, 0].corr(both.iloc[:, 1])
         rate_line = (
-            f"Kuwait's lending rate and the US policy rate have a correlation of {rate_corr:.2f} over {both.index.min()}-{both.index.max()}: "
-            "because the dinar is pegged to a basket dominated by the US dollar, the CBK tends to follow US rate moves, so US rates set the price of credit in Kuwait. "
+            f"Kuwait's rates follow US rates (correlation {rate_corr:.2f}, {both.index.min()}-{both.index.max()}), because the dinar is linked mostly to the US dollar. "
         )
 note(
-    "Growth and inflation set the scene: a growing economy wants more loans, and higher inflation pushes interest rates up. "
-    "Interest rates are the price of credit, and the spread between lending and deposit rates is the banks' margin. "
-    "Bad loans and bank capital show how safe the banks are: low bad loans plus a large capital cushion means they can keep lending and absorb losses. "
-    "Broad money shows the deposits that fund that lending (the supply side). "
+    "A growing economy needs more loans; higher inflation pushes interest rates up. "
+    "Interest rates are the price of loans; the gap between loan and deposit rates is the banks' profit. "
+    "Few bad loans + strong capital = safe banks that can keep lending. "
+    "Deposits (broad money) are the money banks lend out. "
     + rate_line
-    + "The Central Bank of Kuwait's own discount rate has no free API, so its decisions are followed through the news in sections 3 and 4. "
-    "World Bank data is yearly and arrives late, so read these graphs as the background trend. "
+    + "Central Bank of Kuwait rate decisions are followed through the news in sections 3 and 4. "
+    "World Bank data is yearly and late, so it shows the long-term trend. "
     + (
-        "The bank-credit series stops in 2019: after that the published values drop from about 92% of GDP to under 6%, which is a change in how the data is measured, not a real collapse in lending. "
+        "Credit data stops in 2019 because of a change in how it is measured. "
         if WB_LAST_RELIABLE_YEAR
         else ""
     )
@@ -820,11 +819,11 @@ else:
     mood = "mostly positive" if mean_score > 0.1 else "mostly negative" if mean_score < -0.1 else "mixed or neutral"
     counts = news["label"].value_counts()
     note(
-        f"Across {len(news)} headlines the average sentiment is {mean_score:+.2f}, so coverage is {mood} "
-        f"({counts.get('positive', 0)} positive, {counts.get('neutral', 0)} neutral, {counts.get('negative', 0)} negative; method: {effective_method}"
-        + (" with added finance words" if effective_method == "VADER" else "") + "). "
-        "A sudden drop in sentiment or a jump in article volume can flag emerging risk before it shows up in prices. "
-        "The free NewsData.io plan only returns recent news, so the history builds up each time the app is run (saved in news_history.csv)."
+        f"{len(news)} headlines, average mood {mean_score:+.2f}: {mood} "
+        f"({counts.get('positive', 0)} good, {counts.get('neutral', 0)} neutral, {counts.get('negative', 0)} bad). "
+        f"Scored with {effective_method}" + (" plus finance words we added. " if effective_method == "VADER" else ". ")
+        + "A sudden drop in mood can warn of trouble before share prices move. "
+        "The free news plan only gives recent days, so the history grows every day."
     )
 
 # ---------------------------------------------------------------------
@@ -851,7 +850,7 @@ else:
         "<th>Sentiment</th><th>Score</th><th>Article</th></tr></thead><tbody>" + body + "</tbody></table></div>",
         unsafe_allow_html=True,
     )
-    note("Reading individual headlines checks whether the scores make sense and shows which events drove changes in mood.")
+    note("Read the headlines to check that the scores make sense. They show which news changed the mood.")
 
 # ---------------------------------------------------------------------
 # SECTION 5 - Volatility
@@ -874,8 +873,8 @@ else:
     st.plotly_chart(vol_chart, theme=None)
     chart_note("How much each bank's price has been swinging over the last 30 days. A higher line means a riskier, more uncertain share.")
     note(
-        "Volatility is the market's stress meter: it is the size of recent daily price swings, scaled to a yearly figure. "
-        "Rising volatility means more uncertainty about the bank. Compare banks to see which the market treats as riskier."
+        "Volatility = how much a share price swings. Bigger swings mean more risk. "
+        "Compare banks to see which one the market sees as the riskiest."
     )
 
 footer()
