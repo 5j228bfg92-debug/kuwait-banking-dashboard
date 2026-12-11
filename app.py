@@ -24,7 +24,7 @@ import streamlit as st
 import yfinance as yf
 from plotly.subplots import make_subplots
 
-from slides import LIVE_VIEW, SLIDE_VIEW, VIDEO_VIEW, render_slides
+from slides import LIVE_VIEW, OVERVIEW_VIEW, SLIDE_VIEW, VIDEO_VIEW, render_overview, render_slides
 from game import GAME_VIEW, render_host, render_phone
 from config import (
     BANKS, BRENT_TICKER, FINANCE_LEXICON, FRED_BRENT_SERIES, FRED_US_RATE_SERIES, NEWS_BANK_WORDS, NEWS_EXCLUDE_WORDS, NEWS_FINANCE_WORDS, NEWS_PLACE_WORDS,
@@ -432,7 +432,15 @@ def footer():
     )
 
 # ---- Sidebar controls ----
-view = st.sidebar.radio("View", [LIVE_VIEW, SLIDE_VIEW, GAME_VIEW, VIDEO_VIEW], key="view")
+view = st.sidebar.radio(
+    "View", [LIVE_VIEW, OVERVIEW_VIEW, SLIDE_VIEW, VIDEO_VIEW, GAME_VIEW], key="view",
+    help="Presentation order: overview, slides, how-to video, then the class game.",
+)
+
+if view == OVERVIEW_VIEW:
+    render_overview()
+    footer()
+    st.stop()
 
 if view == GAME_VIEW:
     render_host()

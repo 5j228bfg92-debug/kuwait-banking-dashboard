@@ -11,6 +11,37 @@ import streamlit as st
 LIVE_VIEW = "📊 Live dashboard"
 SLIDE_VIEW = "🎤 Presentation slides"
 VIDEO_VIEW = "🎬 How-to video"
+OVERVIEW_VIEW = "📝 Overview of the slides"
+
+OVERVIEW = [
+    ("Title", "Who we are and our question: how are Kuwaiti banks doing, and what moves their share prices?"),
+    ("The market", "Kuwait's nine listed banks form an oligopoly: a few big banks, high barriers to entry, and a strong role for the Central Bank and the oil-funded state."),
+    ("Where to find the evidence", "A map of the dashboard: prices and oil, economic indicators, news sentiment, headlines, volatility, and the class game."),
+    ("What is an API?", "An API lets our website ask other computers for data automatically, so the numbers update by themselves."),
+    ("Our data sources", "Four sources: Yahoo Finance for share prices, FRED for oil and US rates, the World Bank for Kuwait's economy, and NewsData.io for news text."),
+    ("Sentiment analysis", "How we turn headlines into a score from -1 (negative) to +1 (positive) with VADER, plus the finance words we added."),
+    ("Finding 1: loan quality", "Bad loans fell from a peak after 2009 to a low level today, so the banks are safer than before."),
+    ("Finding 2: banks and oil", "Bank shares did not move closely with oil in this period, so local factors mattered more."),
+    ("Finding 3: the news mood", "The news mood is mixed, mainly because of interest rate changes in the Gulf."),
+    ("Who can use this", "Investors, bank managers, regulators and borrowers, and the decision each one can make with the dashboard."),
+    ("Limitations", "What our data cannot show yet, and what we would add with more time."),
+    ("How we used AI", "AI helped us write and fix the code; the economic thinking and the checking of the data are ours."),
+    ("Conclusion", "Kuwaiti banks look healthy, oil was not the main driver lately, and news mood is worth watching."),
+]
+
+
+def render_overview():
+    st.header("Before the slides: what we will cover")
+    st.markdown(
+        "<div class='note-box'>A one-line, plain-English summary of each of our 13 slides. "
+        "Next come the slides, then a short video of the website, then the Market Buzz game for the class.</div>",
+        unsafe_allow_html=True,
+    )
+    rows = "".join(
+        f"<tr><td style='width:42px;font-weight:700;color:#1D8A8A'>{i}</td><td style='width:230px'><b>{html.escape(t)}</b></td><td>{html.escape(d)}</td></tr>"
+        for i, (t, d) in enumerate(OVERVIEW, start=1)
+    )
+    st.markdown(f"<table class='slide-table'>{rows}</table>", unsafe_allow_html=True)
 
 NPL = "Non-performing loans (% of total loans)"
 SPREAD = "Interest rate spread: lending minus deposit (%)"
