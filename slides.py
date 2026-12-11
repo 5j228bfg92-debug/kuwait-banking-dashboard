@@ -264,6 +264,8 @@ def render_slides(ctx):
             "Bank shares did <b>not</b> simply follow oil.",
             "The news mood is worth watching: <b>talk can move prices</b>.",
         ]) + "<p class='thanks'>Thank you! Questions?</p>")
+        st.button("▶ Watch how the website works (1.5-minute video)", key="to_video", type="primary",
+                  on_click=lambda: st.session_state.update(view=VIDEO_VIEW, autoplay=False))
 
     # ---------- auto-play: speak this slide in English, then go to the next one ----------
     # The audio plays in the page; a tiny script presses "Next" when it ends, so nothing waits on the server.

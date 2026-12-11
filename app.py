@@ -479,7 +479,7 @@ if view == GAME_VIEW:
 if view == VIDEO_VIEW:
     st.header("How to use this dashboard (video)")
     st.markdown(
-        "<div class='note-box'>A narrated, 4-minute walkthrough in English: the live data line and key numbers, the sidebar controls, "
+        "<div class='note-box'>A narrated, 1.5-minute walkthrough in English: the live data line and key numbers, the sidebar controls, "
         "the five dashboard sections, the overview and slides, and the Market Buzz class game. Press play and turn on your sound.</div>",
         unsafe_allow_html=True,
     )
