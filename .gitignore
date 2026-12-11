@@ -1,3 +1,4 @@
 .streamlit/secrets.toml
 news_history.csv
 __pycache__/
+game_responses.csv

@@ -25,6 +25,7 @@ import yfinance as yf
 from plotly.subplots import make_subplots
 
 from slides import LIVE_VIEW, SLIDE_VIEW, VIDEO_VIEW, render_slides
+from game import GAME_VIEW, render_host, render_phone
 from config import (
     BANKS, BRENT_TICKER, FINANCE_LEXICON, FRED_BRENT_SERIES, FRED_US_RATE_SERIES, NEWS_BANK_WORDS, NEWS_EXCLUDE_WORDS, NEWS_FINANCE_WORDS, NEWS_PLACE_WORDS,
     NEWS_QUERIES, WB_INDICATORS, WB_LAST_RELIABLE_YEAR,
@@ -63,7 +64,10 @@ st.markdown(
     .block-container {{background: rgba(255,255,255,0.93); border-radius: 16px; padding: 2rem 2.5rem !important; margin-top: 1rem; box-shadow: 0 2px 14px rgba(11,93,138,0.10);}}
     .hero {{background: linear-gradient(120deg, #1B3A5C 0%, #1D6F7A 100%); color: #fff; border-radius: 14px; padding: 22px 28px; margin-bottom: 1.2rem;}}
     .hero h1 {{color: #fff; margin: 0; font-size: 2rem;}}
-    .hero p {{margin: 6px 0 0 0; opacity: 0.9; font-size: 0.95rem;}}
+    .hero p {{margin: 6px 0 0 0; opacity: 0.9; font-size: 1.02rem;}}
+    .hero .hero-kicker {{font-size: 0.75rem; letter-spacing: 0.14em; opacity: 0.75; margin-bottom: 4px; color: #CFEDEA;}}
+    .hero .hero-src {{font-size: 0.8rem; opacity: 0.7; margin-top: 10px;}}
+    .footer {{text-align: center; color: #6B7785 !important; font-size: 0.82rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #E1E7EE;}}
     </style>
     """,
     unsafe_allow_html=True,
@@ -402,18 +406,38 @@ def oil_correlation(bank_series, oil):
 # =====================================================================
 # PART D - THE PAGE
 # =====================================================================
+# ---- Phone page for the in-class game (opened from the QR code, address ends in ?play=1) ----
+if st.query_params.get("play") == "1":
+    render_phone(score_texts)
+    st.stop()
+
 st.markdown(
     """
     <div class="hero">
-      <h1>🏦 Kuwaiti Banking Sector Dashboard</h1>
-      <p>551 Managerial Economics | Sources: Yahoo Finance (share prices, via the yfinance library), FRED (Brent oil), World Bank, NewsData.io | For educational use</p>
+      <div class="hero-kicker">MARKET INTELLIGENCE · KUWAIT</div>
+      <h1>Kuwait Banking Monitor</h1>
+      <p>Share prices, oil, the economy and news sentiment for Kuwait's listed banks, in one live view.</p>
+      <p class="hero-src">Data: Yahoo Finance (via yfinance) · FRED · World Bank · NewsData.io</p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
+
+def footer():
+    st.markdown(
+        "<div class='footer'>Kuwait Banking Monitor · Built by Sara Alkanderi &amp; Dana Almusallam for MBA 551 Managerial Economics · "
+        "For education only, not investment advice.</div>",
+        unsafe_allow_html=True,
+    )
+
 # ---- Sidebar controls ----
-view = st.sidebar.radio("View", [LIVE_VIEW, SLIDE_VIEW, VIDEO_VIEW], key="view")
+view = st.sidebar.radio("View", [LIVE_VIEW, SLIDE_VIEW, GAME_VIEW, VIDEO_VIEW], key="view")
+
+if view == GAME_VIEW:
+    render_host()
+    footer()
+    st.stop()
 
 # ---------------------------------------------------------------------
 # HOW-TO VIDEO - a narrated walkthrough of the dashboard and the slides
@@ -430,6 +454,7 @@ if view == VIDEO_VIEW:
         st.video(str(video_file))
     else:
         st.info("The video file is missing from the media folder.")
+    footer()
     st.stop()
 st.sidebar.header("Controls")
 period_label = st.sidebar.selectbox("Share price period", ["6 months", "1 year", "3 years", "5 years"], index=1)
@@ -499,7 +524,28 @@ if view == SLIDE_VIEW:
             "correlation_sentence": correlation_sentence, "oil_source": oil_source,
         }
     )
+    footer()
     st.stop()
+
+# ---- Key numbers strip ----
+news = pd.DataFrame()
+news_problems = []
+if api_key:
+    rows, news_problems = fetch_news(api_key)
+    news = build_news_table(rows, effective_method)
+kpi = st.columns(4)
+p0 = prices[first_bank_kpi := selected[0]].dropna()
+if len(p0) >= 2:
+    kpi[0].metric(f"{first_bank_kpi.split('(')[-1].rstrip(')')} share price", f"{p0.iloc[-1]:,.0f} fils", f"{(p0.iloc[-1] / p0.iloc[-2] - 1) * 100:+.2f}% on the day")
+if oil is not None and len(oil.dropna()) >= 2:
+    o = oil.dropna()
+    kpi[1].metric("Brent oil", f"${o.iloc[-1]:,.2f}", f"{(o.iloc[-1] / o.iloc[-2] - 1) * 100:+.2f}% on the day")
+if not news.empty:
+    avg = news["score"].mean()
+    kpi[2].metric("News mood", "Positive" if avg > 0.1 else "Negative" if avg < -0.1 else "Mixed", f"{avg:+.2f} average score", delta_color="off")
+npl_kpi = macro.get("Non-performing loans (% of total loans)", pd.Series(dtype="float64"))
+if not npl_kpi.empty:
+    kpi[3].metric("Bad loans (NPL)", f"{npl_kpi.iloc[-1]:.2f}%", f"{npl_kpi.iloc[-1] - npl_kpi.iloc[-2]:+.2f} pts vs {npl_kpi.index[-2]}" if len(npl_kpi) > 1 else None, delta_color="inverse")
 
 # ---------------------------------------------------------------------
 # SECTION 1 - Share prices with Brent oil
@@ -598,14 +644,11 @@ note(
 # SECTION 3 - News sentiment
 # ---------------------------------------------------------------------
 st.header("3. News sentiment and share prices")
-news = pd.DataFrame()
 if not api_key:
     st.warning("Add your NewsData.io API key in the sidebar to switch on the news and sentiment sections.")
 else:
-    rows, news_problems = fetch_news(api_key)
     for problem in news_problems:
         st.warning(problem)
-    news = build_news_table(rows, effective_method)
 
 if news.empty:
     st.info("No news articles available yet.")
@@ -693,3 +736,5 @@ else:
         "Volatility is the market's stress meter: it is the size of recent daily price swings, scaled to a yearly figure. "
         "Rising volatility means more uncertainty about the bank. Compare banks to see which the market treats as riskier."
     )
+
+footer()

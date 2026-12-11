@@ -112,6 +112,7 @@ def render_slides(ctx):
                 "<b>3. News sentiment vs price:</b> is the mood of the news turning?",
                 "<b>4. Headlines table:</b> the exact text that was scored, with a link to each article.",
                 "<b>5. Volatility:</b> which bank the market treats as riskier.",
+                "<b>6. Market Buzz game:</b> the class scans a QR code and we test live whether word of mouth before a share issue changes demand.",
             ]),
         )
         st.button("Open the live dashboard for the demo ▶", on_click=_go_live, key="go_live")
