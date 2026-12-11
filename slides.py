@@ -108,9 +108,9 @@ if (!doc.getElementById("present-css")) {
     body.present [data-testid="stSidebar"], body.present [data-testid="stHeader"], body.present .hero, body.present .ticker,
     body.present .live-bar, body.present [data-testid="stSidebarCollapsedControl"], body.present .footer {display: none !important;}
     body.present .block-container {max-width: 100% !important; padding: 1rem 2.5rem !important; margin-top: 0 !important;}
-    body.present .slide-card {padding: 40px 56px !important; min-height: 72vh;}
-    body.present .slide-card, body.present .slide-card li, body.present .slide-card p, body.present .slide-card td {font-size: 1.45rem !important; line-height: 1.6 !important;}
-    body.present .slide-card h2 {font-size: 2.6rem !important;}
+    body.present .slide-card {padding: 28px 48px !important;}
+    body.present .slide-card, body.present .slide-card li, body.present .slide-card p, body.present .slide-card td {font-size: 1.3rem !important; line-height: 1.55 !important;}
+    body.present .slide-card h2 {font-size: 2.3rem !important;}
     body.present .slide-title-page {min-height: 78vh; display: flex; flex-direction: column; justify-content: center;}
     body.present .slide-title-page .big {font-size: 3.6rem !important;}
     body.present .slide-title-page .sub {font-size: 1.9rem !important;}`;
