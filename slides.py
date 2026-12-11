@@ -10,6 +10,7 @@ import streamlit as st
 
 LIVE_VIEW = "📊 Live dashboard"
 SLIDE_VIEW = "🎤 Presentation slides"
+VIDEO_VIEW = "🎬 How-to video"
 
 NPL = "Non-performing loans (% of total loans)"
 SPREAD = "Interest rate spread: lending minus deposit (%)"
@@ -183,7 +184,7 @@ def render_slides(ctx):
             fig.add_trace(go.Scatter(x=s.index, y=s / s.iloc[0] * 100, name=b))
         if oil is not None and not oil.empty:
             o = oil.dropna()
-            fig.add_trace(go.Scatter(x=o.index, y=o / o.iloc[0] * 100, name="Brent oil", line=dict(dash="dash", color="black")))
+            fig.add_trace(go.Scatter(x=o.index, y=o / o.iloc[0] * 100, name="Brent oil", line=dict(dash="dash", color="#4A5560")))
         fig.update_layout(title=f"Share prices and Brent oil, start of period = 100. Sources: Yahoo Finance, {oil_source}", height=360, margin=dict(t=50, b=20), legend=dict(orientation="h", y=-0.2))
         st.plotly_chart(fig, theme=None, key="s8")
         if corr is None:
@@ -202,7 +203,7 @@ def render_slides(ctx):
     elif n == 9:
         _card("Finding 3: what the news mood tells us", "")
         if n_news:
-            fig = go.Figure(go.Bar(x=["Positive", "Neutral", "Negative"], y=[counts.get("positive", 0), counts.get("neutral", 0), counts.get("negative", 0)], marker_color=["#1E8449", "#5D6D7E", "#C0392B"]))
+            fig = go.Figure(go.Bar(x=["Positive", "Neutral", "Negative"], y=[counts.get("positive", 0), counts.get("neutral", 0), counts.get("negative", 0)], marker_color=["#0B7A3E", "#5B6670", "#B42335"]))
             fig.update_layout(title=f"Headlines by sentiment ({method}). Source: NewsData.io", height=300, margin=dict(t=50, b=20))
             fig.update_yaxes(dtick=1)
             st.plotly_chart(fig, theme=None, key="s9")
