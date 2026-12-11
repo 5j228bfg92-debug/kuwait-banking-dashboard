@@ -105,12 +105,13 @@ st.markdown(
     [data-testid="stMetricValue"], [data-testid="stMetricValue"] * {font-family: 'Playfair Display', Georgia, serif !important; font-weight: 700 !important; color: #1D1D1B !important;}
     [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] * {text-transform: uppercase; letter-spacing: 1.2px; font-size: 0.78rem !important; font-weight: 600 !important; color: #8A6A35 !important;}
     [data-testid="stMetric"] {border-top: 3px solid #C5944B !important;}
+    .note-list {margin: 6px 0 0 0; padding-left: 1.2rem;} .note-list li {margin: 3px 0;} .note-list li::marker {color: #C5944B;}
     [data-testid="stSidebar"] {background: #F3EDE1 !important;}
-    [data-testid="stAlert"] {background: #F8F6F1 !important; border: 1px solid #E8E1D3; color: #262626 !important;}
+    [data-testid="stAlert"] {background: #F3E7D3 !important; border: 1px solid #E3D3B5; color: #262626 !important;}
     [data-testid="stAlert"] * {color: #262626 !important;}
     [data-testid="stMetricValue"], [data-testid="stMetricLabel"] {color: #1D1D1B !important;}
-    .note-box {background: #F8F6F1; color: #262626; border: 1px solid #E8E1D3; border-left: 5px solid #C5944B; border-radius: 10px; padding: 14px 18px; margin: 0.8rem 0 1rem 0; line-height: 1.55;}
-    [data-testid="stAlert"] > div, [data-testid="stAlertContainer"], [data-testid="stAlert"] div[role="alert"] {background: #F8F6F1 !important;}
+    .note-box {background: #F3E7D3; color: #262626; border: 1px solid #E3D3B5; border-left: 5px solid #C5944B; border-radius: 10px; padding: 14px 18px; margin: 0.8rem 0 1rem 0; line-height: 1.55;}
+    [data-testid="stAlert"] > div, [data-testid="stAlertContainer"], [data-testid="stAlert"] div[role="alert"] {background: #F3E7D3 !important;}
     [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], [data-testid="stSidebar"] input {background: #FFFFFF !important; color: #262626 !important;}
     [data-baseweb="select"] *, [data-baseweb="input"] * {color: #262626 !important;}
     [data-baseweb="select"] div, [data-baseweb="input"] div, [data-baseweb="base-input"] div {background-color: #FFFFFF !important;}
@@ -140,7 +141,7 @@ st.markdown(
     .news-table td {padding: 7px 10px; border-top: 1px solid #ECEEF2; background: #fff;}
     .news-table tr:nth-child(even) td {background: #F8F9FA;}
     .news-table a {color: #1D1D1B !important; font-weight: 600;}
-    [data-testid="stMetric"] {background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px 18px;}
+    [data-testid="stMetric"] {background: linear-gradient(180deg, #FBF3E4 0%, #F3E7D3 100%); border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px 18px;}
     [data-testid="stSidebar"] {border-right: 1px solid #E3E6EB;}
     [data-testid="stAlert"] {border-radius: 10px;}
     </style>
@@ -397,7 +398,9 @@ def build_news_table(rows, method):
 def note(text):
     """Explanation box under each section (plain HTML so the colours are fully controlled)."""
     st.markdown(
-        "<div class='note-box'><b>What this means:</b> " + html.escape(text) + "</div>",
+        "<div class='note-box'><b>What this means:</b><ul class='note-list'>"
+        + "".join(f"<li>{html.escape(x.strip())}</li>" for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9(])", text.strip()) if x.strip())
+        + "</ul></div>",
         unsafe_allow_html=True,
     )
 
