@@ -14,6 +14,7 @@ import streamlit.components.v1 as components
 
 from qa import FALLBACK, audio_path
 from qa_data import QA
+from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
@@ -52,67 +53,47 @@ css.textContent = `
 @keyframes g-bob {0%,100% {transform: translateY(0);} 50% {transform: translateY(-3px);}}
 #g-eyes {animation: g-blink 4.5s infinite; transform-origin: 85px 78px;}
 @keyframes g-blink {0%,94%,100% {transform: scaleY(1);} 96% {transform: scaleY(.1);}}
-#g-bubble {position: fixed; z-index: 3; right: 196px; bottom: 26px; width: 360px; max-width: calc(100vw - 230px); background: #FFFDF8; color: #1D1D1B;
-           border: 1px solid #C5944B; border-left: 5px solid #C5944B; border-radius: 14px; padding: 12px 14px 10px 14px;
+#g-bubble {position: fixed; z-index: 3; right: 196px; bottom: 26px; width: 360px; max-width: calc(100vw - 230px); background: #FFFDF8; color: #0B192C;
+           border: 1px solid #C5A46D; border-left: 5px solid #C5A46D; border-radius: 14px; padding: 12px 14px 10px 14px;
            box-shadow: 0 10px 30px rgba(0,0,0,.22); pointer-events: auto; opacity: 0; transform: translateY(10px); transition: all .4s;}
 #g-bubble.show {opacity: 1; transform: translateY(0);}
 #g-bubble.mini {bottom: 14px; right: 130px; width: 300px;}
-#g-bubble::after {content: ""; position: absolute; right: -11px; bottom: 34px; border: 10px solid transparent; border-left-color: #C5944B; border-right: 0;}
+#g-bubble::after {content: ""; position: absolute; right: -11px; bottom: 34px; border: 10px solid transparent; border-left-color: #C5A46D; border-right: 0;}
 #g-drag {height: 16px; margin: -8px -10px 4px -10px; cursor: move; display: flex; justify-content: center; align-items: center; touch-action: none;}
-#g-drag span {width: 54px; height: 5px; border-radius: 5px; background: #C9B48F;}
-#g-drag:hover span {background: #C5944B;}
-#g-min {position: absolute; top: 4px; right: 8px; width: 26px; height: 22px; border: 1px solid #D8C7A6; background: #FFFDF8; border-radius: 6px; cursor: pointer; font-weight: 700; color: #8A6A35; line-height: 1;}
-#g-min:hover {background: #F3E7D3;}
+#g-drag span {width: 54px; height: 5px; border-radius: 5px; background: #CDBB94;}
+#g-drag:hover span {background: #C5A46D;}
+#g-min {position: absolute; top: 4px; right: 8px; width: 26px; height: 22px; border: 1px solid #D8C9A8; background: #FFFDF8; border-radius: 6px; cursor: pointer; font-weight: 700; color: #8C7245; line-height: 1;}
+#g-min:hover {background: #F1EBDD;}
 #g-bubble.hidden {display: none !important;}
-#g-name {padding-right: 30px; font-family: "Playfair Display", Georgia, serif; font-weight: 700; color: #8A6A35; font-size: .95rem; display: flex; justify-content: space-between; align-items: center;}
-#g-step {font-family: "Source Sans Pro", Arial, sans-serif; font-weight: 600; color: #8A8A85; font-size: .75rem;}
+#g-name {padding-right: 30px; font-family: "Playfair Display", Georgia, serif; font-weight: 700; color: #8C7245; font-size: .95rem; display: flex; justify-content: space-between; align-items: center;}
+#g-step {font-family: "Source Sans Pro", Arial, sans-serif; font-weight: 600; color: #8A8F98; font-size: .75rem;}
 #g-text {font-family: Lora, Georgia, serif; font-size: 1rem; line-height: 1.45; margin: 6px 0 8px 0; max-height: 40vh; overflow: auto;}
-#g-bar {height: 4px; background: #EFE6D6; border-radius: 4px; overflow: hidden; margin-bottom: 8px;}
-#g-bar div {height: 100%; width: 0; background: #C5944B; transition: width .4s;}
+#g-bar {height: 4px; background: #ECE6D8; border-radius: 4px; overflow: hidden; margin-bottom: 8px;}
+#g-bar div {height: 100%; width: 0; background: #C5A46D; transition: width .4s;}
 .g-btns {display: flex; flex-wrap: wrap; gap: 6px;}
-.g-btn {border: 1px solid #C5944B; background: #FFFDF8; color: #1D1D1B; border-radius: 8px; padding: 5px 10px; font-size: .85rem; font-weight: 600; cursor: pointer;}
-.g-btn.main {background: linear-gradient(180deg, #D4A55E, #C5944B); border-color: #A8823F;}
-.g-btn:hover {background: #F3E7D3;}
+.g-btn {border: 1px solid #C5A46D; background: #FFFDF8; color: #0B192C; border-radius: 8px; padding: 5px 10px; font-size: .85rem; font-weight: 600; cursor: pointer;}
+.g-btn.main {background: linear-gradient(180deg, #D6BC8A, #C5A46D); border-color: #A88A55;}
+.g-btn:hover {background: #F1EBDD;}
 #g-ask {display: none; margin-top: 8px; gap: 6px;}
 #g-ask.show {display: flex;}
-#g-ask input {flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #C5944B; border-radius: 8px; font-size: .9rem;}
-#g-status {font-size: .8rem; color: #8A6A35; margin-top: 4px; min-height: 1em;}
-#g-ring {position: fixed; z-index: 1; pointer-events: none; border: 3px solid #C5944B; border-radius: 12px;
-         box-shadow: 0 0 0 5px rgba(197,148,75,.28), 0 0 0 9999px rgba(29,29,27,.16); transition: all .45s ease; opacity: 0;}
+#g-ask input {flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #C5A46D; border-radius: 8px; font-size: .9rem;}
+#g-status {font-size: .8rem; color: #8C7245; margin-top: 4px; min-height: 1em;}
+#g-ring {position: fixed; z-index: 1; pointer-events: none; border: 3px solid #C5A46D; border-radius: 12px;
+         box-shadow: 0 0 0 5px rgba(197,164,109,.28), 0 0 0 9999px rgba(11,25,44,.16); transition: all .45s ease; opacity: 0;}
 #g-ring.show {opacity: 1;}
 #g-stick {position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none;}
-#g-dock {position: fixed; right: 18px; bottom: 18px; z-index: 2147483001; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #C5944B;
-         background: #3B3E42; color: #F1D29B; font-weight: 700; cursor: pointer; display: none; box-shadow: 0 6px 16px rgba(0,0,0,.25); font-size: .8rem;}
+#g-dock {position: fixed; right: 18px; bottom: 18px; z-index: 2147483001; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #C5A46D;
+         background: #0B192C; color: #EAD9B5; font-weight: 700; cursor: pointer; display: none; box-shadow: 0 6px 16px rgba(0,0,0,.25); font-size: .8rem;}
 `;
 D.head.appendChild(css);
 
 // ---------- the presenter (drawn in SVG) ----------
-const FIG = `
-<svg viewBox="0 0 170 230" xmlns="http://www.w3.org/2000/svg">
-  <ellipse cx="92" cy="226" rx="62" ry="6" fill="rgba(0,0,0,.15)"/>
-  <path d="M30 230 C30 175 52 150 92 148 C132 150 154 175 154 230 Z" fill="#3B3E42"/>
-  <path d="M74 150 L92 182 L110 150 Z" fill="#FFFFFF"/>
-  <path d="M88 156 L96 156 L99 196 L92 206 L85 196 Z" fill="#C5944B"/>
-  <path d="M74 150 L86 176 L68 168 Z M110 150 L98 176 L116 168 Z" fill="#2C2E31"/>
-  <rect x="80" y="122" width="24" height="30" rx="8" fill="#D9A47E"/>
-  <ellipse cx="92" cy="86" rx="34" ry="40" fill="#E6B48F"/>
-  <ellipse cx="58" cy="90" rx="6" ry="10" fill="#D9A47E"/><ellipse cx="126" cy="90" rx="6" ry="10" fill="#D9A47E"/>
-  <path d="M58 78 C54 44 74 34 94 36 C118 36 132 50 127 80 C122 64 112 56 96 56 C80 58 66 60 58 78 Z" fill="#2B2118"/>
-  <path d="M72 72 Q80 67 87 71 M98 71 Q105 67 113 72" stroke="#2B2118" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <g id="g-eyes"><ellipse cx="80" cy="80" rx="4" ry="4.6" fill="#1D1D1B"/><ellipse cx="105" cy="80" rx="4" ry="4.6" fill="#1D1D1B"/>
-     <circle cx="81.5" cy="78.5" r="1.3" fill="#fff"/><circle cx="106.5" cy="78.5" r="1.3" fill="#fff"/></g>
-  <path d="M92 84 Q89 96 92 98 Q95 99 96 97" stroke="#B98463" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <ellipse id="g-mouth" cx="92" cy="108" rx="9" ry="1.6" fill="#8E3B2E"/>
-  <path d="M83 106 Q92 110 101 106" stroke="#8E3B2E" stroke-width="1.6" fill="none" stroke-linecap="round" id="g-smile"/>
-  <g id="g-arm"><line x1="0" y1="0" x2="46" y2="0" stroke="#3B3E42" stroke-width="15" stroke-linecap="round"/>
-     <circle cx="50" cy="0" r="8" fill="#E6B48F"/></g>
-  <text x="92" y="222" text-anchor="middle" font-family="Source Sans Pro, Arial" font-size="11" font-weight="700" fill="#F1D29B">AI GUIDE</text>
-</svg>`;
+const FIG = %FIG%;
 const root = D.createElement("div"); root.id = "g-root";
 root.innerHTML = `
-<svg id="g-stick"><line id="g-line" stroke="#6B5530" stroke-width="5" stroke-linecap="round" x1="0" y1="0" x2="0" y2="0"/>
-  <circle id="g-tip" r="6" fill="#C5944B" stroke="#FFFDF8" stroke-width="2" cx="-50" cy="-50"/>
-  <circle id="g-pulse" r="10" fill="none" stroke="#C5944B" stroke-width="2" cx="-50" cy="-50"><animate attributeName="r" values="8;22;8" dur="1.6s" repeatCount="indefinite"/>
+<svg id="g-stick"><line id="g-line" stroke="#7A6238" stroke-width="5" stroke-linecap="round" x1="0" y1="0" x2="0" y2="0"/>
+  <circle id="g-tip" r="6" fill="#C5A46D" stroke="#FFFDF8" stroke-width="2" cx="-50" cy="-50"/>
+  <circle id="g-pulse" r="10" fill="none" stroke="#C5A46D" stroke-width="2" cx="-50" cy="-50"><animate attributeName="r" values="8;22;8" dur="1.6s" repeatCount="indefinite"/>
   <animate attributeName="opacity" values=".9;0;.9" dur="1.6s" repeatCount="indefinite"/></circle></svg>
 <div id="g-ring"></div>
 <div id="g-fig" title="AI guide">${FIG}</div>
@@ -557,6 +538,30 @@ setTimeout(() => {
 """
 
 
+UIFX_JS = r"""
+(function () {
+  // count the key numbers up when they first appear (visual only: the final text is exactly the original)
+  const W = window, D = document;
+  if (W.__uifx) return; W.__uifx = true;
+  function animate(el) {
+    if (el.dataset.anim === "1") return;
+    const final = el.textContent; const m = final.match(/-?[\d,]*\.?\d+/);
+    if (!m || el.dataset.counted === final) return;
+    el.dataset.counted = final; el.dataset.anim = "1";
+    const numTxt = m[0], target = parseFloat(numTxt.replace(/,/g, "")); if (!isFinite(target)) return;
+    const dec = (numTxt.split(".")[1] || "").length, comma = numTxt.includes(","), pre = final.slice(0, m.index), post = final.slice(m.index + numTxt.length);
+    const fmt = v => { let t = v.toFixed(dec); if (comma) { const p = t.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); t = p.join("."); } return pre + t + post; };
+    const t0 = performance.now(), dur = 900;
+    function step(t) { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = k < 1 ? fmt(target * e) : final; if (k < 1) requestAnimationFrame(step); else el.dataset.anim = ""; }
+    requestAnimationFrame(step);
+  }
+  setInterval(() => {
+    D.querySelectorAll('[data-testid="stMetricValue"] div, [data-testid="stMetricValue"] > p').forEach(el => { if (!el.children.length) animate(el); });
+  }, 700);
+})();
+"""
+
+
 def render_guide():
     """Puts the guide into the page once per visit (sidebar, so it is on every view)."""
     first = not st.session_state.get("_guide_sent")
@@ -565,17 +570,18 @@ def render_guide():
         st.session_state["_guide_sent"] = True
     else:
         payload = ""
-    engine = ENGINE_JS.replace("%VERSION%", VERSION)
+    engine = ENGINE_JS.replace("%VERSION%", VERSION + "-" + CHOSEN).replace("%FIG%", json.dumps(FIGURES[CHOSEN]))
     with st.sidebar:
         components.html(
             "<script>\n"
             "const P = window.parent;\n"
             f"const payload = {json.dumps(payload)};\n"
             f"const engine = {json.dumps(engine)};\n"
-            f"if (!(P.__guide && P.__guide.version === {json.dumps(VERSION)}) && payload) {{\n"
+            f"if (!(P.__guide && P.__guide.version === {json.dumps(VERSION + '-' + CHOSEN)}) && payload) {{\n"
             "  P.__guideData = payload;\n"
             "  const s = P.document.createElement('script'); s.textContent = engine; P.document.body.appendChild(s);\n"
             "}\n"
+            f"if (!P.__uifx) {{ const u = P.document.createElement('script'); u.textContent = {json.dumps(UIFX_JS)}; P.document.body.appendChild(u); }}\n"
             "</script>",
             height=0,
         )
@@ -586,8 +592,8 @@ def start_button(label="▶ Start the live AI tour", key="guide_start", mode="to
     components.html(
         f"""
 <style>body {{margin: 0; font-family: "Source Sans Pro", Arial, sans-serif;}}
-button {{width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #A8823F; cursor: pointer; font-weight: 700; font-size: 1rem;
-         background: linear-gradient(180deg, #D4A55E, #C5944B); color: #1D1D1B;}} button:hover {{background: #B8863F;}}</style>
+button {{width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #A88A55; cursor: pointer; font-weight: 700; font-size: 1rem;
+         background: linear-gradient(180deg, #D6BC8A, #C5A46D); color: #0B192C;}} button:hover {{background: #B08F57;}}</style>
 <button id="b">{label}</button>
 <script>
 document.getElementById("b").onclick = () => {{

@@ -44,7 +44,7 @@ def render_overview():
         unsafe_allow_html=True,
     )
     rows = "".join(
-        f"<tr><td style='width:42px;font-weight:700;color:#C5944B'>{i}</td><td style='width:230px'><b>{html.escape(t)}</b></td><td>{html.escape(d)}</td></tr>"
+        f"<tr><td style='width:42px;font-weight:700;color:#C5A46D'>{i}</td><td style='width:230px'><b>{html.escape(t)}</b></td><td>{html.escape(d)}</td></tr>"
         for i, (t, d) in enumerate(OVERVIEW, start=1)
     )
     st.markdown(f"<table class='slide-table'>{rows}</table>", unsafe_allow_html=True)
@@ -96,9 +96,9 @@ def _fullscreen_button():
         """
 <style>
   body {margin: 0; font-family: "Source Sans Pro", Arial, sans-serif;}
-  button {width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #C5944B; cursor: pointer; font-weight: 700; font-size: 0.95rem;
-          background: linear-gradient(180deg, #D4A55E, #C5944B); color: #1D1D1B;}
-  button:hover {background: #B8863F;}
+  button {width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #C5A46D; cursor: pointer; font-weight: 700; font-size: 0.95rem;
+          background: linear-gradient(180deg, #D6BC8A, #C5A46D); color: #0B192C;}
+  button:hover {background: #B08F57;}
 </style>
 <button id="fs">⛶ Full-screen presentation</button>
 <script>
@@ -205,13 +205,13 @@ def render_slides(ctx):
     elif k == 0:
         st.markdown("<div class='slide-card'><h2 class='slide-title'>How we built this website</h2></div>", unsafe_allow_html=True)
         step = "flex:1;font-size:1rem;background:#FFFFFF;border:1px solid #E3E6EB;border-top:4px solid {c};border-radius:12px;padding:14px 12px;text-align:center;min-width:150px"
-        arrow = "<div style='align-self:center;font-size:1.8rem;color:#C5944B;padding:0 6px'>➜</div>"
+        arrow = "<div style='align-self:center;font-size:1.8rem;color:#C5A46D;padding:0 6px'>➜</div>"
         flow = (
             "<div style='display:flex;gap:4px;align-items:stretch;flex-wrap:wrap;margin:6px 0 14px 0'>"
-            f"<div class='flow-step' style='{step.format(c='#1D1D1B')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5944B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='7' width='16' height='12' rx='3'/><circle cx='9' cy='13' r='1.3'/><circle cx='15' cy='13' r='1.3'/><path d='M12 7V4M10 4h4'/></svg></div><b>1. Claude (AI)</b><br>We described what we wanted; Claude helped write and fix the Python code.</div>{arrow}"
-            f"<div class='flow-step' style='{step.format(c='#1D1D1B')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5944B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/></svg></div><b>2. Live data (APIs)</b><br>The code asks World Bank, FRED, Yahoo Finance and NewsData.io for fresh data.</div>{arrow}"
-            f"<div class='flow-step' style='{step.format(c='#1D1D1B')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5944B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/></svg></div><b>3. GitHub</b><br>All the code is saved online in our GitHub repository.</div>{arrow}"
-            f"<div class='flow-step' style='{step.format(c='#1D1D1B')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5944B' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 9z'/><path d='M12 16v-5M9.5 13.5 12 11l2.5 2.5'/></svg></div><b>4. Streamlit</b><br>Streamlit Cloud reads the code from GitHub and runs the website for free.</div>"
+            f"<div class='flow-step' style='{step.format(c='#0B192C')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5A46D' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='7' width='16' height='12' rx='3'/><circle cx='9' cy='13' r='1.3'/><circle cx='15' cy='13' r='1.3'/><path d='M12 7V4M10 4h4'/></svg></div><b>1. Claude (AI)</b><br>We described what we wanted; Claude helped write and fix the Python code.</div>{arrow}"
+            f"<div class='flow-step' style='{step.format(c='#0B192C')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5A46D' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/></svg></div><b>2. Live data (APIs)</b><br>The code asks World Bank, FRED, Yahoo Finance and NewsData.io for fresh data.</div>{arrow}"
+            f"<div class='flow-step' style='{step.format(c='#0B192C')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5A46D' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/></svg></div><b>3. GitHub</b><br>All the code is saved online in our GitHub repository.</div>{arrow}"
+            f"<div class='flow-step' style='{step.format(c='#0B192C')}'><div style='margin-bottom:4px'><svg width='38' height='38' viewBox='0 0 24 24' fill='none' stroke='#C5A46D' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 9z'/><path d='M12 16v-5M9.5 13.5 12 11l2.5 2.5'/></svg></div><b>4. Streamlit</b><br>Streamlit Cloud reads the code from GitHub and runs the website for free.</div>"
             "</div>"
         )
         st.markdown(flow, unsafe_allow_html=True)
@@ -312,7 +312,7 @@ def render_slides(ctx):
         left, right = st.columns([3, 2])
         with left:
             if n_news:
-                fig = go.Figure(go.Bar(x=["Positive", "Neutral", "Negative"], y=[counts.get("positive", 0), counts.get("neutral", 0), counts.get("negative", 0)], marker_color=["#0B7A3E", "#5B6670", "#B42335"]))
+                fig = go.Figure(go.Bar(x=["Positive", "Neutral", "Negative"], y=[counts.get("positive", 0), counts.get("neutral", 0), counts.get("negative", 0)], marker_color=["#168578", "#5B6670", "#B42335"]))
                 fig.update_layout(title=f"News headlines by mood. Source: NewsData.io", height=300, margin=dict(t=50, b=20))
                 st.plotly_chart(fig, theme=None, key="s9")
                 mood = "positive" if mean_score > 0.1 else "negative" if mean_score < -0.1 else "mixed"

@@ -210,7 +210,7 @@ def render_host():
     m[3].metric("Would buy, negative talk", f"{neg.buy_share:.0%}" if pd.notna(neg.buy_share) else "n/a")
 
     c1, c2 = st.columns(2)
-    colours = ["#00b894", "#f47230"]
+    colours = ["#168578", "#f47230"]
     with c1:
         fig = go.Figure(go.Bar(x=["Positive talk", "Negative talk"], y=groups["avg_price"].values, marker_color=colours, text=[f"{v:,.0f}" if pd.notna(v) else "" for v in groups["avg_price"].values], textposition="outside"))
         fig.add_hline(y=OFFER_PRICE, line_dash="dash", line_color="#4A5560", annotation_text=f"Offer price {OFFER_PRICE} fils")

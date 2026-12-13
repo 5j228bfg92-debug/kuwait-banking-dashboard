@@ -38,23 +38,23 @@ def render_qa(box_bg=BOX_BG):
     components.html(
         f"""
 <style>
-  body {{font-family: "Source Sans Pro", Arial, sans-serif; margin: 0; color: #1D1D1B;}}
-  .wrap {{background: linear-gradient(135deg, #3B3E42 0%, #575B60 100%); border-bottom: 4px solid #C5944B; border-radius: 14px; padding: 18px 22px; color: #fff;}}
+  body {{font-family: "Source Sans Pro", Arial, sans-serif; margin: 0; color: #0B192C;}}
+  .wrap {{background: linear-gradient(135deg, #0B192C 0%, #1B3556 100%); border-bottom: 4px solid #C5A46D; border-radius: 14px; padding: 18px 22px; color: #fff;}}
   .head {{display: flex; align-items: center; gap: 12px;}}
-  .orb {{width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F1D29B, #C5944B 60%, #8A6A35); box-shadow: 0 0 0 0 rgba(197,148,75,.7);}}
+  .orb {{width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #EAD9B5, #C5A46D 60%, #8C7245); box-shadow: 0 0 0 0 rgba(197,164,109,.7);}}
   .orb.live {{animation: pulse 1.2s infinite;}}
-  @keyframes pulse {{0% {{box-shadow: 0 0 0 0 rgba(197,148,75,.7);}} 70% {{box-shadow: 0 0 0 16px rgba(197,148,75,0);}} 100% {{box-shadow: 0 0 0 0 rgba(197,148,75,0);}}}}
+  @keyframes pulse {{0% {{box-shadow: 0 0 0 0 rgba(197,164,109,.7);}} 70% {{box-shadow: 0 0 0 16px rgba(197,164,109,0);}} 100% {{box-shadow: 0 0 0 0 rgba(197,164,109,0);}}}}
   h3 {{margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 1.35rem; color: #fff;}}
   .sub {{color: #E6E6E3; font-size: .9rem; margin-top: 2px;}}
   .row {{display: flex; gap: 8px; margin-top: 14px;}}
-  input {{flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #C5944B; font-size: 1rem;}}
-  .btn {{background: linear-gradient(180deg, #D4A55E, #C5944B); color: #1D1D1B; font-weight: 700; border: 1px solid #A8823F; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-size: 1rem;}}
+  input {{flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #C5A46D; font-size: 1rem;}}
+  .btn {{background: linear-gradient(180deg, #D6BC8A, #C5A46D); color: #0B192C; font-weight: 700; border: 1px solid #A88A55; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-size: 1rem;}}
   .mic {{min-width: 150px;}}
   .chips {{margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;}}
-  .chip {{background: transparent; color: #E3BE85; border: 1px solid #8A6A35; border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: .82rem;}}
-  .ans {{margin-top: 14px; background: #FFFDF8; color: #1D1D1B; border-left: 5px solid #C5944B; border-radius: 10px; padding: 12px 16px; display: none; line-height: 1.5;}}
-  .status {{margin-top: 8px; color: #F1D29B; font-size: .9rem; min-height: 1em;}}
-  .q {{font-weight: 700; margin-bottom: 4px; color: #8A6A35;}}
+  .chip {{background: transparent; color: #E2CB9C; border: 1px solid #8C7245; border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: .82rem;}}
+  .ans {{margin-top: 14px; background: #FFFDF8; color: #0B192C; border-left: 5px solid #C5A46D; border-radius: 10px; padding: 12px 16px; display: none; line-height: 1.5;}}
+  .status {{margin-top: 8px; color: #EAD9B5; font-size: .9rem; min-height: 1em;}}
+  .q {{font-weight: 700; margin-bottom: 4px; color: #8C7245;}}
 </style>
 <div class="wrap">
   <div class="head"><div class="orb" id="orb"></div>
