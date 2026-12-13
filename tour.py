@@ -14,10 +14,10 @@ import streamlit.components.v1 as components
 
 from qa import FALLBACK, audio_path
 from qa_data import QA
-from tour_steps import STEPS
+from tour_steps import PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v2"
+VERSION = "tour-v3"
 
 
 def _b64(p):
@@ -27,7 +27,9 @@ def _b64(p):
 def _data():
     steps = [{"id": i, "act": a, "target": t, "text": w, "audio": _b64(TOUR_DIR / f"{i}.mp3")} for i, a, t, w in STEPS]
     qa = [{"k": k, "t": t, "a": a, "s": _b64(audio_path(n))} for n, (k, t, a) in enumerate(QA)]
-    return {"steps": steps, "qa": qa, "fb": {"a": FALLBACK, "s": _b64(audio_path(-1))}}
+    present = [{"n": n, "text": t, "audio": _b64(TOUR_DIR / f"p{n:02d}.mp3")} for n, t in PRESENT]
+    qlines = {i: {"text": t, "audio": _b64(TOUR_DIR / f"{i}.mp3")} for i, t in QUESTION_LINES}
+    return {"steps": steps, "qa": qa, "present": present, "qlines": qlines, "fb": {"a": FALLBACK, "s": _b64(audio_path(-1))}}
 
 
 ENGINE_JS = r"""
@@ -271,7 +273,7 @@ function runButtons() {
   buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["⏭ Skip", skip], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
 }
 function idleButtons() {
-  buttons([["▶ Start the tour", () => start(0), true], ["💬 Ask me", openAsk], ["Hide", hide]]);
+  buttons([["▶ Start the tour", () => start(0), true], ["🎤 Present the slides", () => present(1)], ["💬 Ask me", openAsk], ["Hide", hide]]);
 }
 async function waitWhilePaused() { while (G.paused && !G.stopped) await sleep(200); }
 async function runStep(i, tok) {
@@ -298,7 +300,7 @@ async function start(from, auto) {
   const tok = G.token = (G.token || 0) + 1;
   audio.pause(); audio.dispatchEvent(new Event("ended"));
   if (!auto) { setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume(); }
-  enter(); G.running = true; G.paused = false; G.stopped = false; G.i = from || 0; G.skip = false;
+  enter(); G.running = true; G.paused = false; G.stopped = false; G.i = from || 0; G.skip = false; G.mode = "tour";
   try { sessionStorage.setItem("guideSeen", "1"); } catch (e) {}
   closeAsk(); status(""); runButtons();
   while (G.i < DATA.steps.length && !G.stopped && tok === G.token) {
@@ -318,12 +320,12 @@ function togglePause() {
   if (G.paused) audio.pause(); else { status(""); if (audio.src && !audio.ended && audio.currentTime > 0) audio.play().catch(() => {}); }
   runButtons();
 }
-function skip() { audio.pause(); audio.dispatchEvent(new Event("ended")); }
+function skip() { if (G.mode === "present") G.advance = true; audio.pause(); audio.dispatchEvent(new Event("ended")); }
 function stop() {
   G.stopped = true; G.running = false; G.paused = false; audio.pause(); audio.dispatchEvent(new Event("ended"));
   point(null); bar(null);
   say("Okay, I stopped. You can start again or ask me a question.", "");
-  buttons([["▶ Start again", () => start(0), true], ["▶ Continue", () => start(G.i + 1)], ["💬 Ask me", openAsk], ["Hide", hide]]);
+  buttons([["▶ Start again", () => start(0), true], ["▶ Continue", () => G.mode === "present" ? present(DATA.present[Math.min((G.pi || 0) + 1, DATA.present.length - 1)].n) : start(G.i + 1)], ["💬 Ask me", openAsk], ["Hide", hide]]);
 }
 function enter() { fig.style.display = ""; bubble.style.display = ""; $("g-dock").style.display = "none"; fig.classList.add("in"); fig.classList.remove("mini"); bubble.classList.remove("mini"); }
 function hide() { if (G.running) stop(); fig.classList.remove("in"); bubble.classList.remove("show"); point(null); setTimeout(() => { fig.style.display = "none"; bubble.style.display = "none"; $("g-dock").style.display = "block"; }, 600); }
@@ -341,7 +343,7 @@ function best(q) {
   return bs >= 1 ? bi : -1;
 }
 function openAsk() {
-  enter(); if (G.running && !G.paused) togglePause();
+  enter(); G.hold = true; if (G.running && !G.paused && !G.waitingQ) togglePause();
   $("g-ask").classList.add("show"); bubble.classList.add("show"); $("g-q").focus();
   if (!G.running) say("Ask me anything about the website, the data, the findings or the game.", "");
 }
@@ -366,7 +368,53 @@ else {
 }
 
 // ---------- open the guide ----------
-G.start = start; G.ask = openAsk;
+// ---------- "Present the slides": explain each slide quickly, then ask for questions ----------
+async function present(from) {
+  const tok = G.token = (G.token || 0) + 1;
+  audio.pause(); audio.dispatchEvent(new Event("ended"));
+  setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume();
+  enter(); G.running = true; G.paused = false; G.stopped = false; G.hold = false; G.mode = "present";
+  closeAsk(); status("");
+  const alive = () => !G.stopped && tok === G.token;
+  if (currentView() !== "Presentation slides") await nav("Presentation slides");
+  else { const stopB = [...D.querySelectorAll("button")].find(b => b.innerText.includes("Stop auto-play")); if (stopB) { stopB.click(); await sleep(1500); } }
+  const list = DATA.present;
+  for (let k = list.findIndex(p => p.n === (from || 1)); k >= 0 && k < list.length && alive(); k++) {
+    const p = list[k]; G.pi = k;
+    G.waitingQ = false; G.hold = false; G.advance = false;
+    buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["⏭ Next slide", skip], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
+    say(p.text, `Slide ${p.n} of ${list.length}`); bar((k + 1) / list.length); point(null);
+    await gotoSlide(p.n); if (!alive()) return;
+    const els = resolve("slideBody");
+    if (els.length) { els[0].scrollIntoView({behavior: "smooth", block: "start"}); await sleep(700); point(els); }
+    let r = await play(p.audio);
+    if (r === "blocked") { G.paused = true; status("Your browser needs one click before I can talk. Press ▶ Resume."); await waitWhilePaused(); status(""); if (alive()) await play(p.audio); }
+    await waitWhilePaused(); if (!alive()) return;
+    if (G.advance) continue;
+    // ask the room for questions
+    const last = k === list.length - 1;
+    const q = last ? DATA.qlines.qend : DATA.qlines[["q1", "q2", "q3"][k % 3]];
+    $("g-text").textContent = p.text + "  " + q.text;
+    G.waitingQ = true;
+    await play(q.audio); if (!alive()) return;
+    if (last) break;
+    let left = 10;
+    const qButtons = () => buttons([["▶ Next slide", () => { G.advance = true; G.hold = false; }, true], ["💬 Ask a question", openAsk], [G.hold ? "Waiting…" : "⏸ Wait", () => { G.hold = true; qButtons(); status("Waiting. Press ▶ Next slide when you are ready."); }], ["✕ Stop", stop]]);
+    qButtons();
+    while (alive() && !G.advance) {
+      if (!G.hold) { status(`Next slide in ${left} s`); if (left-- <= 0) break; }
+      else if (!$("g-status").textContent) status("Waiting. Press ▶ Next slide when you are ready.");
+      await sleep(1000);
+      if (G.hold && $("g-btns").firstElementChild && $("g-btns").firstElementChild.textContent !== "▶ Next slide") qButtons();
+    }
+    status("");
+  }
+  if (!alive()) return;
+  G.running = false; G.waitingQ = false; G.mode = ""; point(null);
+  buttons([["💬 Ask me", openAsk, true], ["🎤 Present again", () => present(1)], ["▶ Website tour", () => start(0)], ["Hide", hide]]);
+}
+
+G.start = start; G.ask = openAsk; G.present = present;
 G.destroy = () => { cancelAnimationFrame(G.raf); audio.pause(); root.remove(); css.remove(); };
 let seen = false; try { seen = sessionStorage.getItem("guideSeen") === "1"; } catch (e) {}
 setTimeout(() => {
@@ -411,7 +459,7 @@ def render_guide():
         )
 
 
-def start_button(label="▶ Start the live AI tour", key="guide_start"):
+def start_button(label="▶ Start the live AI tour", key="guide_start", mode="tour"):
     """A gold button in the page that starts the guide (sound is allowed because it is a click)."""
     components.html(
         f"""
@@ -422,7 +470,7 @@ button {{width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid
 <script>
 document.getElementById("b").onclick = () => {{
   const g = window.parent.__guide;
-  if (g && g.start) g.start(0); else document.getElementById("b").textContent = "The guide is still loading… try again in a moment";
+  if (g && g.start) {{ if ("{mode}" === "present") g.present(1); else g.start(0); }} else document.getElementById("b").textContent = "The guide is still loading… try again in a moment";
 }};
 </script>""",
         height=48,

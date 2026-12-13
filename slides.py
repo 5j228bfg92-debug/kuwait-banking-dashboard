@@ -183,6 +183,8 @@ def render_slides(ctx):
         c3.button("▶ Auto-play with voice", key="auto_btn", on_click=lambda: st.session_state.update(autoplay=True))
     c4.button("Next ▶", disabled=n >= total, key="next_top", on_click=_go, args=(n + 1,))
     _fullscreen_button()
+    from tour import start_button
+    start_button("🎤 Let the AI presenter present the slides (explains each one, then asks for questions)", key="guide_present", mode="present")
 
     # ---------- slides (short and simple: one idea per slide) ----------
     if k == 1:

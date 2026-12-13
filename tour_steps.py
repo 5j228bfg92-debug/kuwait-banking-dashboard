@@ -64,3 +64,36 @@ STEPS = [
     ("bye", "nav:Live dashboard", "css:.hero",
      "That's the tour! Everything updates with the market every day. If you have a question, press Ask me. Thank you!"),
 ]
+
+
+# "Present the slides" mode: the guide explains each slide quickly, then asks for questions.
+PRESENT = [
+    (1, "Hello everyone! This is the Kuwait Banking Monitor, by Sara and Dana. We asked one question: "
+        "how healthy are Kuwait's banks, and what moves their share prices?"),
+    (2, "First, how we built it. Claude helped write the code, live APIs bring in the data, "
+        "GitHub stores the code, and Streamlit runs the website for free."),
+    (3, "This is the economics of Kuwait's credit market. Demand comes from households, businesses and big projects. "
+        "Supply depends on deposits and Central Bank rules. And the price of credit follows interest rates."),
+    (4, "Our idea is one live website for Kuwait's banks. There are nine listed banks, and a few big ones lead, "
+        "so the market is an oligopoly."),
+    (5, "The dashboard has five parts: share prices and oil, the economy, the news mood, risk, and a class game."),
+    (6, "An API lets one computer ask another for data, automatically. Banking apps, stock apps and maps all use them, "
+        "and so does our website."),
+    (7, "We use four free sources: Yahoo Finance, FRED, the World Bank, and NewsData."),
+    (8, "Sentiment analysis turns news text into a number. VADER scores each headline from minus one to plus one. "
+        "Above zero point zero five is positive, below minus zero point zero five is negative."),
+    (9, "Finding one: bad loans have dropped a lot, so Kuwait's banks are safer than before."),
+    (10, "Finding two: oil moved a lot, but bank shares moved much less. Local factors matter more."),
+    (11, "Finding three: the news mood. Talk can move prices. Now scan the code and play Market Buzz!"),
+    (12, "How does this help market analysis? Investors can pick a bank, managers and the Central Bank can watch the risks, "
+         "and families can decide when to borrow."),
+    (13, "Our limits: only recent news, yearly World Bank data, and free prices that are not official."),
+    (14, "AI helped us write the code. But we chose the market, the data and the indicators, and we wrote the economics ourselves."),
+    (15, "To conclude: Kuwait's banks look healthy, their shares do not simply follow oil, and the news mood matters. Thank you!"),
+]
+QUESTION_LINES = [
+    ("q1", "Any questions about this slide?"),
+    ("q2", "Does anyone have a question?"),
+    ("q3", "Any questions before we move on?"),
+    ("qend", "Now, does anyone have a question? Press Ask me, or ask me out loud."),
+]
