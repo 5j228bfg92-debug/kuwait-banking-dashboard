@@ -299,7 +299,7 @@ def render_slides(ctx):
             fig.add_trace(go.Scatter(x=s_.index, y=s_ / s_.iloc[0] * 100, name=b))
         if oil is not None and not oil.empty:
             o = oil.dropna()
-            fig.add_trace(go.Scatter(x=o.index, y=o / o.iloc[0] * 100, name="Brent oil", line=dict(dash="dash", color="#4A5560")))
+            fig.add_trace(go.Scatter(x=o.index, y=o / o.iloc[0] * 100, name="Brent oil", line=dict(dash="dash", color="#A9B4C2")))
         fig.update_layout(title=f"Start = 100. Sources: Yahoo Finance, {oil_source}", height=340, margin=dict(t=50, b=20), legend=dict(orientation="h", y=-0.2))
         st.plotly_chart(fig, theme=None, key="s8")
         if oil_move is not None and bank_move is not None:
@@ -312,7 +312,7 @@ def render_slides(ctx):
         left, right = st.columns([3, 2])
         with left:
             if n_news:
-                fig = go.Figure(go.Bar(x=["Positive", "Neutral", "Negative"], y=[counts.get("positive", 0), counts.get("neutral", 0), counts.get("negative", 0)], marker_color=["#168578", "#5B6670", "#B42335"]))
+                fig = go.Figure(go.Bar(x=["Positive", "Neutral", "Negative"], y=[counts.get("positive", 0), counts.get("neutral", 0), counts.get("negative", 0)], marker_color=["#168578", "#8E9AA8", "#B42335"]))
                 fig.update_layout(title=f"News headlines by mood. Source: NewsData.io", height=300, margin=dict(t=50, b=20))
                 st.plotly_chart(fig, theme=None, key="s9")
                 mood = "positive" if mean_score > 0.1 else "negative" if mean_score < -0.1 else "mixed"
