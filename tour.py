@@ -22,7 +22,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v19"
+VERSION = "tour-v20"
 
 
 def _b64(p):
@@ -140,6 +140,16 @@ function setupAnalyser() {
     src.connect(analyser); analyser.connect(ctx.destination);
   } catch (e) { ctx = null; analyser = null; }
 }
+// Phones (iPhone above all) only let sound play after a tap. The guide often waits a moment before
+// it speaks, so on the first tap we play a tiny silent clip and wake the browser voice: after that it may talk.
+const SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+function unlock() {
+  if (G.unlocked) return; G.unlocked = true;
+  try { setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume(); } catch (e) {}
+  try { if (audio.paused) { audio.onended = null; audio.onerror = null; audio.src = SILENT; const p = audio.play(); if (p) p.catch(() => { G.unlocked = false; }); } } catch (e) {}
+  try { const S = W.speechSynthesis; if (S) { const u = new W.SpeechSynthesisUtterance(" "); u.volume = 0; S.speak(u); } } catch (e) {}
+}
+["touchend", "pointerup", "click", "keydown"].forEach(t => D.addEventListener(t, unlock, {capture: true, passive: true}));
 const SPEED = 1.15;
 function play(src) {
   return new Promise(resolve => {
@@ -324,6 +334,7 @@ async function runStep(i, tok) {
 async function start(from, auto) {
   const tok = G.token = (G.token || 0) + 1;
   audio.pause(); audio.dispatchEvent(new Event("ended"));
+  if (!auto) unlock();
   if (!auto) { setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume(); }
   enter(); G.running = true; G.paused = false; G.stopped = false; G.i = from || 0; G.skip = false; G.mode = "tour";
   try { sessionStorage.setItem("guideSeen", "1"); } catch (e) {}
@@ -469,6 +480,7 @@ else {
 async function present(from, intro) {
   const tok = G.token = (G.token || 0) + 1;
   audio.pause(); audio.dispatchEvent(new Event("ended"));
+  unlock();
   setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume();
   enter(); G.running = true; G.paused = false; G.stopped = false; G.hold = false; G.mode = "present";
   closeAsk(); status("");
@@ -860,5 +872,5 @@ document.getElementById("b").onclick = () => {{
   if (g && g.start) {{ if ("{mode}" === "present") g.present(1); else g.start(0); }} else document.getElementById("b").textContent = "The guide is still loading… try again in a moment";
 }};
 </script>""",
-        height=48,
+        height=78,
     )
