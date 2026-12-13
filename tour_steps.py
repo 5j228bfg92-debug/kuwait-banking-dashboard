@@ -39,7 +39,7 @@ STEPS = [
 ]
 
 
-# "Present the slides" mode: the guide explains each slide quickly, then asks for questions.
+# "Present the slides" mode: the guide explains each slide quickly, with one question time after the last slide.
 PRESENT = [
     (1, "Hello everyone! This is the Kuwait Banking Monitor, by Sara and Dana. We asked one question: "
         "how healthy are Kuwait's banks, and what moves their share prices?"),

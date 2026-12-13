@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v6"
+VERSION = "tour-v7"
 
 
 def _b64(p):
@@ -386,7 +386,7 @@ else {
 }
 
 // ---------- open the guide ----------
-// ---------- "Present the slides": explain each slide quickly, then ask for questions ----------
+// ---------- "Present the slides": explain each slide quickly, questions only after the last slide ----------
 async function present(from) {
   const tok = G.token = (G.token || 0) + 1;
   audio.pause(); audio.dispatchEvent(new Event("ended"));
@@ -410,33 +410,28 @@ async function present(from) {
     G.cycling = false;
     if (r === "blocked") { G.paused = true; status("Your browser needs one click before I can talk. Press ▶ Resume."); await waitWhilePaused(); status(""); if (alive()) await play(p.audio); }
     await waitWhilePaused(); if (!alive()) return;
-    if (G.advance) continue;
-    // ask the room for questions
-    const last = k === list.length - 1;
-    if (last) break;
-    const q = DATA.qlines[["q1", "q2", "q3"][k % 3]];
-    $("g-text").textContent = p.text + "  " + q.text;
-    G.waitingQ = true;
-    await play(q.audio); if (!alive()) return;
-    if (last) break;
-    let left = 10;
-    const qButtons = () => buttons([["▶ Next slide", () => { G.advance = true; G.hold = false; }, true], ["💬 Ask a question", openAsk], [G.hold ? "Waiting…" : "⏸ Wait", () => { G.hold = true; qButtons(); status("Waiting. Press ▶ Next slide when you are ready."); }], ["✕ Stop", stop]]);
-    qButtons();
+    if (G.advance && k < list.length - 1) continue;
+    G.advance = false;
+    // no questions between slides: only after the last slide
+    if (k < list.length - 1) { await sleep(300); continue; }
+    G.waitingQ = true; point(null);
+    say(DATA.qlines.qend.text, `Slide ${p.n} of ${list.length}`); bar(1);
+    G.hold = false;
+    const endButtons = () => buttons([["💬 Ask a question", () => { G.hold = true; endButtons(); openAsk(); }, true], ["▶ Go to the game now", () => { G.advance = true; G.hold = false; }], [G.hold ? "Waiting…" : "⏸ Wait", () => { G.hold = true; endButtons(); }], ["✕ Stop", stop]]);
+    endButtons();
+    await play(DATA.qlines.qend.audio); if (!alive()) return;
+    // then he moves to the game by himself (a question or Wait holds the countdown)
+    let left = 15;
     while (alive() && !G.advance) {
-      if (!G.hold) { status(`Next slide in ${left} s`); if (left-- <= 0) break; }
-      else if (!$("g-status").textContent) status("Waiting. Press ▶ Next slide when you are ready.");
+      if (!G.hold) { status(`Moving to the game in ${left} s`); if (left-- <= 0) break; }
+      else status("Questions time. Press ▶ Go to the game now when you are ready.");
       await sleep(1000);
-      if (G.hold && $("g-btns").firstElementChild && $("g-btns").firstElementChild.textContent !== "▶ Next slide") qButtons();
     }
     status("");
   }
   if (!alive()) return;
+  G.waitingQ = false; G.advance = false;
   await game(alive); if (!alive()) return;
-  // final questions
-  G.waitingQ = true; point(null);
-  say(DATA.qlines.qend.text, ""); bar(1);
-  buttons([["💬 Ask me", openAsk, true], ["✕ Stop", stop]]);
-  await play(DATA.qlines.qend.audio); if (!alive()) return;
   G.running = false; G.waitingQ = false; G.mode = ""; point(null);
   buttons([["💬 Ask me", openAsk, true], ["🎤 Present again", () => present(1)], ["▶ Website tour", () => start(0)], ["Hide", hide]]);
 }
@@ -489,10 +484,15 @@ async function game(alive) {
     // wait for answers; the host presses "Show the results"
     G.showResults = false;
     buttons([["📊 Show the results", () => { G.showResults = true; }, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
-    let tick = 0;
+    // he explains the results by himself once answers stop coming in (45 s with no new answer)
+    let tick = 0, lastN = answersCount(), quiet = 0;
     while (alive() && !G.showResults) {
-      if (tick % 8 === 0) await refreshResults();
-      status(`Answers so far: ${answersCount()}. Press 📊 Show the results when everyone is done.`);
+      if (tick % 6 === 0) await refreshResults();
+      const n = answersCount();
+      if (n !== lastN) { lastN = n; quiet = 0; } else if (audio.paused) quiet++;
+      if (n >= 2 && quiet >= 45) break;
+      status(n >= 2 ? `Answers so far: ${n}. I'll explain the results when answers stop coming in, or press 📊 Show the results.`
+                    : `Answers so far: ${n}. Waiting for the class to play…`);
       tick++; await sleep(1000);
     }
     if (!alive()) return;

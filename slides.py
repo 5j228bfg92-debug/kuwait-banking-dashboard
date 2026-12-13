@@ -28,7 +28,7 @@ OVERVIEW = [
     ("How sentiment analysis works", "Why news text matters. VADER scores each headline from -1 (bad) to +1 (good), with finance words we added."),
     ("Finding 1: fewer bad loans", "Bad loans are much lower than after 2009, so the banks are safer."),
     ("Finding 2: banks do not simply follow oil", "Oil moved a lot, bank shares much less: local factors matter more."),
-    ("Finding 3: the news mood, and your turn", "The mood of the news, plus a QR code to play the Market Buzz game."),
+    ("Finding 3: the news mood", "The mood of the news: talk about a bank can move its share price."),
     ("How the dashboard supports market analysis", "Who decides what with it: Investors, bank managers, the Central Bank, families and businesses."),
     ("Limits", "Recent news only, late yearly data, unofficial share prices."),
     ("How we used AI", "AI helped with the code; the economics and the checking are ours."),
@@ -184,7 +184,7 @@ def render_slides(ctx):
     c4.button("Next ▶", disabled=n >= total, key="next_top", on_click=_go, args=(n + 1,))
     _fullscreen_button()
     from tour import start_button
-    start_button("🎤 Let the AI presenter present the slides (explains each one, then asks for questions)", key="guide_present", mode="present")
+    start_button("🎤 Let the AI presenter present the slides (explains each one, questions at the end)", key="guide_present", mode="present")
 
     # ---------- slides (short and simple: one idea per slide) ----------
     if k == 1:
@@ -308,22 +308,14 @@ def render_slides(ctx):
                         f"The link is <b>{link}</b>: local factors matter more.</div>", unsafe_allow_html=True)
 
     elif k == 9:
-        _card("Finding 3: the news mood, and your turn", "")
-        left, right = st.columns([3, 2])
-        with left:
-            if n_news:
-                fig = go.Figure(go.Bar(x=["Positive", "Neutral", "Negative"], y=[counts.get("positive", 0), counts.get("neutral", 0), counts.get("negative", 0)], marker_color=["#168578", "#8E9AA8", "#B42335"]))
-                fig.update_layout(title=f"News headlines by mood. Source: NewsData.io", height=300, margin=dict(t=50, b=20))
-                st.plotly_chart(fig, theme=None, key="s9")
-                mood = "positive" if mean_score > 0.1 else "negative" if mean_score < -0.1 else "mixed"
-                st.markdown(f"<div class='note-box'>The news mood is <b>{mood}</b> ({mean_score:+.2f}). "
-                            "Talk about a bank can move its share price before any hard numbers come out.</div>", unsafe_allow_html=True)
-        with right:
-            if qr:
-                st.image(qr, width=230)
-            st.markdown("<div class='note-box'><b>Your turn: scan to play Market Buzz.</b><br>"
-                        "You hear one rumour about a bank selling new shares. Would you buy? "
-                        "Let's see if talk changes what the class pays.</div>", unsafe_allow_html=True)
+        _card("Finding 3: the news mood", "")
+        if n_news:
+            fig = go.Figure(go.Bar(x=["Positive", "Neutral", "Negative"], y=[counts.get("positive", 0), counts.get("neutral", 0), counts.get("negative", 0)], marker_color=["#168578", "#8E9AA8", "#B42335"]))
+            fig.update_layout(title=f"News headlines by mood. Source: NewsData.io", height=330, margin=dict(t=50, b=20))
+            st.plotly_chart(fig, theme=None, key="s9")
+            mood = "positive" if mean_score > 0.1 else "negative" if mean_score < -0.1 else "mixed"
+            st.markdown(f"<div class='note-box'>The news mood is <b>{mood}</b> ({mean_score:+.2f}). "
+                        "Talk about a bank can move its share price before any hard numbers come out.</div>", unsafe_allow_html=True)
 
     elif k == 10:
         vol_line = ""
