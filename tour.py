@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v8"
+VERSION = "tour-v9"
 
 
 def _b64(p):
@@ -124,12 +124,14 @@ function setupAnalyser() {
     src.connect(analyser); analyser.connect(ctx.destination);
   } catch (e) { ctx = null; analyser = null; }
 }
+const SPEED = 1.3;
 function play(src) {
   return new Promise(resolve => {
     if (!src) { setTimeout(resolve, 2500); return; }
     audio.onended = () => resolve("ended");
     audio.onerror = () => resolve("error");
     audio.src = src;
+    audio.preservesPitch = true; audio.playbackRate = SPEED;  // talks faster, same voice
     if (ctx && ctx.state === "suspended") ctx.resume();
     audio.play().then(() => {}).catch(() => resolve("blocked"));
   });
@@ -192,7 +194,7 @@ async function nav(label) {
   const lab = r && [...r.querySelectorAll('[data-testid="stRadioOption"], label')].find(l => l.innerText.trim() === label);
   if (lab) lab.click();
   await waitFor(() => currentView() === label, 15000);
-  await sleep(1800);
+  await sleep(900);
   if (label === "Presentation slides") {
     await waitFor(() => curSlide() > 0, 20000);
     const stop = [...D.querySelectorAll("button")].find(b => b.innerText.includes("Stop auto-play"));
@@ -204,9 +206,9 @@ async function gotoSlide(n) {
   let guard = 30;
   while (curSlide() !== n && guard-- > 0 && !G.stopped) {
     const c = curSlide(); const b = c < n ? nextBtn() : prevBtn(); if (!b) break;
-    b.click(); await waitFor(() => curSlide() !== c, 8000); await sleep(350);
+    b.click(); await waitFor(() => curSlide() !== c, 8000); await sleep(250);
   }
-  await sleep(1200);
+  await sleep(500);
 }
 
 // ---------- pointing ----------
@@ -222,7 +224,7 @@ function frame() {
   // mouth
   let open = 1.6;
   if (!audio.paused && analyser) { analyser.getByteTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; } open = 1.6 + Math.min(9, Math.sqrt(s / buf.length) * 55); }
-  else if (!audio.paused) open = 1.6 + Math.abs(Math.sin(Date.now() / 90)) * 6;
+  else if (!audio.paused || G.tts) open = 1.6 + Math.abs(Math.sin(Date.now() / 90)) * 6;
   const m = $("g-mouth"); if (m) m.setAttribute("ry", open.toFixed(1));
   // ring + stick
   const sh = shoulder(); let ang = 200, len = 46;
@@ -285,14 +287,14 @@ async function runStep(i, tok) {
   if (els && els.length) {
     const u = union(els); const big = u.height > W.innerHeight * 0.6;
     els[0].scrollIntoView({behavior: "smooth", block: big ? "start" : "center"});
-    await sleep(900);
+    await sleep(600);
     point(els);
   } else if (i === 0 || s.target === "") { const m = D.querySelector('[data-testid="stMain"]'); if (m) m.scrollTo({top: 0, behavior: "smooth"}); }
   if (G.stopped || tok !== G.token) return;
   const r = await play(s.audio);
   if (r === "blocked") { G.paused = true; status("Your browser needs one click before I can talk. Press ▶ Resume."); runButtons(); await waitWhilePaused(); if (!G.stopped) { status(""); await play(s.audio); } }
   await waitWhilePaused();
-  await sleep(500);
+  await sleep(200);
 }
 async function start(from, auto) {
   const tok = G.token = (G.token || 0) + 1;
@@ -389,6 +391,7 @@ async function goGame() {
 }
 
 async function ask(q) {
+  if (currentView() === "Market Buzz game" && isResultsCommand(q)) { say("Great, let's look at the results!", "You said: " + q); await sleep(600); goResults(); return; }
   if (isGameCommand(q)) { say("Great, let's go to the game!", "You said: " + q); await sleep(600); goGame(); return; }
   setupAnalyser();
   const i = best(q); const e = i >= 0 ? DATA.qa[i] : DATA.fb;
@@ -427,7 +430,7 @@ async function present(from) {
     say(p.text, `Slide ${p.n} of ${list.length}`); bar((k + 1) / list.length); point(null);
     await gotoSlide(p.n); if (!alive()) return;
     const els = resolve("slideBody");
-    if (els.length) { els[0].scrollIntoView({behavior: "smooth", block: "start"}); await sleep(700); point(els); }
+    if (els.length) { els[0].scrollIntoView({behavior: "smooth", block: "start"}); await sleep(400); point(els); }
     G.cycling = true; cyclePoint(alive);
     let r = await play(p.audio);
     G.cycling = false;
@@ -519,25 +522,74 @@ async function game(alive) {
       tick++; await sleep(1000);
     }
     if (!alive()) return;
-    status(""); await refreshResults(); await sleep(1500);
-    const pos = metricVal("Avg price, positive talk"), neg = metricVal("Avg price, negative talk");
-    if (pos === null || neg === null) { await talk("rfew", "head:Live class results", "", alive); continue; }
-    const bp = metricVal("Would buy, positive talk"), bn = metricVal("Would buy, negative talk");
-    const gap = Math.round(pos - neg);
-    const nums = `Good talk: ${Math.round(pos)} fils, bad talk: ${Math.round(neg)} fils (${gap >= 0 ? "+" : ""}${gap} fils). Would buy: ${bp}% vs ${bn}%.`;
-    buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
-    await talk("r1", "metrics", nums, alive); if (!alive()) return;
-    await talk(Math.abs(gap) < 15 ? "rsame" : gap > 0 ? "rpos" : "rneg", "after:Live class results|.stPlotlyChart", nums, alive); if (!alive()) return;
-    const charts = all(".stPlotlyChart", main()); const h = heading("Live class results"); const top = h ? h.getBoundingClientRect().top : 0;
-    const after3 = charts.filter(c => c.getBoundingClientRect().top > top)[2];
-    if (after3) { after3.scrollIntoView({behavior: "smooth", block: "center"}); await sleep(600); }
-    G.tmpTarget = after3;
-    await talk("rcurve", null, nums, alive); if (after3) point([after3]);
-    if (!alive()) return;
-    await talk("rmean", "after:Live class results|.note-box", nums, alive);
+    const ok = await explainResults(alive);
+    if (ok === "few") continue;
     return;
   }
 }
+
+// read the real numbers out loud (browser voice) while the bubble shows them
+function speakText(text) {
+  return new Promise(resolve => {
+    const S = W.speechSynthesis; if (!S || !W.SpeechSynthesisUtterance) { setTimeout(resolve, 3500); return; }
+    const u = new W.SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 1.15;
+    const vs = S.getVoices().filter(v => /^en/i.test(v.lang));
+    u.voice = vs.find(v => /David|Guy|Alex|Daniel|Fred|Aaron|Male|Ryan|Christopher|Eric/i.test(v.name)) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
+    G.tts = true; const done = () => { G.tts = false; resolve(); };
+    u.onend = done; u.onerror = done; S.cancel(); S.speak(u);
+    setTimeout(() => { if (G.tts) { S.cancel(); done(); } }, 25000);
+  });
+}
+async function sayLive(text, step, alive) { if (!alive()) return; say(text, step); await speakText(text); }
+
+async function explainResults(alive) {
+  G.mode = "game"; closeAsk();
+  status(""); await refreshResults(); await sleep(1500);
+  const pos = metricVal("Avg price, positive talk"), neg = metricVal("Avg price, negative talk");
+  if (pos === null || neg === null) { await talk("rfew", "head:Live class results", "", alive); return "few"; }
+  const bp = metricVal("Would buy, positive talk"), bn = metricVal("Would buy, negative talk");
+  const gap = Math.round(pos - neg), n = answersCount();
+  const nums = `Good talk: ${Math.round(pos)} fils, bad talk: ${Math.round(neg)} fils (${gap >= 0 ? "+" : ""}${gap} fils). Would buy: ${bp}% vs ${bn}%.`;
+  buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
+  await talk("r1", "metrics", nums, alive); if (!alive()) return;
+  point(resolve("metrics"));
+  await sayLive(`${n} of you played. Players who heard good talk would pay ${Math.round(pos)} fils on average, and players who heard bad talk would pay ${Math.round(neg)} fils. `
+    + (Math.abs(gap) < 1 ? "That is the same price." : `That is a gap of ${Math.abs(gap)} fils.`)
+    + (bp !== null && bn !== null ? ` ${Math.round(bp)} percent of the good talk group would buy the shares, against ${Math.round(bn)} percent of the bad talk group.` : ""), "The live numbers", alive);
+  if (!alive()) return;
+  await talk(Math.abs(gap) < 15 ? "rsame" : gap > 0 ? "rpos" : "rneg", "after:Live class results|.stPlotlyChart", nums, alive); if (!alive()) return;
+  const charts = all(".stPlotlyChart", main()); const h = heading("Live class results"); const top = h ? h.getBoundingClientRect().top : 0;
+  const after3 = charts.filter(c => c.getBoundingClientRect().top > top)[2];
+  if (after3) { after3.scrollIntoView({behavior: "smooth", block: "center"}); await sleep(600); }
+  G.tmpTarget = after3;
+  await talk("rcurve", null, nums, alive); if (after3) point([after3]);
+  if (!alive()) return;
+  await sayLive(gap >= 15 ? "In our chart, the good talk curve sits to the right of the bad talk curve: at every price, more of the good talk group would still buy. Good talk shifted demand to the right."
+    : gap <= -15 ? "In our chart, the bad talk curve sits to the right this time: at the same prices, more of the bad talk group would still buy. With a small class, a few answers can flip the result."
+    : "In our chart, the two curves are close together, so this time the talk did not shift demand much.", "What the demand chart shows", alive);
+  if (!alive()) return;
+  await talk("rmean", "after:Live class results|.note-box", nums, alive);
+  return "done";
+}
+
+// "we're done" / "show the results" on the game page: explain the results now
+const RESULTS_CMD = [/\b(done|finished|finish|ready|submitted|answered|over|complete)\b/, /\bresults?\b/, /\b(everyone|everybody|all of us|we all)\b.*\b(played|answered|submitted|voted)\b/, /(خلصنا|خلصت|النتائج|النتيجة|انتهينا)/];
+function isResultsCommand(q) { const t = " " + (q || "").toLowerCase().replace(/[^a-z\u0600-\u06ff ]/g, " ").replace(/\s+/g, " ") + " "; return RESULTS_CMD.some(r => r.test(t)) && !/\b(what|how|why|who|which|when|where)\b/.test(t); }
+async function goResults() {
+  if (G.mode === "game" && G.running && G.showResults === false) { G.showResults = true; closeAsk(); return; }
+  const tok = G.token = (G.token || 0) + 1;
+  audio.pause(); audio.dispatchEvent(new Event("ended"));
+  setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume();
+  enter(); closeAsk(); point(null);
+  G.running = true; G.paused = false; G.stopped = false; G.hold = false;
+  const alive = () => !G.stopped && tok === G.token;
+  if (currentView() !== "Market Buzz game") { await nav("Market Buzz game"); if (!alive()) return; }
+  const r = await explainResults(alive); if (!alive()) return;
+  if (r === "few") { await game(alive); if (!alive()) return; }
+  G.running = false; G.mode = ""; point(null);
+  buttons([["💬 Ask me", openAsk, true], ["🎤 Present again", () => present(1)], ["▶ Website tour", () => start(0)], ["Hide", hide]]);
+}
+
 
 G.start = start; G.ask = openAsk; G.present = present; G.game = () => { const tok = G.token = (G.token || 0) + 1; setupAnalyser(); enter(); G.running = true; G.stopped = false; G.paused = false;
   game(() => !G.stopped && tok === G.token).then(() => { if (tok === G.token) { G.running = false; buttons([["💬 Ask me", openAsk, true], ["Hide", hide]]); } }); };
