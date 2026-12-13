@@ -69,6 +69,7 @@ QUESTION_LINES = [
     ("q2", "Does anyone have a question?"),
     ("q3", "Any questions before we move on?"),
     ("qend", "Now, does anyone have a question? Press Ask me, or ask me out loud."),
+    ("pstart", "That was our website. Now I'm going to present our slides."),
 ]
 
 # After the slides: the class game, then the live results.

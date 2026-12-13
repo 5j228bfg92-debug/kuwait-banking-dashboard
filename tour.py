@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v13"
+VERSION = "tour-v14"
 
 
 def _b64(p):
@@ -308,7 +308,7 @@ async function start(from, auto) {
     if (G.stopped || tok !== G.token) break;
     G.i++;
   }
-  if (!G.stopped && tok === G.token) present(1);
+  if (!G.stopped && tok === G.token) present(1, true);
 }
 function finish() {
   G.running = false; point(null); bar(1);
@@ -413,7 +413,7 @@ else {
 
 // ---------- open the guide ----------
 // ---------- "Present the slides": explain each slide quickly, questions only after the last slide ----------
-async function present(from) {
+async function present(from, intro) {
   const tok = G.token = (G.token || 0) + 1;
   audio.pause(); audio.dispatchEvent(new Event("ended"));
   setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume();
@@ -422,6 +422,11 @@ async function present(from) {
   const alive = () => !G.stopped && tok === G.token;
   if (currentView() !== "Presentation slides") await nav("Presentation slides");
   else { const stopB = [...D.querySelectorAll("button")].find(b => b.innerText.includes("Stop auto-play")); if (stopB) { stopB.click(); await sleep(1500); } }
+  if (intro && DATA.qlines.pstart) {  // coming from the website tour: announce the presentation
+    say(DATA.qlines.pstart.text, "Presentation"); point(null);
+    buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
+    await play(DATA.qlines.pstart.audio); if (!alive()) return; await sleep(300);
+  }
   const list = DATA.present;
   for (let k = list.findIndex(p => p.n === (from || 1)); k >= 0 && k < list.length && alive(); k++) {
     const p = list[k]; G.pi = k;
