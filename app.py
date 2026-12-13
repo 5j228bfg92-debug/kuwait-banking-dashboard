@@ -272,7 +272,7 @@ st.markdown(
     .block-container {{max-width: 1240px; border: 1px solid rgba(197,164,109,0.25);}}
     /* header banner: navy with the Kuwait skyline */
     .hero {{position: relative; overflow: hidden; border-radius: 18px !important; padding: 26px 30px 34px 30px !important;
-           background: url("{SKYLINE_URI}") no-repeat right -10px bottom -2px / 62% auto, radial-gradient(120% 140% at 0% 0%, #1B3556 0%, #0B192C 55%, #081322 100%) !important;
+           background: url("{SKYLINE_URI}") no-repeat right -10px bottom -2px / 50% auto, radial-gradient(120% 140% at 0% 0%, #1B3556 0%, #0B192C 55%, #081322 100%) !important;
            box-shadow: 0 18px 40px rgba(11,25,44,0.28), inset 0 1px 0 rgba(255,255,255,0.06) !important; border-bottom: 3px solid var(--gold) !important;
            animation: heroIn .8s ease-out both;}}
     .hero::before {{content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(197,164,109,0) 0%, rgba(197,164,109,0.10) 50%, rgba(197,164,109,0) 100%);
@@ -366,7 +366,9 @@ if DARK:
         .slide-card {background: #10233A !important; border-color: #1F3A5C !important;}
         .slide-title, .thanks {color: #F7F5EF !important;}
         .code {background: #132A45 !important;}
-        .stButton > button {background: #132A45 !important; color: #F7F5EF !important; border-color: rgba(197,164,109,0.5) !important;}
+        .stButton > button, [data-testid="stSidebar"] .stButton > button {background: #132A45 !important; color: #F7F5EF !important; border-color: rgba(197,164,109,0.5) !important;}
+        .stButton > button *, [data-testid="stSidebar"] .stButton > button * {color: #F7F5EF !important;}
+        [data-testid="stSidebar"] [data-baseweb="select"] > div {background: #10233A !important; border-color: rgba(197,164,109,0.45) !important;}
         [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], [data-testid="stSidebar"] input, [data-baseweb="select"] div, [data-baseweb="input"] div {background: #10233A !important; background-color: #10233A !important; color: #E7E3D8 !important;}
         [data-baseweb="select"] *, [data-baseweb="input"] * {color: #E7E3D8 !important;}
         .footer {color: #9FB0C6 !important; border-top-color: #1F3A5C !important;}

@@ -3,7 +3,7 @@ import urllib.parse
 
 SKYLINE_SVG = (
     "<svg xmlns='http://www.w3.org/2000/svg' width='900' height='170' viewBox='0 0 900 170'>"
-    "<g fill='#C5A46D' fill-opacity='0.20' stroke='#C5A46D' stroke-opacity='0.45' stroke-width='1.2'>"
+    "<g fill='#1B3556' fill-opacity='0.55' stroke='#C5A46D' stroke-opacity='0.55' stroke-width='1.2'>"
     # low city blocks
     "<path d='M0 170 V138 H40 V126 H70 V140 H96 V118 H130 V134 H160 V122 H186 V142 H210 V112 H240 V130 H262 V170 Z'/>"
     "<path d='M262 170 V124 H290 V104 H318 V128 H340 V116 H362 V170 Z'/>"
