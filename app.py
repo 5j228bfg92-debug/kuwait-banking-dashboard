@@ -387,6 +387,10 @@ if DARK:
         [data-testid="stPopover"] button, [data-testid="stPopoverButton"] {background: #132A45 !important; border: 1px solid rgba(197,164,109,0.5) !important;}
         [data-testid="stPopover"] button *, [data-testid="stPopoverButton"] * {color: #F7F5EF !important;}
         [data-testid="stPopoverBody"] {background: #10233A !important; color: #E7E3D8 !important;}
+        .flow-step {background: linear-gradient(160deg, #1B3556 0%, #10233A 100%) !important; border: 1px solid rgba(197,164,109,0.45) !important; border-top: 4px solid #C5A46D !important; box-shadow: 0 8px 20px rgba(0,0,0,0.35);}
+        .flow-step, .flow-step * {color: #E7E3D8 !important;}
+        .flow-step b {color: #E2CB9C !important;}
+        .flow-step:hover {background: linear-gradient(160deg, #22436B 0%, #132A45 100%) !important;}
         .stApp span.pill {color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; font-weight: 700; border: none !important;}
         .stApp span.pill-positive {background: #168578 !important;}
         .stApp span.pill-negative {background: #C8414F !important;}
