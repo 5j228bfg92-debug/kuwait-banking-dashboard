@@ -106,7 +106,7 @@ else {{
   const rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 1;
   let finalText = "";
   rec.onresult = ev => {{ finalText = [...ev.results].map(r => r[0].transcript).join(" "); document.getElementById("q").value = finalText; }};
-  rec.onend = () => {{ mic.textContent = "🎙 Ask out loud"; orb.classList.remove("live"); if (finalText.trim()) answer(finalText.trim()); else if (!document.getElementById("st").textContent) stat("I did not hear a question. Press the mic and speak, or type it and press Ask."); }};
+  rec.onend = () => {{ mic.textContent = "🎙 Ask out loud"; orb.classList.remove("live"); if (finalText.trim()) answer(finalText.trim()); else if (document.getElementById("st").textContent.startsWith("Listening")) stat("I did not hear a question. Press the mic and speak, or type it and press Ask."); }};
   rec.onerror = ev => {{
     mic.textContent = "🎙 Ask out loud"; orb.classList.remove("live");
     if (ev.error === "not-allowed" || ev.error === "service-not-allowed") stat("The microphone is blocked. Click the lock icon next to the website address, allow the Microphone, then reload the page. Or type your question.");
