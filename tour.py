@@ -6,9 +6,13 @@ points the stick at it, turns the slides, and moves the guide's mouth with the v
 It also answers questions from our prepared answers (qa_data.py), by typing or by voice.
 """
 import base64
+import html
+import os
+import re
 import json
 from pathlib import Path
 
+import requests
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -18,7 +22,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v16"
+VERSION = "tour-v17"
 
 
 def _b64(p):
@@ -30,7 +34,7 @@ def _data():
     qa = [{"k": k, "t": t, "a": a, "s": _b64(audio_path(n))} for n, (k, t, a) in enumerate(QA)]
     present = [{"n": n, "text": t, "audio": _b64(TOUR_DIR / f"p{n:02d}.mp3")} for n, t in PRESENT]
     qlines = {i: {"text": t, "audio": _b64(TOUR_DIR / f"{i}.mp3")} for i, t in QUESTION_LINES + GAME_LINES}
-    return {"steps": steps, "qa": qa, "present": present, "qlines": qlines, "fb": {"a": FALLBACK, "s": _b64(audio_path(-1))}}
+    return {"steps": steps, "qa": qa, "present": present, "qlines": qlines, "fb": {"a": FALLBACK, "s": _b64(audio_path(-1))}, "ai": bool(_ai_key())}
 
 
 ENGINE_JS = r"""
@@ -381,6 +385,7 @@ function best(q) {
     e.k.forEach(k => { if (t.includes(" " + k)) s += k.includes(" ") ? 2 : 1; });
     norm(e.t).split(" ").forEach(w => { if (w.length > 4 && t.includes(" " + w)) s += 0.5; });
     if (s > bs) { bs = s; bi = i; } });
+  G.lastScore = bs;
   return bs >= 1 ? bi : -1;
 }
 function openAsk() {
@@ -411,11 +416,36 @@ async function goGame() {
   buttons([["💬 Ask me", openAsk, true], ["🎤 Present again", () => present(1)], ["▶ Website tour", () => start(0)], ["Hide", hide]]);
 }
 
+// how much of the question the prepared answer really covers (0 to 1)
+const STOPW = new Set("what is are the a an of in on to and or how why who does do did you your me i we can could would should this that it its about for with explain tell please mean means use used there be was were from by at as which when where our us my give some any".split(" "));
+function coverage(q, e) {
+  const toks = new Set((e.k.join(" ") + " " + norm(e.t)).split(" ").filter(t => t.length >= 3));
+  const words = norm(q).split(" ").filter(w => w.length >= 3 && !STOPW.has(w));
+  if (!words.length) return 1;
+  let c = 0; words.forEach(w => { for (const t of toks) { if (w.startsWith(t) || t.startsWith(w)) { c++; break; } } });
+  return c / words.length;
+}
+// open questions go to the free AI helper (Gemini) through a hidden box on the page
+async function askAI(q) {
+  say("Let me think about that…", "You asked: " + q); point(null); status("");
+  const box = D.querySelector('.st-key-ai_q input');
+  if (!box) { say(DATA.fb.a, "You asked: " + q); await play(DATA.fb.s); return; }
+  const val = q + "\u241e" + Date.now();
+  const setter = Object.getOwnPropertyDescriptor(W.HTMLInputElement.prototype, "value").set;
+  setter.call(box, val); box.dispatchEvent(new Event("input", {bubbles: true}));
+  box.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true}));
+  const el = await waitFor(() => { const a = D.getElementById("ai-answer"); return a && a.dataset.q === val ? a : null; }, 45000);
+  const text = el ? el.textContent.trim() : "Sorry, I could not reach my AI helper just now. Please try again.";
+  say(text, "You asked: " + q);
+  await speakText(text);
+}
 async function ask(q) {
   if (currentView() === "Market Buzz game" && isResultsCommand(q)) { say("Great, let's look at the results!", "You said: " + q); await sleep(600); goResults(); return; }
   if (isGameCommand(q)) { say("Great, let's go to the game!", "You said: " + q); await sleep(600); goGame(); return; }
   setupAnalyser();
-  const i = best(q); const e = i >= 0 ? DATA.qa[i] : DATA.fb;
+  const i = best(q);
+  if (DATA.ai && (i < 0 || coverage(q, DATA.qa[i]) < 0.6)) { await askAI(q); return; }  // weak match: let the AI answer
+  const e = i >= 0 ? DATA.qa[i] : DATA.fb;
   say(e.a, "You asked: " + q); point(null); status("");
   await play(e.s);
 }
@@ -677,6 +707,86 @@ UIFX_JS = r"""
 """
 
 
+# ---------- optional free AI answers (Google Gemini) for questions with no prepared answer ----------
+AI_SYSTEM = (
+    "You are the friendly AI guide of the Kuwait Banking Monitor, an MBA 551 Managerial Economics project by Sara Alkanderi and Dana Almusallam. "
+    "The live dashboard covers Kuwait's listed banks: share prices (Yahoo Finance), the Brent oil price, the US interest rate (FRED), "
+    "World Bank indicators (bad loans, capital, lending rate, spread, credit, broad money, GDP growth, inflation) and a news mood score "
+    "from NewsData.io headlines scored with VADER plus finance words. Findings: Kuwait's banks look healthy (low bad loans, strong capital), "
+    "bank shares do not simply follow oil, and talk can move prices. A class game, Market Buzz, tests if good or bad talk changes what people would pay "
+    "for new shares of a fictional bank at 500 fils. "
+    "Answer the question in 2 to 4 short spoken sentences in plain English, no lists, no markdown, no emojis. "
+    "You may answer general economics and business questions and link them to the project when it fits. "
+    "Never invent statistics or numbers about the project or Kuwait; if you are not sure, say so. Do not give personal investment advice."
+)
+
+
+def _ai_key():
+    try:
+        return st.secrets.get("GEMINI_API_KEY", "") or os.environ.get("GEMINI_API_KEY", "")
+    except Exception:
+        return os.environ.get("GEMINI_API_KEY", "")
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _ai_models(key):
+    """Flash models this key can use, newest first; falls back to a stable alias."""
+    names = []
+    try:
+        r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", params={"pageSize": 200},
+                         headers={"x-goog-api-key": key}, timeout=15)
+        for m in r.json().get("models", []):
+            n = m.get("name", "").split("/")[-1]
+            if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in n and not any(x in n for x in ("image", "tts", "audio", "live", "thinking", "exp", "preview", "lite")):
+                names.append(n)
+    except Exception:
+        pass
+    names.sort(reverse=True)
+    return ["gemini-flash-latest"] + names
+
+
+def ai_answer(question):
+    """Gemini's answer, or "" if the key is missing or the call fails (failures are not cached)."""
+    if not _ai_key():
+        return ""
+    try:
+        return _ai_answer_cached(question)
+    except Exception:
+        return ""
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _ai_answer_cached(question):
+    key = _ai_key()
+    body = {"systemInstruction": {"parts": [{"text": AI_SYSTEM}]},
+            "contents": [{"role": "user", "parts": [{"text": question[:500]}]}],
+            "generationConfig": {"maxOutputTokens": 400, "temperature": 0.4}}
+    for model in _ai_models(key)[:4]:
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                              headers={"x-goog-api-key": key, "Content-Type": "application/json"}, json=body, timeout=25)
+            if r.status_code != 200:
+                continue
+            parts = r.json()["candidates"][0]["content"]["parts"]
+            text = " ".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+            text = re.sub(r"[*_#`]+", "", text)
+            if text:
+                return text
+        except Exception:
+            continue
+    raise RuntimeError("no answer")
+
+
+def _ai_bridge():
+    """Hidden box: the guide types an open question here, Python asks Gemini, and the answer is put on the page for the guide to read."""
+    with st.sidebar:
+        st.markdown("<style>div.st-key-ai_q {position: absolute !important; left: -9999px !important; height: 1px; overflow: hidden;}</style>", unsafe_allow_html=True)
+        q = st.text_input("ai question", key="ai_q", label_visibility="collapsed")
+        if q:
+            ans = ai_answer(q.split("\u241e")[0]) or "Sorry, I could not reach my AI helper just now. Please ask me in a different way, or try again in a moment."
+            st.markdown(f"<div id='ai-answer' data-q='{html.escape(q, quote=True)}' style='display:none'>{html.escape(ans)}</div>", unsafe_allow_html=True)
+
+
 def render_guide():
     """Puts the guide into the page once per visit (sidebar, so it is on every view)."""
     first = not st.session_state.get("_guide_sent")
@@ -700,6 +810,7 @@ def render_guide():
             "</script>",
             height=0,
         )
+    _ai_bridge()
 
 
 def start_button(label="▶ Start the live AI tour", key="guide_start", mode="tour"):
