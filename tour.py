@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v12"
+VERSION = "tour-v13"
 
 
 def _b64(p):
@@ -124,7 +124,7 @@ function setupAnalyser() {
     src.connect(analyser); analyser.connect(ctx.destination);
   } catch (e) { ctx = null; analyser = null; }
 }
-const SPEED = 1.3;
+const SPEED = 1.15;
 function play(src) {
   return new Promise(resolve => {
     if (!src) { setTimeout(resolve, 2500); return; }
@@ -294,7 +294,7 @@ async function runStep(i, tok) {
   const r = await play(s.audio);
   if (r === "blocked") { G.paused = true; status("Your browser needs one click before I can talk. Press ▶ Resume."); runButtons(); await waitWhilePaused(); if (!G.stopped) { status(""); await play(s.audio); } }
   await waitWhilePaused();
-  await sleep(200);
+  await sleep(400);
 }
 async function start(from, auto) {
   const tok = G.token = (G.token || 0) + 1;
@@ -439,7 +439,7 @@ async function present(from) {
     if (G.advance && k < list.length - 1) continue;
     G.advance = false;
     // no questions between slides: only after the last slide
-    if (k < list.length - 1) { await sleep(300); continue; }
+    if (k < list.length - 1) { await sleep(600); continue; }
     G.waitingQ = true; point(null);
     say(DATA.qlines.qend.text, `Slide ${p.n} of ${list.length}`); bar(1);
     G.hold = false;
@@ -532,7 +532,7 @@ async function game(alive) {
 function speakText(text) {
   return new Promise(resolve => {
     const S = W.speechSynthesis; if (!S || !W.SpeechSynthesisUtterance) { setTimeout(resolve, 3500); return; }
-    const u = new W.SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 1.15;
+    const u = new W.SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 1.05;
     const vs = S.getVoices().filter(v => /^en/i.test(v.lang));
     u.voice = vs.find(v => /David|Guy|Alex|Daniel|Fred|Aaron|Male|Ryan|Christopher|Eric/i.test(v.name)) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null;
     G.tts = true; const done = () => { G.tts = false; resolve(); };
