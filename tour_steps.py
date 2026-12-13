@@ -36,33 +36,6 @@ STEPS = [
      "Section four lists every headline with its score, so you can see which news moved the mood."),
     ("s5", "", "head+:5. Share price volatility|.stPlotlyChart",
      "Section five measures risk. It shows which bank's share price swings the most."),
-    ("slides", "nav:Presentation slides", "slideBody",
-     "Now let's open our presentation. It lives inside the same website, so the numbers and charts on the slides are live too."),
-    ("slidectrl", "", "slideCtrl",
-     "You can move with previous and next, let the slides play with voice, or show them full screen."),
-    ("built", "slide:2", "slideBody",
-     "Slide two shows how we built the website. Claude helped us write the code, the data comes from live APIs, "
-     "GitHub saves the code, and Streamlit runs the site for free."),
-    ("credit", "slide:3", "slideBody",
-     "Slide three explains the economics of Kuwait's credit market: demand, supply, price, risks, and opportunities."),
-    ("api", "slide:6", "slideBody",
-     "Slide six explains what an API is: a way for one computer to ask another for data, automatically. "
-     "Banking apps, stock apps, maps and weather all use APIs, and our site uses four of them, so the numbers update every day."),
-    ("sentiment", "slide:8", "slideBody",
-     "Slide eight explains sentiment analysis. A tool called VADER scores each headline, and the table shows live examples."),
-    ("f1", "slide:9", "slideBody",
-     "Then our findings. Finding one: bad loans have fallen a lot, so Kuwait's banks are safer than before."),
-    ("f2", "slide:10", "slideBody",
-     "Finding two: bank shares do not simply follow oil. Local factors matter more."),
-    ("f3", "slide:11", "slideBody",
-     "Finding three is the news mood. And here, the class scans the code to play our game."),
-    ("game", "nav:Market Buzz game", "head+:Market Buzz|[data-testid=stImage]",
-     "This is Market Buzz, our class game. Each player hears a rumour about a fictional bank selling new shares, "
-     "then says what price they would pay."),
-    ("results", "", "head:Live class results",
-     "The results compare good and bad rumours. They show if talk changes demand, just like the news mood on the dashboard."),
-    ("bye", "nav:Live dashboard", "css:.hero",
-     "That's the tour! Everything updates with the market every day. If you have a question, press Ask me. Thank you!"),
 ]
 
 

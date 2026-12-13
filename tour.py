@@ -17,7 +17,7 @@ from qa_data import QA
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v5"
+VERSION = "tour-v6"
 
 
 def _b64(p):
@@ -43,7 +43,7 @@ const G = W.__guide = {version: "%VERSION%"};
 // ---------- styles ----------
 const css = D.createElement("style"); css.id = "guide-css";
 css.textContent = `
-#g-root {position: fixed; right: 14px; bottom: 0; z-index: 100002; font-family: "Source Sans Pro", Arial, sans-serif; pointer-events: none;}
+#g-root {position: fixed; right: 14px; bottom: 0; z-index: 2147483000; font-family: "Source Sans Pro", Arial, sans-serif; pointer-events: none;}
 #g-fig {position: fixed; z-index: 3; right: 18px; bottom: 0; width: 170px; height: 230px; pointer-events: auto; cursor: pointer;
         transition: transform .9s cubic-bezier(.2,.9,.3,1.2); transform: translateX(260px); filter: drop-shadow(0 6px 14px rgba(0,0,0,.25));}
 #g-fig.in {transform: translateX(0);}
@@ -81,7 +81,7 @@ css.textContent = `
          box-shadow: 0 0 0 5px rgba(197,148,75,.28), 0 0 0 9999px rgba(29,29,27,.16); transition: all .45s ease; opacity: 0;}
 #g-ring.show {opacity: 1;}
 #g-stick {position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none;}
-#g-dock {position: fixed; right: 18px; bottom: 18px; z-index: 100002; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #C5944B;
+#g-dock {position: fixed; right: 18px; bottom: 18px; z-index: 2147483001; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #C5944B;
          background: #3B3E42; color: #F1D29B; font-weight: 700; cursor: pointer; display: none; box-shadow: 0 6px 16px rgba(0,0,0,.25); font-size: .8rem;}
 `;
 D.head.appendChild(css);
@@ -325,7 +325,7 @@ async function start(from, auto) {
     if (G.stopped || tok !== G.token) break;
     G.i++;
   }
-  if (!G.stopped && tok === G.token) finish();
+  if (!G.stopped && tok === G.token) present(1);
 }
 function finish() {
   G.running = false; point(null); bar(1);
@@ -424,7 +424,9 @@ async function present(from) {
     await gotoSlide(p.n); if (!alive()) return;
     const els = resolve("slideBody");
     if (els.length) { els[0].scrollIntoView({behavior: "smooth", block: "start"}); await sleep(700); point(els); }
+    G.cycling = true; cyclePoint(alive);
     let r = await play(p.audio);
+    G.cycling = false;
     if (r === "blocked") { G.paused = true; status("Your browser needs one click before I can talk. Press ▶ Resume."); await waitWhilePaused(); status(""); if (alive()) await play(p.audio); }
     await waitWhilePaused(); if (!alive()) return;
     if (G.advance) continue;
@@ -456,6 +458,26 @@ async function present(from) {
   await play(DATA.qlines.qend.audio); if (!alive()) return;
   G.running = false; G.waitingQ = false; G.mode = ""; point(null);
   buttons([["💬 Ask me", openAsk, true], ["🎤 Present again", () => present(1)], ["▶ Website tour", () => start(0)], ["Hide", hide]]);
+}
+
+function slideParts() {
+  const parts = all(".slide-card h2, .slide-list li, .slide-table tr, .stPlotlyChart, [data-testid='stImage'], .note-box, .slide-title-page .big, .slide-title-page .sub, .slide-title-page .who, .flow-step, .code, .thanks", main())
+    .filter(e => !(e.tagName === "TR" && e.querySelector("th")));
+  return parts.sort((a, b) => { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return (x.top - y.top) || (x.left - y.left); });
+}
+async function cyclePoint(alive) {
+  await sleep(400);
+  const parts = slideParts(); if (!parts.length) return;
+  let i = 0;
+  while (G.cycling && alive()) {
+    if (!G.paused) {
+      const el = parts[i % parts.length]; point([el]);
+      const r = el.getBoundingClientRect(); if (r.top < 60 || r.bottom > W.innerHeight - 40) el.scrollIntoView({behavior: "smooth", block: "center"});
+      i++;
+    }
+    const d = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 9;
+    await sleep(Math.min(4000, Math.max(1800, d * 1000 / parts.length)));
+  }
 }
 
 // ---------- the class game and its live results ----------
