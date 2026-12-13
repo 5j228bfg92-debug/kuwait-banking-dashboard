@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v9"
+VERSION = "tour-v10"
 
 
 def _b64(p):
@@ -494,7 +494,7 @@ async function talk(id, target, extra, alive) {
 }
 function answersCount() { const h = heading("Live class results"); const m = h && h.innerText.match(/\((\d+) answers?\)/); return m ? +m[1] : 0; }
 function metricVal(label) {
-  const m = [...D.querySelectorAll('[data-testid="stMetric"]')].find(e => e.innerText.includes(label));
+  const m = [...D.querySelectorAll('[data-testid="stMetric"]')].find(e => e.textContent.toLowerCase().includes(label.toLowerCase()));
   if (!m) return null; const v = m.querySelector('[data-testid="stMetricValue"]'); const t = (v ? v.innerText : m.innerText).replace(/,/g, "");
   const n = t.match(/-?\d+(\.\d+)?/); return n ? +n[0] : null;
 }
