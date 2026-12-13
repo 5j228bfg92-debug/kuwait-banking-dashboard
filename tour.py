@@ -17,7 +17,7 @@ from qa_data import QA
 from tour_steps import STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v1"
+VERSION = "tour-v2"
 
 
 def _b64(p):

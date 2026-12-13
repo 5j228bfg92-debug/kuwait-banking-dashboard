@@ -23,9 +23,9 @@ OVERVIEW = [
     ("The Economics of Kuwait's Credit Market", "Demand, supply, price, risks and opportunities for bank loans in Kuwait."),
     ("The market", "9 listed banks, a few big ones lead (an oligopoly), and the Central Bank sets the rules."),
     ("What is on our dashboard", "Prices and oil, the economy, the news mood, risk, and a class game."),
-    ("What is an API?", "A way for our website to get data automatically, so it updates every day."),
+    ("What is an API?", "A way for one computer to get data from another automatically. Used in banking, stock, maps and payment apps, and in our site."),
     ("Our 4 data sources", "Yahoo Finance, FRED, the World Bank and NewsData.io."),
-    ("How sentiment analysis works", "VADER scores each headline from -1 (bad) to +1 (good), with finance words we added."),
+    ("How sentiment analysis works", "Why news text matters. VADER scores each headline from -1 (bad) to +1 (good), with finance words we added."),
     ("Finding 1: fewer bad loans", "Bad loans are much lower than after 2009, so the banks are safer."),
     ("Finding 2: banks do not simply follow oil", "Oil moved a lot, bank shares much less: local factors matter more."),
     ("Finding 3: the news mood, and your turn", "The mood of the news, plus a QR code to play the Market Buzz game."),
@@ -248,6 +248,8 @@ def render_slides(ctx):
         _card("What is an API?", _bullets([
             "An API lets one computer <b>ask another for data</b> automatically.",
             "Our website asks for data <b>automatically</b>, so the numbers <b>update every day</b>.",
+            "<b>Where APIs are used:</b> banking and stock apps (live balances and prices), weather and maps, online payments, travel booking.",
+            "<b>Our 4 APIs:</b> Yahoo Finance, FRED, World Bank and NewsData.io.",
         ]) + "<p class='code'>Example: api.worldbank.org/v2/country/KWT/indicator/FB.AST.NPER.ZS</p>")
 
     elif k == 5:
@@ -261,6 +263,7 @@ def render_slides(ctx):
     elif k == 6:
         _card("How sentiment analysis works (the news mood)", _bullets([
             f"<b>Text analysed:</b> news headlines about Kuwait's banks and economy ({n_news} headlines now).",
+            "<b>Why text matters:</b> the news shows the market's mood <b>before</b> hard numbers like profits come out.",
             "A tool called <b>VADER</b> gives each headline a score from <b>-1 (bad)</b> to <b>+1 (good)</b>.",
             "We added finance words, like <b>'penalties' = bad</b> and <b>'profit' = good</b>.",
             "Score <b>+0.05 or more = positive</b>, <b>-0.05 or less = negative</b>, anything in between = neutral.",

@@ -45,6 +45,9 @@ STEPS = [
      "GitHub saves the code, and Streamlit runs the site for free."),
     ("credit", "slide:3", "slideBody",
      "Slide three explains the economics of Kuwait's credit market: demand, supply, price, risks, and opportunities."),
+    ("api", "slide:6", "slideBody",
+     "Slide six explains what an API is: a way for one computer to ask another for data, automatically. "
+     "Banking apps, stock apps, maps and weather all use APIs, and our site uses four of them, so the numbers update every day."),
     ("sentiment", "slide:8", "slideBody",
      "Slide eight explains sentiment analysis. A tool called VADER scores each headline, and the table shows live examples."),
     ("f1", "slide:9", "slideBody",
