@@ -44,24 +44,20 @@ LOGO_URI = "data:image/svg+xml;base64," + _b64.b64encode((Path(__file__).parent 
 LOGO_SVG = f'<img src="{LOGO_URI}" width="72" height="72" alt="Kuwait Banking Monitor logo" style="display:block">'
 
 pio.templates.default = "plotly_white"
-pio.templates["plotly_white"].layout.paper_bgcolor = "#FBFAF6"
-pio.templates["plotly_white"].layout.plot_bgcolor = "#FBFAF6"
-pio.templates["plotly_white"].layout.font = dict(color="#262626")
-pio.templates["plotly_white"].layout.xaxis.gridcolor = "#E8E2D4"
-pio.templates["plotly_white"].layout.yaxis.gridcolor = "#E8E2D4"
-_DARK_CHARTS = st.session_state.get("dark_mode", False)
-if _DARK_CHARTS:
-    pio.templates["plotly_white"].layout.paper_bgcolor = "#0F2138"
-    pio.templates["plotly_white"].layout.plot_bgcolor = "#0F2138"
-    pio.templates["plotly_white"].layout.font = dict(color="#E7E3D8")
-    pio.templates["plotly_white"].layout.xaxis.gridcolor = "#1F3A5C"
-    pio.templates["plotly_white"].layout.yaxis.gridcolor = "#1F3A5C"
+# Charts always use the dark navy theme (Dana: "dark charts")
+_DARK_CHARTS = True
+pio.templates["plotly_white"].layout.paper_bgcolor = "#0F2138"
+pio.templates["plotly_white"].layout.plot_bgcolor = "#0F2138"
+pio.templates["plotly_white"].layout.font = dict(color="#E7E3D8")
+pio.templates["plotly_white"].layout.xaxis.gridcolor = "#1F3A5C"
+pio.templates["plotly_white"].layout.yaxis.gridcolor = "#1F3A5C"
+pio.templates["plotly_white"].layout.legend = dict(bgcolor="rgba(0,0,0,0)", font=dict(color="#E7E3D8"))
 pio.templates["plotly_white"].layout.font.family = "Inter, Source Sans Pro, Arial, sans-serif"
 pio.templates["plotly_white"].layout.title.font = dict(family="Playfair Display, Georgia, serif", size=17, color="#F7F5EF" if _DARK_CHARTS else "#0B192C")
 pio.templates["plotly_white"].layout.hoverlabel = dict(bgcolor="#0B192C", bordercolor="#C5A46D", font=dict(color="#F7F5EF", family="Inter, Arial"))
 pio.templates["plotly_white"].layout.xaxis.linecolor = "#C5A46D"
-pio.templates["plotly_white"].layout.yaxis.zerolinecolor = "#D8C9A8"
-pio.templates["plotly_white"].layout.colorway = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # validated colour-blind-safe order
+pio.templates["plotly_white"].layout.yaxis.zerolinecolor = "#5C6E86"
+pio.templates["plotly_white"].layout.colorway = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23"]  # same hues, stepped for the dark navy surface (validated colour-blind-safe)
 
 # Subtle Islamic-style geometric pattern (8-point stars), drawn as an SVG so no image files are needed
 _TILE = (
@@ -301,7 +297,7 @@ st.markdown(
     .live-pill {{background: var(--navy) !important; color: var(--gold) !important;}}
     .live-dot {{background: #3FD1B0 !important;}}
     /* charts: framed, with a soft lift on hover */
-    .stPlotlyChart {{background: #FBFAF6; border: 1px solid rgba(197,164,109,0.28); border-radius: 16px; padding: 6px 8px; box-shadow: 0 8px 22px rgba(11,25,44,0.06); transition: box-shadow .25s ease;}}
+    .stPlotlyChart {{background: #0F2138; border: 1px solid rgba(197,164,109,0.35); border-radius: 16px; padding: 6px 8px; box-shadow: 0 8px 22px rgba(11,25,44,0.18); transition: box-shadow .25s ease;}}
     .stPlotlyChart:hover {{box-shadow: 0 14px 32px rgba(11,25,44,0.11);}}
     /* headings and spacing */
     [data-testid="stMarkdownContainer"] h2, .stApp h2 {{color: var(--navy) !important; border-left: 5px solid var(--gold) !important; border-bottom: 1px solid rgba(197,164,109,0.35) !important; margin-top: 2.6rem !important;}}
@@ -909,7 +905,7 @@ for bank in selected:
     fig.add_trace(go.Scatter(x=series.index, y=series / series.iloc[0] * 100, name=bank, mode="lines"))
 if oil is not None and not oil.empty:
     fig.add_trace(
-        go.Scatter(x=oil.index, y=oil / oil.iloc[0] * 100, name=f"Brent oil ({oil_source})", mode="lines", line=dict(color="#4A5560", dash="dash"))
+        go.Scatter(x=oil.index, y=oil / oil.iloc[0] * 100, name=f"Brent oil ({oil_source})", mode="lines", line=dict(color="#A9B4C2", dash="dash"))
     )
 fig.update_layout(yaxis_title="Index (start of period = 100)", hovermode="x unified", legend=dict(orientation="h", y=-0.2), height=450)
 st.plotly_chart(fig, theme=None)
@@ -977,7 +973,7 @@ if not kw_lending.empty and not us_yearly.empty:
     source_link([("World Bank lending rate", WB_URL.format(code="FR.INR.LEND")), ("FRED US rate", "https://fred.stlouisfed.org/series/FEDFUNDS")])
     rate_chart = go.Figure()
     rate_chart.add_trace(go.Scatter(x=kw_lending.index, y=kw_lending.values, name="Kuwait lending rate (World Bank)", mode="lines+markers"))
-    rate_chart.add_trace(go.Scatter(x=us_yearly.index, y=us_yearly.values, name="US federal funds rate, yearly average (FRED)", mode="lines+markers", line=dict(color="#4A5560", dash="dash")))
+    rate_chart.add_trace(go.Scatter(x=us_yearly.index, y=us_yearly.values, name="US federal funds rate, yearly average (FRED)", mode="lines+markers", line=dict(color="#A9B4C2", dash="dash")))
     rate_chart.update_layout(title="Price of credit: Kuwait lending rate vs the US policy rate (%)", height=320, margin=dict(t=50, b=20), legend=dict(orientation="h", y=-0.25))
     st.plotly_chart(rate_chart, theme=None)
     chart_note("Kuwait's lending rate (solid) next to the US policy rate (dashed). When US rates rise, Kuwaiti loans usually get more expensive too.")
@@ -1026,7 +1022,7 @@ else:
     price_window = prices[first_bank].dropna()
     price_window = price_window[price_window.index >= window_start]
     if not price_window.empty:
-        chart.add_trace(go.Scatter(x=price_window.index, y=price_window.values, name=f"{first_bank} price", mode="lines", line=dict(color="#4A5560")), secondary_y=True)
+        chart.add_trace(go.Scatter(x=price_window.index, y=price_window.values, name=f"{first_bank} price", mode="lines", line=dict(color="#A9B4C2")), secondary_y=True)
     chart.update_yaxes(title_text="Sentiment (-1 to +1)", range=[-1, 1], secondary_y=False)
     chart.update_yaxes(title_text="Share price (fils)", secondary_y=True)
     chart.update_layout(height=420, hovermode="x unified", legend=dict(orientation="h", y=-0.2))
@@ -1079,7 +1075,7 @@ if news.empty:
     st.info("No headlines to show yet.")
 else:
     table = news[["published", "title", "source", "label", "score", "link"]].head(50)
-    colours = {"positive": "#168578", "negative": "#B42335", "neutral": "#5B6670"}
+    colours = {"positive": "#168578", "negative": "#B42335", "neutral": "#8E9AA8"}
     body = ""
     for _, r in table.iterrows():
         when = r["published"].strftime("%Y-%m-%d %H:%M") if pd.notna(r["published"]) else ""
