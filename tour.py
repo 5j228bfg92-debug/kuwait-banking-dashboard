@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v7"
+VERSION = "tour-v8"
 
 
 def _b64(p):
@@ -366,7 +366,30 @@ function openAsk() {
   if (!G.running) say("Ask me anything about the website, the data, the findings or the game.", "");
 }
 function closeAsk() { $("g-ask").classList.remove("show"); }
+// "I finished the slides" / "let's go to the game" typed or said in the Ask box: a command, not a question
+const GAME_CMD = [
+  /\b(finish|finished|done|over|end|ended|complete|completed)\b.*\b(slides?|present|presentation|presenting)\b/,
+  /\b(slides?|presentation)\b.*\b(finish|finished|done|over|end|ended|complete)\b/,
+  /\b(go|move|take|switch|jump|skip|bring|open|show|start|begin|lets|let s|let us|time)\b.*\b(game|market buzz|play)\b/,
+  /\b(game time|play the game|play a game|to the game|the game now|lets play|let s play)\b/,
+  /\b(i m|im|i am|we re|we are|were) (done|finished)\b/,
+  /(خلصت|خلصنا|انتهيت|انتهينا|اللعبة|اللعبه|القيم|نلعب)/
+];
+function isGameCommand(q) { const t = " " + (q || "").toLowerCase().replace(/[^a-z\u0600-\u06ff ]/g, " ").replace(/\s+/g, " ") + " "; return GAME_CMD.some(r => r.test(t)); }
+async function goGame() {
+  const tok = G.token = (G.token || 0) + 1;
+  audio.pause(); audio.dispatchEvent(new Event("ended"));
+  setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume();
+  enter(); closeAsk(); status(""); point(null);
+  G.running = true; G.paused = false; G.stopped = false; G.hold = false; G.advance = false; G.waitingQ = false; G.cycling = false;
+  const alive = () => !G.stopped && tok === G.token;
+  await game(alive); if (!alive()) return;
+  G.running = false; G.mode = ""; point(null);
+  buttons([["💬 Ask me", openAsk, true], ["🎤 Present again", () => present(1)], ["▶ Website tour", () => start(0)], ["Hide", hide]]);
+}
+
 async function ask(q) {
+  if (isGameCommand(q)) { say("Great, let's go to the game!", "You said: " + q); await sleep(600); goGame(); return; }
   setupAnalyser();
   const i = best(q); const e = i >= 0 ? DATA.qa[i] : DATA.fb;
   say(e.a, "You asked: " + q); point(null); status("");
