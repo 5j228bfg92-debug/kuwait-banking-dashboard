@@ -257,6 +257,8 @@ st.markdown(
 
 # ---- Premium look (visual only): midnight navy, champagne gold, ivory, emerald; Kuwait skyline; glass cards ----
 from skyline import SKYLINE_URI
+from skyline3d import SKYLINE3D_URI, PAGE_BG_URI, KUWAIT3D_TEXT_URI
+SKYLINE_URI = SKYLINE3D_URI  # 3D skyline in the title banners
 st.session_state.setdefault("dark_mode", True)  # navy look everywhere by default (light look still on the toggle)
 DARK = st.session_state.get("dark_mode", True)
 st.markdown(
@@ -269,7 +271,7 @@ st.markdown(
     .block-container {{max-width: 1240px; border: 1px solid rgba(197,164,109,0.25);}}
     /* header banner: navy with the Kuwait skyline */
     .hero {{position: relative; overflow: hidden; border-radius: 18px !important; padding: 26px 30px 34px 30px !important;
-           background: url("{SKYLINE_URI}") no-repeat right -10px bottom -2px / 50% auto, radial-gradient(120% 140% at 0% 0%, #1B3556 0%, #0B192C 55%, #081322 100%) !important;
+           background: url("{KUWAIT3D_TEXT_URI}") no-repeat right 3% top 14px / min(24%, 300px) auto, url("{SKYLINE_URI}") no-repeat right -10px bottom -2px / 50% auto, radial-gradient(120% 140% at 0% 0%, #1B3556 0%, #0B192C 55%, #081322 100%) !important;
            box-shadow: 0 18px 40px rgba(11,25,44,0.28), inset 0 1px 0 rgba(255,255,255,0.06) !important; border-bottom: 3px solid var(--gold) !important;
            animation: heroIn .8s ease-out both;}}
     .hero::before {{content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(197,164,109,0) 0%, rgba(197,164,109,0.10) 50%, rgba(197,164,109,0) 100%);
@@ -385,8 +387,21 @@ if DARK:
         [data-testid="stPopover"] button, [data-testid="stPopoverButton"] {background: #132A45 !important; border: 1px solid rgba(197,164,109,0.5) !important;}
         [data-testid="stPopover"] button *, [data-testid="stPopoverButton"] * {color: #F7F5EF !important;}
         [data-testid="stPopoverBody"] {background: #10233A !important; color: #E7E3D8 !important;}
+        .stApp span.pill {color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; font-weight: 700; border: none !important;}
+        .stApp span.pill-positive {background: #168578 !important;}
+        .stApp span.pill-negative {background: #C8414F !important;}
+        .stApp span.pill-neutral {background: #5B6B7D !important;}
+        .news-table tr:hover td, .slide-table tr:hover td {background: #1B3556 !important;}
+        .news-table td:nth-child(1), .news-table td:nth-child(3) {color: #B9C4D2 !important;}
         </style>
         """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        f"""<style>
+        [data-testid="stAppViewContainer"] {{background: url("{PAGE_BG_URI}") no-repeat right 1% bottom 0 / min(64vw, 1000px) auto fixed, radial-gradient(90% 60% at 70% 100%, #10233A 0%, #070F1C 70%) fixed !important;}}
+        [data-testid="stMain"], [data-testid="stMainBlockContainer"], [data-testid="stHeader"] {{background-color: transparent !important;}}
+        </style>""",
         unsafe_allow_html=True,
     )
 

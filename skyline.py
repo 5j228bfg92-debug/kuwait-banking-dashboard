@@ -27,3 +27,4 @@ SKYLINE_SVG = (
     "</svg>"
 )
 SKYLINE_URI = "data:image/svg+xml;utf8," + urllib.parse.quote(SKYLINE_SVG)
+
