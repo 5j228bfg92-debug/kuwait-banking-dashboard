@@ -22,7 +22,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v18"
+VERSION = "tour-v19"
 
 
 def _b64(p):
@@ -730,57 +730,75 @@ def _ai_key():
         return os.environ.get("GEMINI_API_KEY", "")
 
 
+AI_ERRORS = []  # last problems talking to Gemini (model, status, short reason), shown hidden on the page for checking
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def _ai_models(key):
-    """Flash models this key can use, newest first; falls back to a stable alias."""
+    """Gemini models this key can use: quick "lite" models first, then the normal flash models."""
     names = []
     try:
         r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", params={"pageSize": 200},
-                         headers={"x-goog-api-key": key}, timeout=15)
+                         headers={"x-goog-api-key": key}, timeout=10)
         for m in r.json().get("models", []):
             n = m.get("name", "").split("/")[-1]
-            if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in n and not any(x in n for x in ("image", "tts", "audio", "live", "thinking", "exp", "preview", "lite")):
+            if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in n and not any(x in n for x in ("image", "tts", "audio", "live", "exp", "native", "computer", "robotics")):
                 names.append(n)
     except Exception:
         pass
-    names.sort(reverse=True)
-    return ["gemini-flash-latest"] + names
+    lite = sorted([n for n in names if "lite" in n and "preview" not in n], reverse=True)
+    full = sorted([n for n in names if "lite" not in n and "preview" not in n], reverse=True)
+    out = []
+    for n in ["gemini-flash-lite-latest", "gemini-flash-latest"] + lite + full:
+        if n not in out:
+            out.append(n)
+    return out
 
 
 def ai_answer(question):
-    """Gemini's answer, or "" if the key is missing or the call fails (failures are not cached)."""
+    """Gemini's answer, or "" if the key is missing or every try fails (failures are not cached)."""
     if not _ai_key():
         return ""
     try:
         return _ai_answer_cached(question)
-    except Exception:
+    except Exception as e:
+        AI_ERRORS.append(("all", "-", str(e)[:120]))
         return ""
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def _ai_answer_cached(question):
+    import time
     key = _ai_key()
     body = {"systemInstruction": {"parts": [{"text": AI_SYSTEM}]},
             "contents": [{"role": "user", "parts": [{"text": question[:500]}]}],
-            "generationConfig": {"maxOutputTokens": 400, "temperature": 0.4}}
+            "generationConfig": {"maxOutputTokens": 600, "temperature": 0.4}}
     url = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
     hdr = {"x-goog-api-key": key, "Content-Type": "application/json"}
-    fast = dict(body, generationConfig=dict(body["generationConfig"], thinkingConfig={"thinkingLevel": "low"}))
-    for model in _ai_models(key)[:4]:
+    start = time.time()
+    del AI_ERRORS[:]
+    for model in _ai_models(key)[:6]:
+        if time.time() - start > 45:
+            break
         try:
-            # quick answers: ask for little thinking; older models reject that setting, so retry without it
-            r = requests.post(url.format(model), headers=hdr, json=fast, timeout=20)
-            if r.status_code == 400:
-                r = requests.post(url.format(model), headers=hdr, json=body, timeout=20)
+            r = requests.post(url.format(model), headers=hdr, json=body, timeout=15)
             if r.status_code != 200:
+                msg = ""
+                try:
+                    msg = r.json().get("error", {}).get("message", "")
+                except Exception:
+                    msg = r.text
+                AI_ERRORS.append((model, r.status_code, msg[:120]))
                 continue
-            parts = r.json()["candidates"][0]["content"]["parts"]
+            cand = r.json().get("candidates", [{}])[0]
+            parts = cand.get("content", {}).get("parts", [])
             text = " ".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
             text = re.sub(r"[*_#`]+", "", text)
             if text:
                 return text
-        except Exception:
-            continue
+            AI_ERRORS.append((model, 200, "empty: " + str(cand.get("finishReason", ""))))
+        except Exception as e:
+            AI_ERRORS.append((model, "x", type(e).__name__))
     raise RuntimeError("no answer")
 
 
@@ -798,7 +816,8 @@ def _ai_fragment():
         q = st.text_input("ai question", key="ai_q", label_visibility="collapsed")
         if q:
             ans = ai_answer(q.split("\u241e")[0]) or "Sorry, I could not reach my AI helper just now. Please ask me in a different way, or try again in a moment."
-            st.markdown(f"<div id='ai-answer' data-q='{html.escape(q, quote=True)}' style='display:none'>{html.escape(ans)}</div>", unsafe_allow_html=True)
+            diag = " | ".join(f"{m} {c} {r}" for m, c, r in AI_ERRORS[-6:])
+            st.markdown(f"<div id='ai-answer' data-q='{html.escape(q, quote=True)}' data-err='{html.escape(diag, quote=True)}' style='display:none'>{html.escape(ans)}</div>", unsafe_allow_html=True)
 
 
 def render_guide():
