@@ -303,6 +303,12 @@ st.markdown(
     [data-testid="stMarkdownContainer"] h2, .stApp h2 {{color: var(--navy) !important; border-left: 5px solid var(--gold) !important; border-bottom: 1px solid rgba(197,164,109,0.35) !important; margin-top: 2.6rem !important;}}
     .stApp h3 {{color: var(--navy) !important; font-family: 'Playfair Display', Georgia, serif !important;}}
     .src-link a {{color: #8C7245 !important;}}
+    /* chart captions match the dark navy charts */
+    .chart-note {{background: #132A45 !important; border: 1px solid rgba(197,164,109,0.35) !important; border-left: 4px solid #D6BC8A !important; color: #E7E3D8 !important;}}
+    .chart-note, .chart-note * {{color: #E7E3D8 !important;}}
+    .chart-note b {{color: #F7F5EF !important;}}
+    .chart-note .chart-note-k {{color: #E2CB9C !important;}}
+    .stPlotlyChart {{border-color: rgba(214,188,138,0.45) !important;}}
     /* tables */
     .news-table th, .slide-table th {{background: linear-gradient(90deg, #0B192C, #132A45) !important; color: #E2CB9C !important;}}
     .news-table tr td, .slide-table tr td {{transition: background .2s ease;}}
