@@ -593,6 +593,10 @@ view = st.sidebar.radio(
     help="Presentation order: overview, slides, how-to video, then the class game.",
 )
 
+# live AI guide (drawn presenter with a pointer stick) that walks through the real site
+from tour import render_guide, start_button
+render_guide()
+
 # opening the slides starts them from slide 1, playing by themselves with voice
 if view == SLIDE_VIEW and st.session_state.get("_last_view") != SLIDE_VIEW:
     st.session_state["slide"] = 1
@@ -717,11 +721,8 @@ if view == SLIDE_VIEW:
     footer()
     st.stop()
 
-# ---- How-to video, right inside the live dashboard ----
-with st.expander("▶ New here? Watch the 1.5-minute video on how to use this dashboard (English, with sound)"):
-    how_to = Path(__file__).parent / "media" / "how_to_use_dashboard.mp4"
-    if how_to.exists():
-        st.video(str(how_to))
+# ---- Live AI guide: walks through this real page, the slides and the game, with voice ----
+start_button("▶ New here? Start the live AI tour: the guide shows you the website and the slides (English, with sound)")
 
 # ---- Key numbers strip ----
 news = pd.DataFrame()

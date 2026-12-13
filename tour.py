@@ -1,0 +1,429 @@
+"""Live AI guide: a drawn presenter with a pointer stick who walks through the REAL dashboard.
+
+No recorded video and no paid service. The guide's words are pre-recorded with a free voice
+(media/tour/*.mp3). A small script runs in the page: it clicks the menu, scrolls to each part,
+points the stick at it, turns the slides, and moves the guide's mouth with the voice.
+It also answers questions from our prepared answers (qa_data.py), by typing or by voice.
+"""
+import base64
+import json
+from pathlib import Path
+
+import streamlit as st
+import streamlit.components.v1 as components
+
+from qa import FALLBACK, audio_path
+from qa_data import QA
+from tour_steps import STEPS
+
+TOUR_DIR = Path(__file__).parent / "media" / "tour"
+VERSION = "tour-v1"
+
+
+def _b64(p):
+    return "data:audio/mpeg;base64," + base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
+
+
+def _data():
+    steps = [{"id": i, "act": a, "target": t, "text": w, "audio": _b64(TOUR_DIR / f"{i}.mp3")} for i, a, t, w in STEPS]
+    qa = [{"k": k, "t": t, "a": a, "s": _b64(audio_path(n))} for n, (k, t, a) in enumerate(QA)]
+    return {"steps": steps, "qa": qa, "fb": {"a": FALLBACK, "s": _b64(audio_path(-1))}}
+
+
+ENGINE_JS = r"""
+(function () {
+const W = window, D = document;
+if (W.__guide && W.__guide.version === "%VERSION%") return;
+if (W.__guide && W.__guide.destroy) W.__guide.destroy();
+const DATA = JSON.parse(W.__guideData);
+const G = W.__guide = {version: "%VERSION%"};
+
+// ---------- styles ----------
+const css = D.createElement("style"); css.id = "guide-css";
+css.textContent = `
+#g-root {position: fixed; right: 14px; bottom: 0; z-index: 100002; font-family: "Source Sans Pro", Arial, sans-serif; pointer-events: none;}
+#g-fig {position: fixed; z-index: 3; right: 18px; bottom: 0; width: 170px; height: 230px; pointer-events: auto; cursor: pointer;
+        transition: transform .9s cubic-bezier(.2,.9,.3,1.2); transform: translateX(260px); filter: drop-shadow(0 6px 14px rgba(0,0,0,.25));}
+#g-fig.in {transform: translateX(0);}
+#g-fig.mini {transform: translateX(0) scale(.62); transform-origin: bottom right;}
+#g-fig svg {width: 100%; height: 100%; animation: g-bob 3.2s ease-in-out infinite;}
+@keyframes g-bob {0%,100% {transform: translateY(0);} 50% {transform: translateY(-3px);}}
+#g-eyes {animation: g-blink 4.5s infinite; transform-origin: 85px 78px;}
+@keyframes g-blink {0%,94%,100% {transform: scaleY(1);} 96% {transform: scaleY(.1);}}
+#g-bubble {position: fixed; z-index: 3; right: 196px; bottom: 26px; width: 360px; max-width: calc(100vw - 230px); background: #FFFDF8; color: #1D1D1B;
+           border: 1px solid #C5944B; border-left: 5px solid #C5944B; border-radius: 14px; padding: 12px 14px 10px 14px;
+           box-shadow: 0 10px 30px rgba(0,0,0,.22); pointer-events: auto; opacity: 0; transform: translateY(10px); transition: all .4s;}
+#g-bubble.show {opacity: 1; transform: translateY(0);}
+#g-bubble.mini {bottom: 14px; right: 130px; width: 300px;}
+#g-bubble::after {content: ""; position: absolute; right: -11px; bottom: 34px; border: 10px solid transparent; border-left-color: #C5944B; border-right: 0;}
+#g-name {font-family: "Playfair Display", Georgia, serif; font-weight: 700; color: #8A6A35; font-size: .95rem; display: flex; justify-content: space-between; align-items: center;}
+#g-step {font-family: "Source Sans Pro", Arial, sans-serif; font-weight: 600; color: #8A8A85; font-size: .75rem;}
+#g-text {font-family: Lora, Georgia, serif; font-size: 1rem; line-height: 1.45; margin: 6px 0 8px 0; max-height: 40vh; overflow: auto;}
+#g-bar {height: 4px; background: #EFE6D6; border-radius: 4px; overflow: hidden; margin-bottom: 8px;}
+#g-bar div {height: 100%; width: 0; background: #C5944B; transition: width .4s;}
+.g-btns {display: flex; flex-wrap: wrap; gap: 6px;}
+.g-btn {border: 1px solid #C5944B; background: #FFFDF8; color: #1D1D1B; border-radius: 8px; padding: 5px 10px; font-size: .85rem; font-weight: 600; cursor: pointer;}
+.g-btn.main {background: linear-gradient(180deg, #D4A55E, #C5944B); border-color: #A8823F;}
+.g-btn:hover {background: #F3E7D3;}
+#g-ask {display: none; margin-top: 8px; gap: 6px;}
+#g-ask.show {display: flex;}
+#g-ask input {flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #C5944B; border-radius: 8px; font-size: .9rem;}
+#g-status {font-size: .8rem; color: #8A6A35; margin-top: 4px; min-height: 1em;}
+#g-ring {position: fixed; z-index: 1; pointer-events: none; border: 3px solid #C5944B; border-radius: 12px;
+         box-shadow: 0 0 0 5px rgba(197,148,75,.28), 0 0 0 9999px rgba(29,29,27,.16); transition: all .45s ease; opacity: 0;}
+#g-ring.show {opacity: 1;}
+#g-stick {position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none;}
+#g-dock {position: fixed; right: 18px; bottom: 18px; z-index: 100002; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #C5944B;
+         background: #3B3E42; color: #F1D29B; font-weight: 700; cursor: pointer; display: none; box-shadow: 0 6px 16px rgba(0,0,0,.25); font-size: .8rem;}
+`;
+D.head.appendChild(css);
+
+// ---------- the presenter (drawn in SVG) ----------
+const FIG = `
+<svg viewBox="0 0 170 230" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="92" cy="226" rx="62" ry="6" fill="rgba(0,0,0,.15)"/>
+  <path d="M30 230 C30 175 52 150 92 148 C132 150 154 175 154 230 Z" fill="#3B3E42"/>
+  <path d="M74 150 L92 182 L110 150 Z" fill="#FFFFFF"/>
+  <path d="M88 156 L96 156 L99 196 L92 206 L85 196 Z" fill="#C5944B"/>
+  <path d="M74 150 L86 176 L68 168 Z M110 150 L98 176 L116 168 Z" fill="#2C2E31"/>
+  <rect x="80" y="122" width="24" height="30" rx="8" fill="#D9A47E"/>
+  <ellipse cx="92" cy="86" rx="34" ry="40" fill="#E6B48F"/>
+  <ellipse cx="58" cy="90" rx="6" ry="10" fill="#D9A47E"/><ellipse cx="126" cy="90" rx="6" ry="10" fill="#D9A47E"/>
+  <path d="M58 78 C54 44 74 34 94 36 C118 36 132 50 127 80 C122 64 112 56 96 56 C80 58 66 60 58 78 Z" fill="#2B2118"/>
+  <path d="M72 72 Q80 67 87 71 M98 71 Q105 67 113 72" stroke="#2B2118" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g id="g-eyes"><ellipse cx="80" cy="80" rx="4" ry="4.6" fill="#1D1D1B"/><ellipse cx="105" cy="80" rx="4" ry="4.6" fill="#1D1D1B"/>
+     <circle cx="81.5" cy="78.5" r="1.3" fill="#fff"/><circle cx="106.5" cy="78.5" r="1.3" fill="#fff"/></g>
+  <path d="M92 84 Q89 96 92 98 Q95 99 96 97" stroke="#B98463" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse id="g-mouth" cx="92" cy="108" rx="9" ry="1.6" fill="#8E3B2E"/>
+  <path d="M83 106 Q92 110 101 106" stroke="#8E3B2E" stroke-width="1.6" fill="none" stroke-linecap="round" id="g-smile"/>
+  <g id="g-arm"><line x1="0" y1="0" x2="46" y2="0" stroke="#3B3E42" stroke-width="15" stroke-linecap="round"/>
+     <circle cx="50" cy="0" r="8" fill="#E6B48F"/></g>
+  <text x="92" y="222" text-anchor="middle" font-family="Source Sans Pro, Arial" font-size="11" font-weight="700" fill="#F1D29B">AI GUIDE</text>
+</svg>`;
+const root = D.createElement("div"); root.id = "g-root";
+root.innerHTML = `
+<svg id="g-stick"><line id="g-line" stroke="#6B5530" stroke-width="5" stroke-linecap="round" x1="0" y1="0" x2="0" y2="0"/>
+  <circle id="g-tip" r="6" fill="#C5944B" stroke="#FFFDF8" stroke-width="2" cx="-50" cy="-50"/>
+  <circle id="g-pulse" r="10" fill="none" stroke="#C5944B" stroke-width="2" cx="-50" cy="-50"><animate attributeName="r" values="8;22;8" dur="1.6s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values=".9;0;.9" dur="1.6s" repeatCount="indefinite"/></circle></svg>
+<div id="g-ring"></div>
+<div id="g-fig" title="AI guide">${FIG}</div>
+<div id="g-bubble">
+  <div id="g-name"><span>AI Guide</span><span id="g-step"></span></div>
+  <div id="g-text"></div>
+  <div id="g-bar"><div></div></div>
+  <div class="g-btns" id="g-btns"></div>
+  <div id="g-ask"><input id="g-q" placeholder="Type a question in English"><button class="g-btn" id="g-mic">🎙</button><button class="g-btn main" id="g-go">Ask</button></div>
+  <div id="g-status"></div>
+</div>
+<button id="g-dock" title="Open the AI guide">AI<br>guide</button>`;
+D.body.appendChild(root);
+const $ = id => D.getElementById(id);
+const fig = $("g-fig"), bubble = $("g-bubble"), ring = $("g-ring"), line = $("g-line"), tip = $("g-tip"), pulse = $("g-pulse");
+
+// ---------- voice + mouth ----------
+const audio = new Audio(); audio.preload = "auto";
+let ctx = null, analyser = null, buf = null;
+function setupAnalyser() {
+  if (ctx) return;
+  try {
+    ctx = new (W.AudioContext || W.webkitAudioContext)();
+    const src = ctx.createMediaElementSource(audio);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 512; buf = new Uint8Array(analyser.fftSize);
+    src.connect(analyser); analyser.connect(ctx.destination);
+  } catch (e) { ctx = null; analyser = null; }
+}
+function play(src) {
+  return new Promise(resolve => {
+    if (!src) { setTimeout(resolve, 2500); return; }
+    audio.onended = () => resolve("ended");
+    audio.onerror = () => resolve("error");
+    audio.src = src;
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    audio.play().then(() => {}).catch(() => resolve("blocked"));
+  });
+}
+
+// ---------- finding things on the page ----------
+const vis = e => e && e.getBoundingClientRect().height > 2;
+const all = (sel, root) => [...(root || D).querySelectorAll(sel)].filter(vis);
+const main = () => D.querySelector(".block-container") || D.body;
+function heading(text) {
+  return all('[data-testid="stHeading"], h1, h2, h3').find(h => h.innerText.trim().startsWith(text));
+}
+function after(text, sel) {
+  const h = heading(text); if (!h) return null;
+  const top = h.getBoundingClientRect().top;
+  return all(sel, main()).find(e => e.getBoundingClientRect().top > top) || null;
+}
+function resolve(t) {
+  if (!t) return [];
+  if (t.startsWith("css:")) return all(t.slice(4)).slice(0, 1);
+  if (t.startsWith("head:")) { const h = heading(t.slice(5)); return h ? [h] : []; }
+  if (t.startsWith("head+:")) { const [h, s] = t.slice(6).split("|"); const a = heading(h); const b = after(h, s); return [a, b].filter(Boolean); }
+  if (t.startsWith("after:")) { const [h, s] = t.slice(6).split("|"); const b = after(h, s); return b ? [b] : []; }
+  if (t === "menu") return all('[data-testid="stSidebar"] [data-testid="stRadio"]').slice(0, 1);
+  if (t === "metrics") return all('[data-testid="stMetric"]');
+  if (t === "sideControls") return [...all('[data-testid="stSidebar"] [data-testid="stSelectbox"]').slice(0, 1), ...all('[data-testid="stSidebar"] [data-testid="stMultiSelect"]').slice(0, 1)];
+  if (t === "notes") return [...all(".chart-note").slice(0, 1), ...all(".src-link").slice(0, 1)];
+  if (t === "slideCtrl") { const n = nextBtn(); const row = n && n.closest('[data-testid="stHorizontalBlock"]'); return row ? [row] : []; }
+  if (t === "slideBody") return all(".slide-card, .slide-title-page, .slide-table, .note-box, .stPlotlyChart, [data-testid='stImage']", main());
+  return [];
+}
+function union(els) {
+  if (!els.length) return null;
+  let l = 1e9, tp = 1e9, r = -1e9, b = -1e9;
+  els.forEach(e => { const q = e.getBoundingClientRect(); l = Math.min(l, q.left); tp = Math.min(tp, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
+  return {left: l, top: tp, right: r, bottom: b, width: r - l, height: b - tp};
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, ms) { const end = Date.now() + (ms || 15000); while (Date.now() < end) { const v = fn(); if (v && (!Array.isArray(v) || v.length)) return v; await sleep(250); } return null; }
+const nextBtn = () => [...D.querySelectorAll("button")].find(b => b.innerText.trim() === "Next ▶");
+const prevBtn = () => [...D.querySelectorAll("button")].find(b => b.innerText.trim() === "◀ Previous");
+function curSlide() { const m = (D.querySelector('[data-testid="stMain"]') || D.body).innerText.match(/Slide (\d+) of (\d+)/); return m ? +m[1] : 0; }
+function currentView() {
+  const r = D.querySelector('[data-testid="stSidebar"] [data-testid="stRadio"]'); if (!r) return "";
+  const sel = r.querySelector('[data-selected="true"]'); if (sel) return sel.innerText.trim();
+  const o = r.querySelector("input:checked"); const lab = o && (o.closest('[data-testid="stRadioOption"]') || o.closest("label")); return lab ? lab.innerText.trim() : "";
+}
+async function nav(label) {
+  if (currentView() === label) return;
+  const r = D.querySelector('[data-testid="stSidebar"] [data-testid="stRadio"]');
+  const lab = r && [...r.querySelectorAll('[data-testid="stRadioOption"], label')].find(l => l.innerText.trim() === label);
+  if (lab) lab.click();
+  await waitFor(() => currentView() === label, 15000);
+  await sleep(1800);
+  if (label === "Presentation slides") {
+    await waitFor(() => curSlide() > 0, 20000);
+    const stop = [...D.querySelectorAll("button")].find(b => b.innerText.includes("Stop auto-play"));
+    if (stop) { stop.click(); await sleep(1500); }
+  }
+}
+async function gotoSlide(n) {
+  await waitFor(() => curSlide() > 0, 20000);
+  let guard = 30;
+  while (curSlide() !== n && guard-- > 0 && !G.stopped) {
+    const c = curSlide(); const b = c < n ? nextBtn() : prevBtn(); if (!b) break;
+    b.click(); await waitFor(() => curSlide() !== c, 8000); await sleep(350);
+  }
+  await sleep(1200);
+}
+
+// ---------- pointing ----------
+let target = null, tipX = -50, tipY = -50, showStick = false;
+function point(els) {
+  target = els && els.length ? els : null;
+  ring.classList.toggle("show", !!target);
+}
+function shoulder() { const r = fig.getBoundingClientRect(); const s = r.width / 170; return {x: r.left + 52 * s, y: r.top + 160 * s, s}; }
+function frame() {
+  // keep silent any other sound on the page while the guide talks (e.g. the slides' own voice)
+  if (G.running) D.querySelectorAll("audio, video").forEach(a => { if (!a.paused) a.pause(); });
+  // mouth
+  let open = 1.6;
+  if (!audio.paused && analyser) { analyser.getByteTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; } open = 1.6 + Math.min(9, Math.sqrt(s / buf.length) * 55); }
+  else if (!audio.paused) open = 1.6 + Math.abs(Math.sin(Date.now() / 90)) * 6;
+  const m = $("g-mouth"); if (m) m.setAttribute("ry", open.toFixed(1));
+  // ring + stick
+  const sh = shoulder(); let ang = 200, len = 46;
+  const u = target ? union(target) : null;
+  if (u && u.width > 0) {
+    ring.style.left = (u.left - 8) + "px"; ring.style.top = (u.top - 8) + "px"; ring.style.width = (u.width + 16) + "px"; ring.style.height = (u.height + 16) + "px";
+    const vw = W.innerWidth, vh = W.innerHeight;
+    let tx = Math.min(Math.max(sh.x - 40, u.left + 24), u.right - 24), ty = Math.min(Math.max(sh.y - 40, u.top + 24), u.bottom - 24);
+    tx = (tx + (u.left + u.right) / 2) / 2; ty = Math.min(Math.max((ty + (u.top + u.bottom) / 2) / 2, 20), vh - 20); tx = Math.min(Math.max(tx, 20), vw - 20);
+    tipX += (tx - tipX) * 0.12; tipY += (ty - tipY) * 0.12; showStick = true;
+    ang = Math.atan2(tipY - sh.y, tipX - sh.x) * 180 / Math.PI;
+  } else { showStick = false; }
+  const arm = $("g-arm");
+  if (arm) arm.setAttribute("transform", `translate(52 160) rotate(${showStick ? ang : 150})`);
+  const hand = {x: sh.x + Math.cos((showStick ? ang : 150) * Math.PI / 180) * 50 * sh.s, y: sh.y + Math.sin((showStick ? ang : 150) * Math.PI / 180) * 50 * sh.s};
+  if (showStick && fig.classList.contains("in") && !fig.classList.contains("mini")) {
+    line.setAttribute("x1", hand.x); line.setAttribute("y1", hand.y); line.setAttribute("x2", tipX); line.setAttribute("y2", tipY);
+    tip.setAttribute("cx", tipX); tip.setAttribute("cy", tipY); pulse.setAttribute("cx", tipX); pulse.setAttribute("cy", tipY);
+    line.style.opacity = tip.style.opacity = pulse.style.opacity = 1;
+  } else {
+    const ex = hand.x + Math.cos(150 * Math.PI / 180) * 70, ey = hand.y + Math.sin(150 * Math.PI / 180) * 70;
+    line.setAttribute("x1", hand.x); line.setAttribute("y1", hand.y); line.setAttribute("x2", ex); line.setAttribute("y2", ey);
+    line.style.opacity = fig.classList.contains("in") && !fig.classList.contains("mini") ? 1 : 0; tip.style.opacity = pulse.style.opacity = 0;
+    tipX = hand.x; tipY = hand.y;
+  }
+  G.raf = requestAnimationFrame(frame);
+}
+G.raf = requestAnimationFrame(frame);
+
+// ---------- bubble ----------
+function say(text, step) {
+  $("g-text").textContent = text;
+  $("g-step").textContent = step || "";
+  bubble.classList.add("show");
+}
+function buttons(list) {
+  const box = $("g-btns"); box.innerHTML = "";
+  list.forEach(([label, fn, main]) => { const b = D.createElement("button"); b.className = "g-btn" + (main ? " main" : ""); b.textContent = label; b.onclick = fn; box.appendChild(b); });
+}
+function status(t) { $("g-status").textContent = t || ""; }
+function bar(p) { $("g-bar").firstElementChild.style.width = (p * 100) + "%"; $("g-bar").style.display = p === null ? "none" : "block"; }
+
+// ---------- the tour ----------
+G.i = 0; G.running = false; G.paused = false; G.stopped = false;
+function runButtons() {
+  buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["⏭ Skip", skip], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
+}
+function idleButtons() {
+  buttons([["▶ Start the tour", () => start(0), true], ["💬 Ask me", openAsk], ["Hide", hide]]);
+}
+async function waitWhilePaused() { while (G.paused && !G.stopped) await sleep(200); }
+async function runStep(i, tok) {
+  const s = DATA.steps[i];
+  say(s.text, `Step ${i + 1} of ${DATA.steps.length}`); bar(i / DATA.steps.length);
+  point(null);
+  if (s.act.startsWith("nav:")) await nav(s.act.slice(4));
+  if (s.act.startsWith("slide:")) { if (currentView() !== "Presentation slides") await nav("Presentation slides"); await gotoSlide(+s.act.slice(6)); }
+  if (G.stopped || tok !== G.token) return;
+  const els = s.target ? await waitFor(() => resolve(s.target), 12000) : null;
+  if (els && els.length) {
+    const u = union(els); const big = u.height > W.innerHeight * 0.6;
+    els[0].scrollIntoView({behavior: "smooth", block: big ? "start" : "center"});
+    await sleep(900);
+    point(els);
+  } else if (i === 0 || s.target === "") { const m = D.querySelector('[data-testid="stMain"]'); if (m) m.scrollTo({top: 0, behavior: "smooth"}); }
+  if (G.stopped || tok !== G.token) return;
+  const r = await play(s.audio);
+  if (r === "blocked") { G.paused = true; status("Your browser needs one click before I can talk. Press ▶ Resume."); runButtons(); await waitWhilePaused(); if (!G.stopped) { status(""); await play(s.audio); } }
+  await waitWhilePaused();
+  await sleep(500);
+}
+async function start(from, auto) {
+  const tok = G.token = (G.token || 0) + 1;
+  audio.pause(); audio.dispatchEvent(new Event("ended"));
+  if (!auto) { setupAnalyser(); if (ctx && ctx.state === "suspended") ctx.resume(); }
+  enter(); G.running = true; G.paused = false; G.stopped = false; G.i = from || 0; G.skip = false;
+  try { sessionStorage.setItem("guideSeen", "1"); } catch (e) {}
+  closeAsk(); status(""); runButtons();
+  while (G.i < DATA.steps.length && !G.stopped && tok === G.token) {
+    await runStep(G.i, tok);
+    if (G.stopped || tok !== G.token) break;
+    G.i++;
+  }
+  if (!G.stopped && tok === G.token) finish();
+}
+function finish() {
+  G.running = false; point(null); bar(1);
+  say("That's the tour. Press Ask me if you have a question, or start the tour again.", "");
+  buttons([["▶ Tour again", () => start(0), true], ["💬 Ask me", openAsk], ["Hide", hide]]);
+}
+function togglePause() {
+  G.paused = !G.paused;
+  if (G.paused) audio.pause(); else { status(""); if (audio.src && !audio.ended && audio.currentTime > 0) audio.play().catch(() => {}); }
+  runButtons();
+}
+function skip() { audio.pause(); audio.dispatchEvent(new Event("ended")); }
+function stop() {
+  G.stopped = true; G.running = false; G.paused = false; audio.pause(); audio.dispatchEvent(new Event("ended"));
+  point(null); bar(null);
+  say("Okay, I stopped. You can start again or ask me a question.", "");
+  buttons([["▶ Start again", () => start(0), true], ["▶ Continue", () => start(G.i + 1)], ["💬 Ask me", openAsk], ["Hide", hide]]);
+}
+function enter() { fig.style.display = ""; bubble.style.display = ""; $("g-dock").style.display = "none"; fig.classList.add("in"); fig.classList.remove("mini"); bubble.classList.remove("mini"); }
+function hide() { if (G.running) stop(); fig.classList.remove("in"); bubble.classList.remove("show"); point(null); setTimeout(() => { fig.style.display = "none"; bubble.style.display = "none"; $("g-dock").style.display = "block"; }, 600); }
+$("g-dock").onclick = () => { enter(); say("Hi again! Shall I show you around, or do you have a question?", ""); idleButtons(); };
+fig.onclick = () => { if (G.running) togglePause(); };
+
+// ---------- questions ----------
+const norm = s => (" " + s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ") + " ");
+function best(q) {
+  const t = norm(q); let bi = -1, bs = 0;
+  DATA.qa.forEach((e, i) => { let s = 0;
+    e.k.forEach(k => { if (t.includes(" " + k)) s += k.includes(" ") ? 2 : 1; });
+    norm(e.t).split(" ").forEach(w => { if (w.length > 4 && t.includes(" " + w)) s += 0.5; });
+    if (s > bs) { bs = s; bi = i; } });
+  return bs >= 1 ? bi : -1;
+}
+function openAsk() {
+  enter(); if (G.running && !G.paused) togglePause();
+  $("g-ask").classList.add("show"); bubble.classList.add("show"); $("g-q").focus();
+  if (!G.running) say("Ask me anything about the website, the data, the findings or the game.", "");
+}
+function closeAsk() { $("g-ask").classList.remove("show"); }
+async function ask(q) {
+  setupAnalyser();
+  const i = best(q); const e = i >= 0 ? DATA.qa[i] : DATA.fb;
+  say(e.a, "You asked: " + q); point(null); status("");
+  await play(e.s);
+}
+$("g-go").onclick = () => { const q = $("g-q").value.trim(); if (q) { $("g-q").value = ""; ask(q); } };
+$("g-q").addEventListener("keydown", ev => { if (ev.key === "Enter") $("g-go").click(); });
+const SR = W.SpeechRecognition || W.webkitSpeechRecognition;
+if (!SR) { $("g-mic").title = "Voice questions need Google Chrome"; $("g-mic").onclick = () => status("Voice questions need Google Chrome. Please type your question."); }
+else {
+  const rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; let heard = "";
+  rec.onresult = ev => { heard = [...ev.results].map(r => r[0].transcript).join(" "); $("g-q").value = heard; };
+  rec.onend = () => { $("g-mic").textContent = "🎙"; if (heard.trim()) { $("g-q").value = ""; ask(heard.trim()); } else if ($("g-status").textContent.startsWith("Listening")) status("I did not hear a question. Try again or type it."); };
+  rec.onerror = ev => status(ev.error === "not-allowed" || ev.error === "service-not-allowed"
+      ? "The microphone is blocked. Click the lock icon next to the address, allow the Microphone, then reload." : "Voice did not work (" + ev.error + "). Please type your question.");
+  $("g-mic").onclick = () => { audio.pause(); heard = ""; status("Listening… ask in English."); $("g-mic").textContent = "…"; try { rec.start(); } catch (e) {} };
+}
+
+// ---------- open the guide ----------
+G.start = start; G.ask = openAsk;
+G.destroy = () => { cancelAnimationFrame(G.raf); audio.pause(); root.remove(); css.remove(); };
+let seen = false; try { seen = sessionStorage.getItem("guideSeen") === "1"; } catch (e) {}
+setTimeout(() => {
+  if (seen) { fig.style.display = "none"; bubble.style.display = "none"; $("g-dock").style.display = "block"; return; }
+  enter();
+  setTimeout(async () => {
+    say(DATA.steps[0].text, "");
+    idleButtons();
+    // try to start talking straight away; browsers allow sound only after one click, so otherwise wait for "Start"
+    const probe = new Audio(DATA.steps[0].audio); probe.muted = false; probe.volume = 0.001;
+    let ok = false;
+    try { await probe.play(); ok = true; probe.pause(); } catch (e) { ok = false; }
+    if (ok && !G.running) start(0, true);
+    else status("Press ▶ Start the tour and I will show you around.");
+  }, 900);
+}, 1500);
+})();
+"""
+
+
+def render_guide():
+    """Puts the guide into the page once per visit (sidebar, so it is on every view)."""
+    first = not st.session_state.get("_guide_sent")
+    if first:
+        payload = json.dumps(_data())
+        st.session_state["_guide_sent"] = True
+    else:
+        payload = ""
+    engine = ENGINE_JS.replace("%VERSION%", VERSION)
+    with st.sidebar:
+        components.html(
+            "<script>\n"
+            "const P = window.parent;\n"
+            f"const payload = {json.dumps(payload)};\n"
+            f"const engine = {json.dumps(engine)};\n"
+            f"if (!(P.__guide && P.__guide.version === {json.dumps(VERSION)}) && payload) {{\n"
+            "  P.__guideData = payload;\n"
+            "  const s = P.document.createElement('script'); s.textContent = engine; P.document.body.appendChild(s);\n"
+            "}\n"
+            "</script>",
+            height=0,
+        )
+
+
+def start_button(label="▶ Start the live AI tour", key="guide_start"):
+    """A gold button in the page that starts the guide (sound is allowed because it is a click)."""
+    components.html(
+        f"""
+<style>body {{margin: 0; font-family: "Source Sans Pro", Arial, sans-serif;}}
+button {{width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #A8823F; cursor: pointer; font-weight: 700; font-size: 1rem;
+         background: linear-gradient(180deg, #D4A55E, #C5944B); color: #1D1D1B;}} button:hover {{background: #B8863F;}}</style>
+<button id="b">{label}</button>
+<script>
+document.getElementById("b").onclick = () => {{
+  const g = window.parent.__guide;
+  if (g && g.start) g.start(0); else document.getElementById("b").textContent = "The guide is still loading… try again in a moment";
+}};
+</script>""",
+        height=48,
+    )
