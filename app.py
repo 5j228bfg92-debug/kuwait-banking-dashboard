@@ -257,7 +257,8 @@ st.markdown(
 
 # ---- Premium look (visual only): midnight navy, champagne gold, ivory, emerald; Kuwait skyline; glass cards ----
 from skyline import SKYLINE_URI
-DARK = st.session_state.get("dark_mode", False)
+st.session_state.setdefault("dark_mode", True)  # navy look everywhere by default (light look still on the toggle)
+DARK = st.session_state.get("dark_mode", True)
 st.markdown(
     f"""
     <style>
@@ -374,6 +375,16 @@ if DARK:
         [data-baseweb="select"] > div, [data-baseweb="input"], [data-baseweb="base-input"], [data-testid="stSidebar"] input, [data-baseweb="select"] div, [data-baseweb="input"] div {background: #10233A !important; background-color: #10233A !important; color: #E7E3D8 !important;}
         [data-baseweb="select"] *, [data-baseweb="input"] * {color: #E7E3D8 !important;}
         .footer {color: #9FB0C6 !important; border-top-color: #1F3A5C !important;}
+        [data-testid="stMetricDelta"] {background: #1B3556 !important; border: 1px solid rgba(197,164,109,0.3);}
+        [data-testid="stMetricDelta"] * {opacity: 1 !important; filter: brightness(1.35);}
+        [data-baseweb="tag"], [data-baseweb="select"] [data-baseweb="tag"], [data-baseweb="select"] span[data-baseweb="tag"] {background: #1B3556 !important; background-color: #1B3556 !important; border-color: #C5A46D !important;}
+        [data-baseweb="select"] [data-baseweb="tag"] *, [data-testid="stMultiSelect"] [data-tag] * {color: #F7F5EF !important; -webkit-text-fill-color: #F7F5EF !important;}
+        [data-testid="stExpander"] details, [data-testid="stExpander"] summary {background: #132A45 !important; border-color: rgba(197,164,109,0.35) !important; color: #E7E3D8 !important;}
+        [data-testid="stExpander"] summary * {color: #E7E3D8 !important;}
+        .stApp a {color: #E2CB9C !important;}
+        [data-testid="stPopover"] button, [data-testid="stPopoverButton"] {background: #132A45 !important; border: 1px solid rgba(197,164,109,0.5) !important;}
+        [data-testid="stPopover"] button *, [data-testid="stPopoverButton"] * {color: #F7F5EF !important;}
+        [data-testid="stPopoverBody"] {background: #10233A !important; color: #E7E3D8 !important;}
         </style>
         """,
         unsafe_allow_html=True,
