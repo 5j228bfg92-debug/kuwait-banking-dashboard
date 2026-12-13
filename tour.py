@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v11"
+VERSION = "tour-v12"
 
 
 def _b64(p):
@@ -516,8 +516,8 @@ async function game(alive) {
       if (tick % 6 === 0) await refreshResults();
       const n = answersCount();
       if (n !== lastN) { lastN = n; quiet = 0; } else if (audio.paused) quiet++;
-      if (n >= 2 && quiet >= 45) break;
-      status(n >= 2 ? `Answers so far: ${n}. I'll explain the results when answers stop coming in, or press 📊 Show the results.`
+      if (n >= 1 && quiet >= 45) break;
+      status(n >= 1 ? `Answers so far: ${n}. I'll explain the results when answers stop coming in, or press 📊 Show the results.`
                     : `Answers so far: ${n}. Waiting for the class to play…`);
       tick++; await sleep(1000);
     }
@@ -546,9 +546,23 @@ async function explainResults(alive) {
   G.mode = "game"; closeAsk();
   status(""); await refreshResults(); await sleep(1500);
   const pos = metricVal("Avg price, positive talk"), neg = metricVal("Avg price, negative talk");
-  if (pos === null || neg === null) { await talk("rfew", "head:Live class results", "", alive); return "few"; }
   const bp = metricVal("Would buy, positive talk"), bn = metricVal("Would buy, negative talk");
-  const gap = Math.round(pos - neg), n = answersCount();
+  const n = answersCount();
+  if (pos === null && neg === null) { await talk("rfew", "head:Live class results", "", alive); return "few"; }
+  if (pos === null || neg === null) {
+    // only one group has answered: explain that group, compare nothing
+    const good = pos !== null, price = Math.round(good ? pos : neg), buy = good ? bp : bn;
+    buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
+    const h0 = heading("Live class results"); if (h0) { h0.scrollIntoView({behavior: "smooth", block: "start"}); await sleep(500); }
+    point(resolve("metrics"));
+    await sayLive(`Here are the results. ${n === 1 ? "One person" : n + " people"} played, and all of them heard ${good ? "good" : "bad"} talk. `
+      + `They would pay ${price} fils on average${buy !== null ? `, and ${Math.round(buy)} percent would buy the shares` : ""}. `
+      + `The offer price is 500 fils, so ${price > 500 ? "they valued the shares above the offer" : price < 500 ? "they valued the shares below the offer" : "they valued the shares at the offer price"}.`, "The live numbers", alive);
+    if (!alive()) return;
+    await sayLive(`Nobody heard ${good ? "bad" : "good"} talk yet, so we cannot compare the two groups this time. With more players, we would see if talk moves the demand curve.`, "What we can say", alive);
+    return "done";
+  }
+  const gap = Math.round(pos - neg);
   const nums = `Good talk: ${Math.round(pos)} fils, bad talk: ${Math.round(neg)} fils (${gap >= 0 ? "+" : ""}${gap} fils). Would buy: ${bp}% vs ${bn}%.`;
   buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
   await talk("r1", "metrics", nums, alive); if (!alive()) return;
