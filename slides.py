@@ -21,7 +21,7 @@ OVERVIEW = [
     ("Title", "Our question: how healthy are Kuwait's banks, and what moves their share prices?"),
     ("How we built this website", "Claude helped write the code, APIs bring live data, GitHub stores the code, and Streamlit runs the site."),
     ("The Economics of Kuwait's Credit Market", "Demand, supply, price, risks and opportunities for bank loans in Kuwait."),
-    ("The market", "9 listed banks, a few big ones lead (an oligopoly), and the Central Bank sets the rules."),
+    ("Our idea and the market", "One live site on Kuwait's banks. 9 listed banks, a few big ones lead (an oligopoly), and the Central Bank sets the rules."),
     ("What is on our dashboard", "Prices and oil, the economy, the news mood, risk, and a class game."),
     ("What is an API?", "A way for one computer to get data from another automatically. Used in banking, stock, maps and payment apps, and in our site."),
     ("Our 4 data sources", "Yahoo Finance, FRED, the World Bank and NewsData.io."),
@@ -29,7 +29,7 @@ OVERVIEW = [
     ("Finding 1: fewer bad loans", "Bad loans are much lower than after 2009, so the banks are safer."),
     ("Finding 2: banks do not simply follow oil", "Oil moved a lot, bank shares much less: local factors matter more."),
     ("Finding 3: the news mood, and your turn", "The mood of the news, plus a QR code to play the Market Buzz game."),
-    ("Who can use this?", "Investors, bank managers, the Central Bank, families and businesses."),
+    ("How the dashboard supports market analysis", "Who decides what with it: Investors, bank managers, the Central Bank, families and businesses."),
     ("Limits", "Recent news only, late yearly data, unofficial share prices."),
     ("How we used AI", "AI helped with the code; the economics and the checking are ours."),
     ("Conclusion", "Banks look healthy, oil is not the main driver, and talk can move prices."),
@@ -229,7 +229,8 @@ def render_slides(ctx):
         _card("The Economics of Kuwait's Credit Market: Demand, Supply and Price", table)
 
     elif k == 2:
-        _card("The market", _bullets([
+        _card("Our idea and the market", _bullets([
+            "<b>Our idea:</b> one live website that shows how healthy Kuwait's banks are and what moves their share prices.",
             "<b>9 banks</b> listed on Boursa Kuwait. NBK and KFH are the biggest.",
             "A few big banks lead: an <b>oligopoly</b>. New banks find it hard to enter.",
             "The <b>Central Bank</b> sets the rules, and oil money flows into the banks as deposits.",
@@ -326,7 +327,7 @@ def render_slides(ctx):
         vol_line = ""
         if not last_vol.empty:
             vol_line = f" Today {html.escape(last_vol.index[0])} is the calmest ({last_vol.iloc[0]:.0f}%)."
-        _card("Who can use this?",
+        _card("How the dashboard supports market analysis",
             "<table class='slide-table'><tr><th>Who</th><th>Decision</th></tr>"
             f"<tr><td>Investor</td><td>Which bank to buy, and how risky it is.{vol_line}</td></tr>"
             "<tr><td>Bank manager or Central Bank</td><td>Are bad loans or rates becoming a problem?</td></tr>"
