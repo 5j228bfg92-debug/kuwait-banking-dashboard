@@ -320,7 +320,7 @@ st.markdown(
     .side-brand {{background: radial-gradient(120% 140% at 0% 0%, #1B3556 0%, #0B192C 70%) !important; border-bottom: 3px solid var(--gold) !important; box-shadow: 0 10px 24px rgba(11,25,44,0.22);}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {{background: linear-gradient(100deg, #0B192C 0%, #1B3556 100%) !important; border-left: 6px solid var(--gold) !important;}}
     [data-testid="stSidebar"] [data-testid="stRadioOption"] {{background: rgba(255,255,255,0.75) !important; backdrop-filter: blur(6px);}}
-    .slide-title-page {{background: url("{SKYLINE_URI}") no-repeat center bottom / 90% auto, radial-gradient(120% 140% at 0% 0%, #1B3556 0%, #0B192C 60%) !important; border-bottom: 4px solid var(--gold) !important;}}
+    .slide-title-page {{padding-bottom: 150px !important; background: url("{SKYLINE_URI}") no-repeat center bottom / 70% auto, radial-gradient(120% 140% at 0% 0%, #1B3556 0%, #0B192C 60%) !important; border-bottom: 4px solid var(--gold) !important;}}
     .slide-card {{border-left: 8px solid var(--gold) !important; box-shadow: 0 10px 26px rgba(11,25,44,0.07);}}
     /* phones and small screens */
     @media (max-width: 768px) {{
