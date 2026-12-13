@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v15"
+VERSION = "tour-v16"
 
 
 def _b64(p):
@@ -84,6 +84,18 @@ css.textContent = `
 #g-stick {position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none;}
 #g-dock {position: fixed; right: 18px; bottom: 18px; z-index: 2147483001; width: 58px; height: 58px; border-radius: 50%; border: 2px solid #C5A46D;
          background: #0B192C; color: #EAD9B5; font-weight: 700; cursor: pointer; display: none; box-shadow: 0 6px 16px rgba(0,0,0,.25); font-size: .8rem;}
+/* phones and small screens: a wide bubble along the bottom, a smaller presenter above it */
+@media (max-width: 700px) {
+  #g-fig {width: 92px; height: 124px; right: 6px; bottom: auto; top: auto; bottom: calc(min(46vh, 330px) + 6px);}
+  #g-bubble, #g-bubble.mini {left: 8px !important; right: 8px !important; top: auto !important; bottom: 8px !important; width: auto; max-width: none; padding: 10px 12px 8px 12px;}
+  #g-bubble::after {display: none;}
+  #g-text {font-size: .95rem; max-height: 22vh;}
+  .g-btns {gap: 5px;}
+  .g-btn {padding: 7px 9px; font-size: .82rem;}
+  #g-ask input {font-size: 16px;}
+  #g-name {font-size: .9rem;}
+  #g-dock {right: 10px; bottom: 10px;}
+}
 `;
 D.head.appendChild(css);
 
@@ -155,7 +167,7 @@ function resolve(t) {
   if (t.startsWith("head:")) { const h = heading(t.slice(5)); return h ? [h] : []; }
   if (t.startsWith("head+:")) { const [h, s] = t.slice(6).split("|"); const a = heading(h); const b = after(h, s); return [a, b].filter(Boolean); }
   if (t.startsWith("after:")) { const [h, s] = t.slice(6).split("|"); const b = after(h, s); return b ? [b] : []; }
-  if (t === "menu" || t === "sideControls") openSidebar();
+  if (t === "menu" || t === "sideControls") openSidebar(); else closeSidebarIfSmall();
   if (t === "menu") return all('[data-testid="stSidebar"] [data-testid="stRadio"]').slice(0, 1);
   if (t === "metrics") return all('[data-testid="stMetric"]');
   if (t === "sideControls") return [...all('[data-testid="stSidebar"] [data-testid="stSelectbox"]').slice(0, 1), ...all('[data-testid="stSidebar"] [data-testid="stMultiSelect"]').slice(0, 1)];
@@ -163,6 +175,15 @@ function resolve(t) {
   if (t === "slideCtrl") { const n = nextBtn(); const row = n && n.closest('[data-testid="stHorizontalBlock"]'); return row ? [row] : []; }
   if (t === "slideBody") return all(".slide-card, .slide-title-page, .slide-table, .note-box, .stPlotlyChart, [data-testid='stImage']", main());
   return [];
+}
+function closeSidebarIfSmall() {
+  // on a phone the open menu covers the page, so close it again after the menu steps
+  if (W.innerWidth > 700) return;
+  const sb = D.querySelector('[data-testid="stSidebar"]');
+  const shown = sb && sb.getAttribute("aria-expanded") !== "false" && sb.getBoundingClientRect().width > 80 && sb.getBoundingClientRect().right > 40;
+  if (!shown) return;
+  const btn = D.querySelector('[data-testid="stSidebarCollapseButton"] button, [data-testid="stSidebarHeader"] button, [data-testid="stSidebar"] button[kind="header"]');
+  if (btn) btn.click();
 }
 function openSidebar() {
   if (D.body.classList.contains("present")) return;

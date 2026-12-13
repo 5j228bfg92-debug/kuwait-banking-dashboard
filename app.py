@@ -339,8 +339,6 @@ st.markdown(
       .slide-list {{font-size: 1.05rem !important;}} .slide-card {{padding: 16px 16px !important;}}
       .slide-title-page .big {{font-size: 1.8rem !important;}}
       .news-table {{font-size: 0.82rem !important;}}
-      #g-bubble {{width: calc(100vw - 150px) !important; right: 120px !important;}}
-      #g-fig {{transform: translateX(0) scale(.7) !important; transform-origin: bottom right;}}
     }}
     @media (prefers-reduced-motion: reduce) {{ .hero, .hero::before, .ticker-track {{animation: none !important;}} }}
     </style>
