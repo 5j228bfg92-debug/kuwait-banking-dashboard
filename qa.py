@@ -53,6 +53,7 @@ def render_qa(box_bg=BOX_BG):
   .chips {{margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;}}
   .chip {{background: transparent; color: #E3BE85; border: 1px solid #8A6A35; border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: .82rem;}}
   .ans {{margin-top: 14px; background: #FFFDF8; color: #1D1D1B; border-left: 5px solid #C5944B; border-radius: 10px; padding: 12px 16px; display: none; line-height: 1.5;}}
+  .status {{margin-top: 8px; color: #F1D29B; font-size: .9rem; min-height: 1em;}}
   .q {{font-weight: 700; margin-bottom: 4px; color: #8A6A35;}}
 </style>
 <div class="wrap">
@@ -63,6 +64,7 @@ def render_qa(box_bg=BOX_BG):
     <input id="q" placeholder="e.g. Where does the data come from?">
     <button class="btn" id="go">Ask</button>
   </div>
+  <div class="status" id="st"></div>
   <div class="chips">{chips}</div>
   <div class="ans" id="ans"><div class="q" id="qq"></div><div id="aa"></div></div>
 </div>
@@ -84,7 +86,9 @@ function best(q) {{
 const player = document.getElementById("player"), orb = document.getElementById("orb");
 player.onplay = () => orb.classList.add("live");
 player.onended = player.onpause = () => orb.classList.remove("live");
+const stat = m => {{ document.getElementById("st").textContent = m; }};
 function answer(q, forced) {{
+  stat("");
   const i = forced !== undefined ? forced : best(q);
   const e = i >= 0 ? QA[i] : FB;
   document.getElementById("qq").textContent = "You asked: " + q;
@@ -97,14 +101,20 @@ document.getElementById("q").addEventListener("keydown", ev => {{ if (ev.key ===
 document.querySelectorAll(".chip").forEach(c => c.onclick = () => answer(c.textContent, +c.dataset.i));
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mic = document.getElementById("mic");
-if (!SR) {{ mic.textContent = "🎙 Use Chrome for voice"; mic.disabled = true; mic.style.opacity = .6; }}
+if (!SR) {{ mic.textContent = "🎙 Voice needs Chrome"; mic.disabled = true; mic.style.opacity = .6; stat("Voice questions work in Google Chrome on a laptop. Here you can type your question and press Ask."); }}
 else {{
   const rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 1;
   let finalText = "";
   rec.onresult = ev => {{ finalText = [...ev.results].map(r => r[0].transcript).join(" "); document.getElementById("q").value = finalText; }};
-  rec.onend = () => {{ mic.textContent = "🎙 Ask out loud"; orb.classList.remove("live"); if (finalText.trim()) answer(finalText.trim()); }};
-  rec.onerror = ev => {{ mic.textContent = ev.error === "not-allowed" ? "🎙 Allow the microphone" : "🎙 Try again"; }};
-  mic.onclick = () => {{ player.pause(); finalText = ""; mic.textContent = "Listening…"; orb.classList.add("live"); try {{ rec.start(); }} catch (e) {{}} }};
+  rec.onend = () => {{ mic.textContent = "🎙 Ask out loud"; orb.classList.remove("live"); if (finalText.trim()) answer(finalText.trim()); else if (!document.getElementById("st").textContent) stat("I did not hear a question. Press the mic and speak, or type it and press Ask."); }};
+  rec.onerror = ev => {{
+    mic.textContent = "🎙 Ask out loud"; orb.classList.remove("live");
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") stat("The microphone is blocked. Click the lock icon next to the website address, allow the Microphone, then reload the page. Or type your question.");
+    else if (ev.error === "network") stat("Voice needs an internet connection to Google. Please type your question and press Ask.");
+    else if (ev.error === "no-speech") stat("I did not hear anything. Press the mic and speak, or type your question.");
+    else stat("Voice did not work (" + ev.error + "). Please type your question and press Ask.");
+  }};
+  mic.onclick = () => {{ player.pause(); finalText = ""; stat("Listening… ask your question in English."); mic.textContent = "Listening…"; orb.classList.add("live"); try {{ rec.start(); }} catch (e) {{}} }};
 }}
 </script>
 """,
