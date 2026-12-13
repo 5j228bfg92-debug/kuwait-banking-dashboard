@@ -22,7 +22,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v17"
+VERSION = "tour-v18"
 
 
 def _b64(p):
@@ -434,7 +434,9 @@ async function askAI(q) {
   const setter = Object.getOwnPropertyDescriptor(W.HTMLInputElement.prototype, "value").set;
   setter.call(box, val); box.dispatchEvent(new Event("input", {bubbles: true}));
   box.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true}));
-  const el = await waitFor(() => { const a = D.getElementById("ai-answer"); return a && a.dataset.q === val ? a : null; }, 45000);
+  const slow = setTimeout(() => status("Still thinking…"), 8000);
+  const el = await waitFor(() => { const a = D.getElementById("ai-answer"); return a && a.dataset.q === val ? a : null; }, 90000);
+  clearTimeout(slow); status("");
   const text = el ? el.textContent.trim() : "Sorry, I could not reach my AI helper just now. Please try again.";
   say(text, "You asked: " + q);
   await speakText(text);
@@ -761,10 +763,15 @@ def _ai_answer_cached(question):
     body = {"systemInstruction": {"parts": [{"text": AI_SYSTEM}]},
             "contents": [{"role": "user", "parts": [{"text": question[:500]}]}],
             "generationConfig": {"maxOutputTokens": 400, "temperature": 0.4}}
+    url = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+    hdr = {"x-goog-api-key": key, "Content-Type": "application/json"}
+    fast = dict(body, generationConfig=dict(body["generationConfig"], thinkingConfig={"thinkingLevel": "low"}))
     for model in _ai_models(key)[:4]:
         try:
-            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                              headers={"x-goog-api-key": key, "Content-Type": "application/json"}, json=body, timeout=25)
+            # quick answers: ask for little thinking; older models reject that setting, so retry without it
+            r = requests.post(url.format(model), headers=hdr, json=fast, timeout=20)
+            if r.status_code == 400:
+                r = requests.post(url.format(model), headers=hdr, json=body, timeout=20)
             if r.status_code != 200:
                 continue
             parts = r.json()["candidates"][0]["content"]["parts"]
@@ -778,8 +785,15 @@ def _ai_answer_cached(question):
 
 
 def _ai_bridge():
-    """Hidden box: the guide types an open question here, Python asks Gemini, and the answer is put on the page for the guide to read."""
     with st.sidebar:
+        _ai_fragment()
+
+
+@st.fragment
+def _ai_fragment():
+    """Hidden box: the guide types an open question here, Python asks Gemini, and the answer is put on the page for the guide to read.
+    It is a fragment, so asking a question re-runs only this little box, not the whole dashboard."""
+    if True:
         st.markdown("<style>div.st-key-ai_q {position: absolute !important; left: -9999px !important; height: 1px; overflow: hidden;}</style>", unsafe_allow_html=True)
         q = st.text_input("ai question", key="ai_q", label_visibility="collapsed")
         if q:
