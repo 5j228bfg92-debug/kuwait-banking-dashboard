@@ -305,4 +305,245 @@ QA = [
      "Demand for loans comes from households, businesses and government projects, and rises when oil money and activity are strong. "
      "Supply depends on deposits, capital, liquidity and Central Bank rules. The price of credit follows interest rates, especially US rates. "
      "The main risks are oil swings, rate changes, loan quality and regional events; the opportunities are diversification, digital banking and growing financing needs."),
+
+    # ---------- more: economics behind the project ----------
+    (["elasticity", "elastic", "inelastic", "sensitive to price"],
+     "What is price elasticity of demand?",
+     "Elasticity measures how much the quantity people want changes when the price changes. If a small price rise makes demand fall a lot, demand is elastic. "
+     "In our game, the demand curves show how many players would still buy at each price."),
+    (["demand curve", "slope", "downward", "law of demand"],
+     "Why does a demand curve slope down?",
+     "At a lower price more people think the product is worth it, so more of them buy. "
+     "That is the law of demand. In our game, fewer players would buy the shares as the price goes up."),
+    (["willingness to pay", "willing to pay", "reservation price", "maximum price"],
+     "What is willingness to pay?",
+     "It is the highest price a person would pay for something. Our game asks each player for exactly that, "
+     "so we can draw the class's demand curve for the bank's new shares."),
+    (["consumer surplus", "surplus"],
+     "What is consumer surplus?",
+     "Consumer surplus is the gap between what a buyer would be willing to pay and what they actually pay. "
+     "In our game, a player who would pay six hundred fils for a five hundred fils share gets a surplus of one hundred fils."),
+    (["asymmetric information", "asymmetric", "asymmetry", "adverse selection", "lemons", "hidden information"],
+     "What is asymmetric information?",
+     "It means one side knows more than the other. Banks know more about their loans than investors do, "
+     "and borrowers know more about their own risk than the bank. That is why signals, news and rumours matter so much in banking."),
+    (["moral hazard", "too big to fail", "bailout", "bail out"],
+     "What is moral hazard in banking?",
+     "Moral hazard is when someone takes more risk because someone else will carry part of the cost. "
+     "If banks expect the government to rescue them, they may lend too riskily. Strong capital rules and supervision by the Central Bank help limit this."),
+    (["signal", "signalling", "signaling", "screening"],
+     "What is signalling?",
+     "Signalling is when the side with more information sends a credible message to the other side. "
+     "A bank with strong profits and capital signals that it is safe. Rumours in our game act like a weak, noisy signal."),
+    (["game theory", "nash equilibrium", "nash", "prisoner", "strategic", "interdependence", "rival"],
+     "How does game theory fit banking?",
+     "In an oligopoly, each bank's best choice depends on what its rivals do, for example on loan or deposit rates. "
+     "Game theory studies these strategic choices. With a few big banks, Kuwait's market is a good example."),
+    (["collusion", "cartel", "price war", "compete on price", "competition between banks"],
+     "Do Kuwait's banks compete on price?",
+     "In an oligopoly, firms often avoid price wars because rivals would simply match a cut. "
+     "So banks compete more on service, branches, digital apps and Islamic products. We do not have data on any agreements between banks, and the Central Bank also limits some rates."),
+    (["economies of scale", "scale", "bigger bank", "size advantage"],
+     "What are economies of scale in banking?",
+     "Bigger banks can spread fixed costs, like technology, branches and compliance, over more customers, so each unit costs less. "
+     "This is one reason the largest banks lead the market and why entry is hard."),
+    (["opportunity cost"],
+     "What is opportunity cost?",
+     "Opportunity cost is the value of the next best option you give up. For a bank, money held as cash could have been lent out at interest. "
+     "For an investor, money in bank shares could have been in other assets."),
+    (["marginal", "margin cost", "marginal cost", "marginal benefit", "mr mc", "mr equals mc"],
+     "What is marginal analysis?",
+     "Marginal analysis compares the extra benefit of one more unit with its extra cost. A firm should expand while the marginal benefit is above the marginal cost. "
+     "A bank, for example, keeps lending while the extra interest earned covers the extra cost and risk."),
+    (["sunk cost"],
+     "What is a sunk cost?",
+     "A sunk cost has already been paid and cannot be recovered, so it should not affect future decisions. "
+     "Good managers look only at future costs and benefits."),
+    (["net interest", "nim", "how do banks make money", "bank profit", "earn money", "profit come"],
+     "How do banks make money?",
+     "Mostly from the gap between the interest they earn on loans and the interest they pay on deposits, plus fees. "
+     "That is why our dashboard shows the lending rate and the interest rate spread."),
+    (["if interest rates", "interest rates rise", "interest rates fall", "rates go up", "rates go down", "rate cut", "rates fall", "lower rates", "rate rise", "rates rise", "higher rates", "interest rate change"],
+     "How do interest rate changes affect banks?",
+     "Higher rates usually raise the price of credit, which can lift bank margins but slow loan demand and raise the risk of bad loans. "
+     "Lower rates make borrowing cheaper and can boost lending, but may squeeze margins. Our dashboard compares Kuwait's lending rate with the US rate."),
+    (["dutch disease", "resource curse", "oil dependence", "depend on oil", "diversif", "vision 2035", "new kuwait"],
+     "Why does oil dependence matter for Kuwait?",
+     "Oil brings most of the government's income, so oil prices shape spending, deposits and projects. "
+     "Economists warn that heavy reliance on one resource makes an economy vulnerable, which is why Kuwait aims to diversify. For banks, diversification means new lending opportunities."),
+    (["share issue", "new shares", "rights issue", "ipo", "raise capital", "issue shares"],
+     "What is a share issue?",
+     "A company sells new shares to raise money. In our game, the fictional bank sells new shares at five hundred fils, "
+     "and we see whether good or bad talk changes how much people would pay."),
+    (["boursa", "stock exchange", "stock market", "kuwait exchange"],
+     "What is Boursa Kuwait?",
+     "Boursa Kuwait is the country's stock exchange, where the shares of listed companies, including the banks on our dashboard, are traded. "
+     "Banks are the biggest sector on it."),
+    (["market cap", "capitalisation", "capitalization", "biggest bank", "largest bank"],
+     "Which banks are the biggest?",
+     "National Bank of Kuwait and Kuwait Finance House are the two largest banks. "
+     "Our dashboard does not show market value; it focuses on share price movements, risk and the economy."),
+    (["investor use", "how would an investor", "investor"],
+     "How would an investor use the dashboard?",
+     "An investor can compare how each bank's shares moved, see which one is the calmest or the riskiest, check the news mood, and watch rates and oil. "
+     "It supports a decision, but it is not investment advice."),
+    (["manager use", "bank manager", "how would a manager", "decision maker", "managers"],
+     "How would a bank manager use it?",
+     "A manager can watch bad loans, capital, the lending rate and the spread, and track the news mood about the sector. "
+     "A sudden drop in mood or a rise in bad loans is an early warning."),
+    (["risk", "risks", "threat", "danger", "what could go wrong"],
+     "What are the main risks for Kuwait's banks?",
+     "The main risks are swings in oil prices, changes in interest rates, a rise in bad loans, and regional events. "
+     "Our dashboard tracks the first three with live data and follows the news mood for the fourth."),
+    (["opportunit", "growth", "future of banking", "fintech", "digital"],
+     "What opportunities do banks have?",
+     "Growing financing needs from big projects, economic diversification, digital banking and Islamic finance. "
+     "These can bring new lending and fee income."),
+    (["missing data", "missing", "gap in data", "data quality", "clean", "cleaning"],
+     "How do you handle missing data?",
+     "If a source does not answer, the site keeps the last saved data and tells you. Missing values are skipped, not invented. "
+     "For example, one World Bank series is shown only up to 2019 because the later data changed method."),
+    (["regression", "statistic", "significan", "model", "econometric"],
+     "Did you run a regression?",
+     "No. We kept it simple with correlations and charts, which suit a live dashboard. "
+     "A regression with more controls would be a good next step to test causes more carefully."),
+    (["sample size", "small sample", "how many players", "enough players", "reliable game"],
+     "Is the game sample big enough?",
+     "No, a class is a small sample, so results can surprise us and are not proof. "
+     "The game is a demonstration of the idea that talk can shift demand, not a scientific study."),
+    (["privacy", "personal data", "store names", "data safe", "first name"],
+     "What happens to the game answers?",
+     "Players give only a first name, a price, a yes or no, and a short comment. The answers are kept only for the class game, "
+     "and the host can clear them with one button."),
+    (["ticker", "moving bar", "scrolling"],
+     "What is the moving bar at the top?",
+     "It is a live ticker. It shows the latest bank share prices with the date, the Brent oil price, and the latest economic indicators with their reporting year."),
+    (["dark mode", "light mode", "colour", "color", "theme", "navy"],
+     "Can I change the look?",
+     "Yes. The Dark mode switch in the sidebar changes between the navy look and the light look. The data does not change."),
+    (["who did", "who made", "team", "sara", "dana", "authors", "group members"],
+     "Who made this project?",
+     "Sara Alkanderi and Dana Almusallam made it for MBA 551, Managerial Economics, with help from Claude for the code."),
+    (["chatgpt", "why not ai sentiment", "why vader", "large language model", "llm"],
+     "Why VADER and not a big AI model?",
+     "VADER is free, fast, transparent and runs inside the website, so anyone can check how a score was made. "
+     "A large AI model could understand context better, but it costs money and is harder to explain."),
+    (["brent", "what is brent", "oil benchmark", "why brent"],
+     "Why use the Brent oil price?",
+     "Brent is the main world benchmark for oil prices, and Kuwait's crude is priced close to it. "
+     "So Brent is a good daily signal for Kuwait's oil income."),
+
+    # ---------- general economics ----------
+    (["supply and demand", "what is supply", "law of supply", "equilibrium", "market price", "shortage", "excess demand", "excess supply"],
+     "What is market equilibrium?",
+     "Equilibrium is the price where the quantity buyers want equals the quantity sellers offer. "
+     "If the price is too high there is a surplus, and if it is too low there is a shortage, so the price moves toward equilibrium."),
+    (["what is gdp", "gdp mean", "gross domestic", "output", "size of economy"],
+     "What is GDP?",
+     "Gross domestic product is the total value of all final goods and services produced in a country in a year. "
+     "Its growth rate tells us if the economy is expanding or shrinking."),
+    (["what is inflation", "inflation mean", "prices rise", "cpi", "cost of living"],
+     "What is inflation?",
+     "Inflation is the general rise in prices over time, so each dinar buys less. "
+     "Central banks often raise interest rates to slow it down."),
+    (["recession", "downturn", "business cycle", "boom", "slowdown"],
+     "What is a recession?",
+     "A recession is a significant fall in economic activity, often defined as two quarters in a row of falling GDP. "
+     "Banks feel it through weaker loan demand and more bad loans."),
+    (["unemployment", "jobs", "labour market", "labor market"],
+     "What is unemployment?",
+     "Unemployment is the share of people who want a job and are looking for one but do not have one. "
+     "High unemployment usually means lower spending and more loan defaults."),
+    (["monetary policy", "central bank tool", "money supply", "quantitative"],
+     "What is monetary policy?",
+     "Monetary policy is how a central bank manages interest rates and the money supply to keep prices stable and support the economy. "
+     "In Kuwait, the Central Bank also keeps the dinar stable against its currency basket."),
+    (["fiscal policy", "government spending", "budget", "tax", "deficit"],
+     "What is fiscal policy?",
+     "Fiscal policy is the government's use of spending and taxes to influence the economy. "
+     "In Kuwait, government spending is funded mostly by oil, so oil prices shape fiscal policy."),
+    (["monopoly", "monopolist", "market power", "single seller"],
+     "What is a monopoly?",
+     "A monopoly is a market with one seller and no close substitutes. The firm can set a price above marginal cost, "
+     "so it produces less and charges more than in a competitive market."),
+    (["perfect competition", "competitive market", "price taker", "many firms"],
+     "What is perfect competition?",
+     "Many small firms sell the same product, entry is free, and no firm can affect the price. "
+     "In the long run, profits are pushed down to normal levels."),
+    (["oligopoly", "few firms", "kinked"],
+     "What is an oligopoly?",
+     "An oligopoly is a market led by a few large firms that watch each other's moves. "
+     "Kuwait's banking sector is one: a few big banks lead and new entry is hard."),
+    (["monopolistic competition", "differentiat", "brand"],
+     "What is monopolistic competition?",
+     "Many firms sell similar but differentiated products, like restaurants or clothing brands. "
+     "Each has a little market power from its brand, but entry keeps long-run profits low."),
+    (["barrier", "entry", "enter the market", "licen"],
+     "What are barriers to entry?",
+     "Barriers to entry are things that make it hard for new firms to join a market, such as licences, large capital needs, economies of scale and strong brands. "
+     "In banking, licences and capital rules are big barriers."),
+    (["price discrimination", "different prices", "student discount"],
+     "What is price discrimination?",
+     "It is charging different customers different prices for the same product, based on their willingness to pay. "
+     "Examples are student discounts and airline fares."),
+    (["externalit", "pollution", "spillover", "systemic"],
+     "What is an externality?",
+     "An externality is a cost or benefit that falls on people outside a transaction, like pollution. "
+     "In banking, one bank's failure can hurt the whole system, which is why banks are regulated."),
+    (["public good", "free rider", "non excludable"],
+     "What is a public good?",
+     "A public good is one that people cannot easily be excluded from and that one person's use does not reduce, like street lighting. "
+     "Markets tend to under-supply them because of free riders."),
+    (["comparative advantage", "trade", "absolute advantage", "specialis", "specializ"],
+     "What is comparative advantage?",
+     "A country or person should specialise in what they produce at the lowest opportunity cost, then trade. "
+     "Both sides can gain, even if one is better at everything."),
+    (["exchange rate", "currency value", "appreciat", "depreciat", "devalu"],
+     "What is an exchange rate?",
+     "It is the price of one currency in terms of another. A stronger currency makes imports cheaper and exports dearer. "
+     "The Kuwaiti dinar is managed against a basket of currencies."),
+    (["bond", "yield", "fixed income"],
+     "What is a bond?",
+     "A bond is a loan to a government or company that pays interest. When interest rates rise, existing bond prices fall, and the other way round."),
+    (["stock", "share", "equity", "what is a share"],
+     "What is a share?",
+     "A share is a small piece of ownership in a company. Its price moves with expectations about the company's future profits, and with news and mood."),
+    (["efficient market", "emh", "random walk", "beat the market"],
+     "What is the efficient market idea?",
+     "It says share prices quickly reflect all available information, so it is hard to beat the market consistently. "
+     "Our news mood section asks how fast news shows up in bank prices."),
+    (["behavioural", "behavioral", "irrational", "bias", "psychology", "herd"],
+     "What is behavioural economics?",
+     "Behavioural economics studies how real people make decisions with biases, like following the crowd or overreacting to news. "
+     "Our game tests one such effect: whether talk changes what people would pay."),
+    (["utility", "satisfaction", "diminishing"],
+     "What is utility?",
+     "Utility is the satisfaction a person gets from consuming something. Marginal utility usually falls as you consume more, "
+     "which helps explain why demand curves slope down."),
+    (["production", "cost curve", "fixed cost", "variable cost", "average cost"],
+     "What are fixed and variable costs?",
+     "Fixed costs do not change with output, like rent or software. Variable costs rise with output, like materials. "
+     "Average cost is total cost divided by output."),
+    (["profit maxim", "maximise profit", "maximize profit", "best price", "pricing decision"],
+     "How does a firm maximise profit?",
+     "A firm maximises profit by producing where marginal revenue equals marginal cost, then charging the price that customers will pay for that quantity."),
+    (["break even", "breakeven", "break-even"],
+     "What is the break-even point?",
+     "It is the output where total revenue equals total cost, so profit is zero. Above it, the firm makes a profit."),
+    (["time value", "present value", "discount", "npv", "net present"],
+     "What is present value?",
+     "Money today is worth more than the same money in the future, because it can earn interest. "
+     "Present value converts future cash into today's terms, and net present value helps managers judge investments."),
+    (["risk and return", "diversification", "portfolio", "spread risk"],
+     "What is the link between risk and return?",
+     "Investors usually expect higher returns for taking more risk. Diversifying across different assets lowers risk without giving up as much return. "
+     "Our volatility section shows which bank's shares are the most and least risky."),
+    (["what is economics", "economics mean", "define economics", "scarcity"],
+     "What is economics?",
+     "Economics studies how people, firms and governments make choices with scarce resources. "
+     "Managerial economics applies these tools to business decisions, like pricing, costs and competition."),
+    (["micro", "macro", "microeconomics", "macroeconomics"],
+     "What is the difference between micro and macro?",
+     "Microeconomics looks at individual markets, firms and consumers. Macroeconomics looks at the whole economy: GDP, inflation, unemployment and interest rates. "
+     "Our dashboard uses both: market structure and demand, plus the economy around the banks."),
 ]
