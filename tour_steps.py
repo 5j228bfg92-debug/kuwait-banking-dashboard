@@ -84,7 +84,7 @@ PRESENT = [
         "Above zero point zero five is positive, below minus zero point zero five is negative."),
     (9, "Finding one: bad loans have dropped a lot, so Kuwait's banks are safer than before."),
     (10, "Finding two: oil moved a lot, but bank shares moved much less. Local factors matter more."),
-    (11, "Finding three: the news mood. Talk can move prices. Now scan the code and play Market Buzz!"),
+    (11, "Finding three: the news mood. Talk can move prices, and you will test that yourselves in our game at the end."),
     (12, "How does this help market analysis? Investors can pick a bank, managers and the Central Bank can watch the risks, "
          "and families can decide when to borrow."),
     (13, "Our limits: only recent news, yearly World Bank data, and free prices that are not official."),
@@ -96,4 +96,19 @@ QUESTION_LINES = [
     ("q2", "Does anyone have a question?"),
     ("q3", "Any questions before we move on?"),
     ("qend", "Now, does anyone have a question? Press Ask me, or ask me out loud."),
+]
+
+# After the slides: the class game, then the live results.
+GAME_LINES = [
+    ("g1", "Now it's your turn! Open your phone camera and scan this code to play Market Buzz."),
+    ("g2", "You will get one piece of market talk about Gulf Horizon Bank, a made-up bank selling new shares at five hundred fils. "
+           "Half of you hear good talk, and half hear bad talk. Then say what price you would pay, and if you would buy."),
+    ("g3", "Take a minute to answer. When everyone is done, press Show the results."),
+    ("rfew", "We need at least one answer from each group. Let's wait a little longer."),
+    ("r1", "Here are the results. The left chart shows the average price each group would pay, and the right chart shows how many would buy."),
+    ("rpos", "Players who heard good talk would pay more than players who heard bad talk."),
+    ("rneg", "Interesting! This time the players who heard bad talk would pay more. With a small class, results can surprise us."),
+    ("rsame", "Both groups would pay about the same, so this time the talk did not change much."),
+    ("rcurve", "These are the class's demand curves. When good talk pushes the curve to the right, people pay more for the same shares."),
+    ("rmean", "So talk can move demand, even when the bank and the offer are exactly the same. That is why our dashboard tracks the news mood."),
 ]

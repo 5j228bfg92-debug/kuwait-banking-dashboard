@@ -14,10 +14,10 @@ import streamlit.components.v1 as components
 
 from qa import FALLBACK, audio_path
 from qa_data import QA
-from tour_steps import PRESENT, QUESTION_LINES, STEPS
+from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v3"
+VERSION = "tour-v5"
 
 
 def _b64(p):
@@ -28,7 +28,7 @@ def _data():
     steps = [{"id": i, "act": a, "target": t, "text": w, "audio": _b64(TOUR_DIR / f"{i}.mp3")} for i, a, t, w in STEPS]
     qa = [{"k": k, "t": t, "a": a, "s": _b64(audio_path(n))} for n, (k, t, a) in enumerate(QA)]
     present = [{"n": n, "text": t, "audio": _b64(TOUR_DIR / f"p{n:02d}.mp3")} for n, t in PRESENT]
-    qlines = {i: {"text": t, "audio": _b64(TOUR_DIR / f"{i}.mp3")} for i, t in QUESTION_LINES}
+    qlines = {i: {"text": t, "audio": _b64(TOUR_DIR / f"{i}.mp3")} for i, t in QUESTION_LINES + GAME_LINES}
     return {"steps": steps, "qa": qa, "present": present, "qlines": qlines, "fb": {"a": FALLBACK, "s": _b64(audio_path(-1))}}
 
 
@@ -58,7 +58,13 @@ css.textContent = `
 #g-bubble.show {opacity: 1; transform: translateY(0);}
 #g-bubble.mini {bottom: 14px; right: 130px; width: 300px;}
 #g-bubble::after {content: ""; position: absolute; right: -11px; bottom: 34px; border: 10px solid transparent; border-left-color: #C5944B; border-right: 0;}
-#g-name {font-family: "Playfair Display", Georgia, serif; font-weight: 700; color: #8A6A35; font-size: .95rem; display: flex; justify-content: space-between; align-items: center;}
+#g-drag {height: 16px; margin: -8px -10px 4px -10px; cursor: move; display: flex; justify-content: center; align-items: center; touch-action: none;}
+#g-drag span {width: 54px; height: 5px; border-radius: 5px; background: #C9B48F;}
+#g-drag:hover span {background: #C5944B;}
+#g-min {position: absolute; top: 4px; right: 8px; width: 26px; height: 22px; border: 1px solid #D8C7A6; background: #FFFDF8; border-radius: 6px; cursor: pointer; font-weight: 700; color: #8A6A35; line-height: 1;}
+#g-min:hover {background: #F3E7D3;}
+#g-bubble.hidden {display: none !important;}
+#g-name {padding-right: 30px; font-family: "Playfair Display", Georgia, serif; font-weight: 700; color: #8A6A35; font-size: .95rem; display: flex; justify-content: space-between; align-items: center;}
 #g-step {font-family: "Source Sans Pro", Arial, sans-serif; font-weight: 600; color: #8A8A85; font-size: .75rem;}
 #g-text {font-family: Lora, Georgia, serif; font-size: 1rem; line-height: 1.45; margin: 6px 0 8px 0; max-height: 40vh; overflow: auto;}
 #g-bar {height: 4px; background: #EFE6D6; border-radius: 4px; overflow: hidden; margin-bottom: 8px;}
@@ -111,6 +117,8 @@ root.innerHTML = `
 <div id="g-ring"></div>
 <div id="g-fig" title="AI guide">${FIG}</div>
 <div id="g-bubble">
+  <div id="g-drag" title="Drag to move"><span></span></div>
+  <button id="g-min" title="Hide this box (click the guide to open it again)">–</button>
   <div id="g-name"><span>AI Guide</span><span id="g-step"></span></div>
   <div id="g-text"></div>
   <div id="g-bar"><div></div></div>
@@ -164,6 +172,7 @@ function resolve(t) {
   if (t.startsWith("head:")) { const h = heading(t.slice(5)); return h ? [h] : []; }
   if (t.startsWith("head+:")) { const [h, s] = t.slice(6).split("|"); const a = heading(h); const b = after(h, s); return [a, b].filter(Boolean); }
   if (t.startsWith("after:")) { const [h, s] = t.slice(6).split("|"); const b = after(h, s); return b ? [b] : []; }
+  if (t === "menu" || t === "sideControls") openSidebar();
   if (t === "menu") return all('[data-testid="stSidebar"] [data-testid="stRadio"]').slice(0, 1);
   if (t === "metrics") return all('[data-testid="stMetric"]');
   if (t === "sideControls") return [...all('[data-testid="stSidebar"] [data-testid="stSelectbox"]').slice(0, 1), ...all('[data-testid="stSidebar"] [data-testid="stMultiSelect"]').slice(0, 1)];
@@ -171,6 +180,14 @@ function resolve(t) {
   if (t === "slideCtrl") { const n = nextBtn(); const row = n && n.closest('[data-testid="stHorizontalBlock"]'); return row ? [row] : []; }
   if (t === "slideBody") return all(".slide-card, .slide-title-page, .slide-table, .note-box, .stPlotlyChart, [data-testid='stImage']", main());
   return [];
+}
+function openSidebar() {
+  if (D.body.classList.contains("present")) return;
+  const sb = D.querySelector('[data-testid="stSidebar"]');
+  const shown = sb && sb.getAttribute("aria-expanded") !== "false" && sb.getBoundingClientRect().width > 80 && sb.getBoundingClientRect().right > 40;
+  if (shown) return;
+  const btn = D.querySelector('[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] button, [data-testid="stSidebarCollapseButton"] button');
+  if (btn) btn.click();
 }
 function union(els) {
   if (!els.length) return null;
@@ -330,7 +347,27 @@ function stop() {
 function enter() { fig.style.display = ""; bubble.style.display = ""; $("g-dock").style.display = "none"; fig.classList.add("in"); fig.classList.remove("mini"); bubble.classList.remove("mini"); }
 function hide() { if (G.running) stop(); fig.classList.remove("in"); bubble.classList.remove("show"); point(null); setTimeout(() => { fig.style.display = "none"; bubble.style.display = "none"; $("g-dock").style.display = "block"; }, 600); }
 $("g-dock").onclick = () => { enter(); say("Hi again! Shall I show you around, or do you have a question?", ""); idleButtons(); };
-fig.onclick = () => { if (G.running) togglePause(); };
+fig.onclick = () => { if (bubble.classList.contains("hidden")) { bubble.classList.remove("hidden"); return; } if (G.running) togglePause(); };
+$("g-min").onclick = () => bubble.classList.add("hidden");
+// drag the box (the guide moves with it)
+(function () {
+  let sx = 0, sy = 0, br = 0, bb = 0, fr = 0, fb = 0, on = false;
+  const px = v => parseFloat(v) || 0;
+  $("g-drag").addEventListener("pointerdown", ev => {
+    on = true; sx = ev.clientX; sy = ev.clientY;
+    const bs = getComputedStyle(bubble), fs = getComputedStyle(fig);
+    br = px(bs.right); bb = px(bs.bottom); fr = px(fs.right); fb = px(fs.bottom);
+    bubble.style.transition = "none"; $("g-drag").setPointerCapture(ev.pointerId); ev.preventDefault();
+  });
+  $("g-drag").addEventListener("pointermove", ev => {
+    if (!on) return;
+    const dx = ev.clientX - sx, dy = ev.clientY - sy;
+    const nr = Math.min(Math.max(br - dx, 0), W.innerWidth - 120), nb = Math.min(Math.max(bb - dy, 0), W.innerHeight - 60);
+    bubble.style.right = nr + "px"; bubble.style.bottom = nb + "px";
+    fig.style.right = (fr + (nr - br)) + "px"; fig.style.bottom = Math.max(0, fb + (nb - bb)) + "px";
+  });
+  $("g-drag").addEventListener("pointerup", () => { on = false; bubble.style.transition = ""; });
+})();
 
 // ---------- questions ----------
 const norm = s => (" " + s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ") + " ");
@@ -393,7 +430,8 @@ async function present(from) {
     if (G.advance) continue;
     // ask the room for questions
     const last = k === list.length - 1;
-    const q = last ? DATA.qlines.qend : DATA.qlines[["q1", "q2", "q3"][k % 3]];
+    if (last) break;
+    const q = DATA.qlines[["q1", "q2", "q3"][k % 3]];
     $("g-text").textContent = p.text + "  " + q.text;
     G.waitingQ = true;
     await play(q.audio); if (!alive()) return;
@@ -410,11 +448,73 @@ async function present(from) {
     status("");
   }
   if (!alive()) return;
+  await game(alive); if (!alive()) return;
+  // final questions
+  G.waitingQ = true; point(null);
+  say(DATA.qlines.qend.text, ""); bar(1);
+  buttons([["💬 Ask me", openAsk, true], ["✕ Stop", stop]]);
+  await play(DATA.qlines.qend.audio); if (!alive()) return;
   G.running = false; G.waitingQ = false; G.mode = ""; point(null);
   buttons([["💬 Ask me", openAsk, true], ["🎤 Present again", () => present(1)], ["▶ Website tour", () => start(0)], ["Hide", hide]]);
 }
 
-G.start = start; G.ask = openAsk; G.present = present;
+// ---------- the class game and its live results ----------
+const gl = id => DATA.qlines[id];
+async function talk(id, target, extra, alive) {
+  const l = gl(id); say((extra ? extra + "  " : "") + l.text, "Market Buzz game");
+  if (target) { const els = await waitFor(() => resolve(target), 8000); if (els && els.length) { els[0].scrollIntoView({behavior: "smooth", block: "center"}); await sleep(700); point(els); } }
+  if (!alive()) return;
+  const r = await play(l.audio);
+  if (r === "blocked") { G.paused = true; status("Press ▶ Resume so I can talk."); await waitWhilePaused(); status(""); if (alive()) await play(l.audio); }
+  await waitWhilePaused();
+}
+function answersCount() { const h = heading("Live class results"); const m = h && h.innerText.match(/\((\d+) answers?\)/); return m ? +m[1] : 0; }
+function metricVal(label) {
+  const m = [...D.querySelectorAll('[data-testid="stMetric"]')].find(e => e.innerText.includes(label));
+  if (!m) return null; const v = m.querySelector('[data-testid="stMetricValue"]'); const t = (v ? v.innerText : m.innerText).replace(/,/g, "");
+  const n = t.match(/-?\d+(\.\d+)?/); return n ? +n[0] : null;
+}
+async function refreshResults() { const b = [...D.querySelectorAll("button")].find(x => x.innerText.includes("Update results")); if (b) { b.click(); await sleep(2500); } }
+async function game(alive) {
+  G.mode = "game"; G.hold = false;
+  await nav("Market Buzz game"); if (!alive()) return;
+  buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
+  await talk("g1", "head+:Market Buzz|[data-testid=stImage]", "", alive); if (!alive()) return;
+  await talk("g2", "after:Market Buzz|.note-box", "", alive); if (!alive()) return;
+  await talk("g3", "head:Live class results", "", alive); if (!alive()) return;
+  while (alive()) {
+    // wait for answers; the host presses "Show the results"
+    G.showResults = false;
+    buttons([["📊 Show the results", () => { G.showResults = true; }, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
+    let tick = 0;
+    while (alive() && !G.showResults) {
+      if (tick % 8 === 0) await refreshResults();
+      status(`Answers so far: ${answersCount()}. Press 📊 Show the results when everyone is done.`);
+      tick++; await sleep(1000);
+    }
+    if (!alive()) return;
+    status(""); await refreshResults(); await sleep(1500);
+    const pos = metricVal("Avg price, positive talk"), neg = metricVal("Avg price, negative talk");
+    if (pos === null || neg === null) { await talk("rfew", "head:Live class results", "", alive); continue; }
+    const bp = metricVal("Would buy, positive talk"), bn = metricVal("Would buy, negative talk");
+    const gap = Math.round(pos - neg);
+    const nums = `Good talk: ${Math.round(pos)} fils, bad talk: ${Math.round(neg)} fils (${gap >= 0 ? "+" : ""}${gap} fils). Would buy: ${bp}% vs ${bn}%.`;
+    buttons([[G.paused ? "▶ Resume" : "⏸ Pause", togglePause, true], ["💬 Ask me", openAsk], ["✕ Stop", stop]]);
+    await talk("r1", "metrics", nums, alive); if (!alive()) return;
+    await talk(Math.abs(gap) < 15 ? "rsame" : gap > 0 ? "rpos" : "rneg", "after:Live class results|.stPlotlyChart", nums, alive); if (!alive()) return;
+    const charts = all(".stPlotlyChart", main()); const h = heading("Live class results"); const top = h ? h.getBoundingClientRect().top : 0;
+    const after3 = charts.filter(c => c.getBoundingClientRect().top > top)[2];
+    if (after3) { after3.scrollIntoView({behavior: "smooth", block: "center"}); await sleep(600); }
+    G.tmpTarget = after3;
+    await talk("rcurve", null, nums, alive); if (after3) point([after3]);
+    if (!alive()) return;
+    await talk("rmean", "after:Live class results|.note-box", nums, alive);
+    return;
+  }
+}
+
+G.start = start; G.ask = openAsk; G.present = present; G.game = () => { const tok = G.token = (G.token || 0) + 1; setupAnalyser(); enter(); G.running = true; G.stopped = false; G.paused = false;
+  game(() => !G.stopped && tok === G.token).then(() => { if (tok === G.token) { G.running = false; buttons([["💬 Ask me", openAsk, true], ["Hide", hide]]); } }); };
 G.destroy = () => { cancelAnimationFrame(G.raf); audio.pause(); root.remove(); css.remove(); };
 let seen = false; try { seen = sessionStorage.getItem("guideSeen") === "1"; } catch (e) {}
 setTimeout(() => {
