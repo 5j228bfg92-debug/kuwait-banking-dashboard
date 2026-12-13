@@ -22,7 +22,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v20"
+VERSION = "tour-v21"
 
 
 def _b64(p):
@@ -159,8 +159,22 @@ function play(src) {
     audio.src = src;
     audio.preservesPitch = true; audio.playbackRate = SPEED;  // talks faster, same voice
     if (ctx && ctx.state === "suspended") ctx.resume();
-    audio.play().then(() => {}).catch(() => resolve("blocked"));
+    audio.play().then(() => {}).catch(() => waitForTap(resolve));
   });
+}
+
+// iPhones can still block a clip. Then ask for one tap and start the same clip inside that tap,
+// so the guide carries on by itself instead of sitting paused.
+function waitForTap(resolve) {
+  G.unlocked = false;
+  status("👆 Tap anywhere on the page so I can keep talking.");
+  const go = () => {
+    ["touchend", "pointerup", "click"].forEach(t => D.removeEventListener(t, go, true));
+    status(""); G.unlocked = true;
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    audio.play().catch(() => resolve("blocked"));
+  };
+  ["touchend", "pointerup", "click"].forEach(t => D.addEventListener(t, go, true));
 }
 
 // ---------- finding things on the page ----------
