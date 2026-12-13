@@ -18,7 +18,7 @@ from guide_figures import CHOSEN, FIGURES
 from tour_steps import GAME_LINES, PRESENT, QUESTION_LINES, STEPS
 
 TOUR_DIR = Path(__file__).parent / "media" / "tour"
-VERSION = "tour-v10"
+VERSION = "tour-v11"
 
 
 def _b64(p):
@@ -540,7 +540,7 @@ function speakText(text) {
     setTimeout(() => { if (G.tts) { S.cancel(); done(); } }, 25000);
   });
 }
-async function sayLive(text, step, alive) { if (!alive()) return; say(text, step); await speakText(text); }
+async function sayLive(text, step, alive) { if (!alive()) return; say(text, step); await Promise.all([speakText(text), sleep(Math.min(16000, text.length * 45))]); }
 
 async function explainResults(alive) {
   G.mode = "game"; closeAsk();
