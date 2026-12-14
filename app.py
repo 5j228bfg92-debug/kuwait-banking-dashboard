@@ -395,6 +395,20 @@ if DARK:
         .stApp span.pill-neutral {background: #5B6B7D !important;}
         .news-table tr:hover td, .slide-table tr:hover td {background: #1B3556 !important;}
         .news-table td:nth-child(1), .news-table td:nth-child(3) {color: #B9C4D2 !important;}
+        /* newer Streamlit: dropdowns and inputs no longer use data-baseweb, so colour them by test id */
+        [data-testid="stSelectbox"] [role="group"], [data-testid="stMultiSelect"] [role="group"], [data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"], [data-testid="stDateInput"] [role="group"] {background: #10233A !important; background-color: #10233A !important; border: 1px solid rgba(197,164,109,0.45) !important; border-radius: 10px !important;}
+        [data-testid="stSelectbox"] [role="group"]:hover, [data-testid="stMultiSelect"] [role="group"]:hover {border-color: #C5A46D !important;}
+        [data-testid="stSelectbox"] input, [data-testid="stMultiSelect"] input, [data-testid="stTextInputRootElement"] input {background: transparent !important; color: #E7E3D8 !important; -webkit-text-fill-color: #E7E3D8 !important;}
+        [data-testid="stSelectbox"] [role="group"] * {color: #E7E3D8 !important;}
+        [data-testid="stSelectbox"] [role="group"] > button, [data-testid="stSelectbox"] [role="group"] > button * {color: #E2CB9C !important;}
+        [data-testid="stMultiSelect"] [role="group"] > button, [data-testid="stMultiSelect"] [role="group"] > button * {color: #E2CB9C !important;}
+        [data-testid="stMultiSelect"] [data-tag], [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"] > span > span {background: #1B3556 !important; background-color: #1B3556 !important; border: 1px solid #C5A46D !important;}
+        [data-testid="stMultiSelect"] [data-tag] *, [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"] > span > span * {color: #F7F5EF !important; -webkit-text-fill-color: #F7F5EF !important;}
+        [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"] > span > span button, [data-testid="stMultiSelect"] [data-testid="stMultiSelectTagsContainer"] > span > span button * {color: #E2CB9C !important; -webkit-text-fill-color: #E2CB9C !important;}
+        [role="listbox"], [role="listbox"] ul, [data-testid="stSelectboxVirtualDropdown"] {background: #10233A !important; border-color: rgba(197,164,109,0.45) !important;}
+        [role="listbox"] [role="option"] {background: #10233A !important; color: #E7E3D8 !important;}
+        [role="listbox"] [role="option"] * {color: #E7E3D8 !important;}
+        [role="listbox"] [role="option"]:hover, [role="listbox"] [role="option"][aria-selected="true"] {background: #1B3556 !important;}
         </style>
         """,
         unsafe_allow_html=True,
