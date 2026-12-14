@@ -13,7 +13,7 @@ STEPS = [
     ("hero", "", "css:.hero",
      "This is the Kuwait Banking Monitor. It tracks Kuwait's listed banks, the oil price, the economy, and the news, all in one place."),
     ("menu", "", "menu",
-     "On the left is the menu. It follows our presentation: the live dashboard, an overview, the slides, a how-to video, and the class game."),
+     "On the left is the menu. It follows our presentation: the live dashboard, an overview, a how-to video, the slides, and the class game."),
     ("livebar", "", "css:.live-bar",
      "This line shows when the data was downloaded. Share prices refresh every hour, the news every six hours, and World Bank data every day."),
     ("ticker", "", "css:.ticker",
