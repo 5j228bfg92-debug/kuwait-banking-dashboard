@@ -249,4 +249,5 @@ def render_host():
 
     with st.expander("See every answer and the sentiment score of each comment"):
         show = df[["time", "player", "group", "price", "buy", "comment", "comment_score"]].iloc[::-1]
-        st.dataframe(show, hide_index=True, width="stretch")
+        # an HTML table in the page's own table style, so it matches the light and the dark look
+        st.markdown("<div style='overflow-x:auto'>" + show.to_html(index=False, classes="news-table", border=0) + "</div>", unsafe_allow_html=True)

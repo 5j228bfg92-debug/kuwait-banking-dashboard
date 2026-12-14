@@ -331,6 +331,7 @@ st.markdown(
     @media (max-width: 768px) {{
       .block-container {{padding: 1rem 0.9rem !important; border-radius: 0 !important; margin-top: 0 !important;}}
       .hero {{flex-direction: column; align-items: flex-start !important; padding: 18px 18px 60px 18px !important; background-size: 120% auto, auto !important;}}
+      .hero {{background-size: 46% auto, 120% auto, auto !important; background-position: right 12px top 14px, right -10px bottom -2px, 0 0 !important;}}  /* keep the Arabic title small, top right, clear of the logo */
       .hero h1 {{font-size: 1.6rem !important;}}
       .hero p {{font-size: 0.92rem !important;}}
       [data-testid="stMetric"] {{padding: 10px 12px !important;}}
@@ -409,6 +410,8 @@ if DARK:
         [role="listbox"] [role="option"] {background: #10233A !important; color: #E7E3D8 !important;}
         [role="listbox"] [role="option"] * {color: #E7E3D8 !important;}
         [role="listbox"] [role="option"]:hover, [role="listbox"] [role="option"][aria-selected="true"] {background: #1B3556 !important;}
+        .stApp [data-testid="stAlert"] [data-testid="stAlertContainer"], .stApp [data-testid="stAlertContainer"] {background: #132A45 !important; background-color: #132A45 !important; border: 1px solid rgba(197,164,109,0.35) !important; color: #E7E3D8 !important;}
+        .stApp [data-testid="stAlertContainer"] * {color: #E7E3D8 !important;}
         </style>
         """,
         unsafe_allow_html=True,
