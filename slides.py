@@ -40,7 +40,7 @@ def render_overview():
     st.header("Before the slides: what we will cover")
     st.markdown(
         "<div class='note-box'>A one-line, simple summary of each of our 15 slides. "
-        "Next come the slides, then a short video of the website, then the Market Buzz game for the class.</div>",
+        "Next comes a short video of the website, then the slides, then the Market Buzz game for the class.</div>",
         unsafe_allow_html=True,
     )
     rows = "".join(
